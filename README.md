@@ -9,6 +9,7 @@ O NephroCore é uma aplicação monolítica modular, com separação clara entre
 ## Índice
 
 - [Visão Geral](#visão-geral)
+- [Preview](#preview)
 - [Stack Técnica](#stack-técnica)
 - [Funcionalidades](#funcionalidades)
 - [Arquitetura](#arquitetura)
@@ -45,6 +46,10 @@ O NephroCore centraliza fluxos clínicos, administrativos e operacionais de uma 
 - privacidade, auditoria e rastreabilidade.
 
 O projeto não usa Laravel. Ele segue uma estrutura didática e direta, ideal para estudo, manutenção manual e hospedagem compartilhada. A pasta `public/` concentra os pontos de entrada HTTP; `app/` contém as regras internas; `database/` mantém os scripts SQL; `storage/` e `logs/` guardam dados gerados em tempo de execução.
+
+## Preview
+
+![Tela de prontuário eletrônico do NephroCore](docs/assets/nephrocore-prontuario.png)
 
 ## Stack Técnica
 

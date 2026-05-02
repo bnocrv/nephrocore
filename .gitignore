@@ -1,0 +1,40 @@
+# Dependencies installed locally
+/vendor/
+
+# Build and deployment artifacts
+/build/
+*.zip
+*.tar
+*.tar.gz
+
+# Runtime data
+/logs/*.log
+/logs/*.txt
+/storage/backups/
+/storage/pdfs/*
+/storage/api_rate_limits/*
+
+# Keep protected runtime directories in the repository
+!/logs/.htaccess
+!/logs/.gitkeep
+!/storage/.htaccess
+!/storage/pdfs/.gitkeep
+!/storage/api_rate_limits/.gitkeep
+
+# Environment-specific configuration
+/config/database.php
+/config/env.php
+/database.php
+
+# Local IDE and OS metadata
+/.idea/
+/.vscode/
+*.swp
+*.swo
+Thumbs.db
+.DS_Store
+
+# Temporary files
+*.bak
+*.tmp
+*.cache

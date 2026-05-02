@@ -1,0 +1,12 @@
+{
+    "name": "brunocarvalho/nephrocore",
+    "description": "Sistema web para gestao de clinicas de nefrologia e hemodialise.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "dompdf/dompdf": "^3.1"
+    }
+}

@@ -1,0 +1,2 @@
+@props(['summary' => []])
+<div {{ $attributes->class('rounded border border-slate-200 bg-white p-4') }}><h3 class="text-sm font-semibold text-slate-900">Custo estimado</h3><div class="mt-2 text-2xl font-semibold">R$ {{ number_format((float)($summary['estimated_total'] ?? 0), 2, ',', '.') }}</div><div class="mt-2 text-xs text-slate-500">Devoluções R$ {{ number_format((float)($summary['returned_total'] ?? 0), 2, ',', '.') }} · Perdas R$ {{ number_format((float)($summary['wasted_total'] ?? 0), 2, ',', '.') }}</div></div>

@@ -1,0 +1,1 @@
+<x-layouts.app title="BPA {{ $bpa->bpa_number }}" active="sus"><div class="rounded border border-slate-200 bg-white p-5"><h2 class="font-bold">Produção consolidada</h2>@foreach($bpa->items as $item)<p class="mt-2 border-t pt-2 text-sm">{{ $item->procedure_code }} · {{ $item->procedure_name }} · {{ $item->quantity }}</p>@endforeach</div></x-layouts.app>

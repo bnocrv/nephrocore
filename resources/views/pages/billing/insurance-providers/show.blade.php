@@ -1,0 +1,1 @@
+<x-layouts.app title="Operadora" active="billing"><div class="grid gap-6 lg:grid-cols-[1fr_360px]"><x-billing.provider-card :provider="$provider"/><x-ui.card title="Ações"><x-ui.button :href="route('billing.insurance-providers.edit',$provider)" variant="secondary" icon="pencil" class="w-full">Editar</x-ui.button></x-ui.card></div></x-layouts.app>

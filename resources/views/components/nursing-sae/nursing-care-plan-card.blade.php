@@ -1,0 +1,2 @@
+@props(['plan'])
+<div class="rounded-lg border border-slate-200 bg-white p-4"><div class="flex justify-between gap-3"><h3 class="text-sm font-semibold text-slate-950">{{ $plan->goal }}</h3><x-nursing-sae.nursing-priority-badge :priority="$plan->priority"/></div><p class="mt-2 text-sm text-slate-600">{{ $plan->expected_outcome }}</p><p class="mt-2 text-xs text-slate-500">Prazo {{ $plan->target_date?->format('d/m/Y') ?? 'não definido' }} · {{ $plan->display_status }}</p></div>

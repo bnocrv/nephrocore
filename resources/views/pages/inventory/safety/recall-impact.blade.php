@@ -1,0 +1,3 @@
+<x-layouts.app title="Impacto do recall" active="inventory" :breadcrumbs="[['label' => 'Estoque'], ['label' => 'Recall'], ['label' => 'Impacto']]">
+    <div class="space-y-5"><x-inventory.recall-impact-summary :impact="get_defined_vars()" /><section class="rounded border border-slate-200 bg-slate-50 p-4"><h2 class="mb-3 text-sm font-bold">Lotes afetados</h2><div class="space-y-2">@foreach($batches as $row)<div class="rounded bg-white p-3 text-sm"><strong>{{ $row['batch']->item?->name }}</strong> · lote {{ $row['batch']->batch_number }} · {{ $row['patients_count'] }} paciente(s) · {{ $row['sessions_count'] }} sessão(ões)</div>@endforeach</div></section></div>
+</x-layouts.app>

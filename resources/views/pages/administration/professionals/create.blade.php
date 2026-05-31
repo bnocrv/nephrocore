@@ -1,0 +1,1 @@
+<x-layouts.app title="Novo profissional" active="administration"><form method="POST" action="{{route('administration.professionals.store')}}" class="space-y-6">@csrf @include('pages.administration.professionals._form')<x-ui.button>Cadastrar profissional</x-ui.button></form></x-layouts.app>

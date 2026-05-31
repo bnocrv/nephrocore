@@ -1,0 +1,1 @@
+<x-layouts.app title="Editar Plano" active="billing"><form method="POST" action="{{ route('billing.insurance-plans.update',$plan) }}" class="space-y-6">@csrf @method('PUT') @include('pages.billing.insurance-plans._form')<div class="flex justify-end"><x-ui.button icon="save">Salvar</x-ui.button></div></form></x-layouts.app>

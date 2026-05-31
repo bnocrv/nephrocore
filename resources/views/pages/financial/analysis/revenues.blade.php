@@ -1,0 +1,1 @@
+<x-layouts.app title="Receita por fonte pagadora" active="financial"><div class="grid gap-3 md:grid-cols-4">@foreach(['sus'=>'SUS','insurance'=>'Convênios','private_prepared'=>'Particular preparado','total_sources'=>'Total'] as $key=>$label)<x-financial.kpi-card :title="$label" value="R$ {{ number_format($data[$key],2,',','.') }}"/>@endforeach</div></x-layouts.app>

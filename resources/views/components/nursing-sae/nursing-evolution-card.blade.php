@@ -1,0 +1,2 @@
+@props(['evolution'])
+<div class="rounded-lg border border-slate-200 bg-white p-4"><div class="flex justify-between"><h3 class="text-sm font-semibold text-slate-950">{{ $evolution->display_type }}</h3><span class="text-xs text-slate-500">{{ $evolution->recorded_at?->format('d/m/Y H:i') }}</span></div><p class="mt-2 text-sm text-slate-700">{{ $evolution->assessment }}</p><p class="mt-2 text-xs text-slate-500">{{ $evolution->notes }}</p></div>

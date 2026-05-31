@@ -1,0 +1,2 @@
+@props(['item'])
+<div {{ $attributes->class('rounded border border-slate-200 bg-white p-3') }}><div class="flex items-start justify-between gap-3"><div><strong>{{ $item->inventoryItem?->name }}</strong><div class="text-sm text-slate-600">Qtd. {{ $item->quantity }} {{ $item->unit_of_measure }} · lote {{ $item->batch?->batch_number ?? 'FEFO' }}</div></div><x-consumptions.consumption-status-badge :status="$item->status" /></div><div class="mt-2 text-xs text-slate-500">Devolvido {{ $item->returned_quantity }} · Perda {{ $item->wasted_quantity }}</div></div>

@@ -1,0 +1,1 @@
+<x-layouts.app title="Novo template financeiro" active="financial">@include('pages.financial.reports.templates.form',['action'=>route('financial.reports.templates.store'),'method'=>'post','template'=>null])</x-layouts.app>

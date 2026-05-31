@@ -1,0 +1,134 @@
+<?php
+
+use App\Http\Controllers\Admin\Dialysis\DialysisScheduleController;
+use App\Modules\Dialysis\Http\Controllers\DialysisPrescriptionController;
+use App\Modules\Dialysis\Http\Controllers\AdequacyReportController;
+use App\Modules\Dialysis\Http\Controllers\DialysisIndicatorController;
+use App\Modules\Dialysis\Http\Controllers\DialysisFacilityController;
+use App\Modules\Dialysis\Http\Controllers\DialysisMachineController;
+use App\Modules\Dialysis\Http\Controllers\DialysisMachineEventController;
+use App\Modules\Dialysis\Http\Controllers\DialysisMachineMaintenanceController;
+use App\Modules\Dialysis\Http\Controllers\DialysisRoomController;
+use App\Modules\Dialysis\Http\Controllers\DialysisRoomDashboardController;
+use App\Modules\Dialysis\Http\Controllers\DialysisSectorController;
+use App\Modules\Dialysis\Http\Controllers\DialysisStationController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisBoardController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisMonitoringAlertController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisMonitoringBoardController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisMonitoringController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisMonitoringSimulationController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisSessionController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisSessionIncidentController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisSessionMeasurementController;
+use App\Modules\Dialysis\Http\Controllers\PatientAdequacyController;
+use App\Modules\Dialysis\Http\Controllers\SessionPrescriptionApplicationController;
+use App\Modules\Inventory\Http\Controllers\InventorySessionConsumptionController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleBoardController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleCapacityController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleOccurrenceController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisShiftController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleTemplateController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleBlockController;
+use App\Modules\NursingChecklists\Http\Controllers\DialysisSessionChecklistController;
+use Illuminate\Support\Facades\Route;
+
+// Dialysis routes are reserved for hemodialysis sessions, schedules, machines, chairs, incidents, and dialysis prescriptions.
+Route::prefix('dialysis')->name('dialysis.')->middleware('module.access:dialysis')->group(function () {
+    Route::get('room-dashboard', [DialysisRoomDashboardController::class, 'index'])->middleware('permission:dialysis_room_dashboard.view')->name('room-dashboard.index');
+    Route::get('room-dashboard/data', [DialysisRoomDashboardController::class, 'data'])->middleware('permission:dialysis_room_dashboard.live_data')->name('room-dashboard.data');
+    Route::get('room-dashboard/stations/{station}', [DialysisRoomDashboardController::class, 'station'])->middleware('permission:dialysis_room_dashboard.live_data')->name('room-dashboard.stations.show');
+    Route::get('room-dashboard/sessions/{session}/quick-view', [DialysisRoomDashboardController::class, 'quickView'])->middleware('permission:dialysis_room_dashboard.live_data')->name('room-dashboard.sessions.quick-view');
+
+    Route::get('facility', [DialysisFacilityController::class, 'index'])->middleware('permission:dialysis_facility.view')->name('facility.index');
+    Route::get('facility/map', [DialysisFacilityController::class, 'map'])->middleware('permission:dialysis_facility.view')->name('facility.map');
+
+    Route::resource('sectors', DialysisSectorController::class)->except(['destroy'])->middleware('permission:dialysis_sectors.view');
+    Route::resource('rooms', DialysisRoomController::class)->except(['destroy'])->middleware('permission:dialysis_rooms.view');
+    Route::resource('stations', DialysisStationController::class)->except(['destroy'])->middleware('permission:dialysis_stations.view');
+    Route::patch('stations/{station}/status', [DialysisStationController::class, 'status'])->middleware('permission:dialysis_stations.change_status')->name('stations.status');
+    Route::patch('stations/{station}/block', [DialysisStationController::class, 'block'])->middleware('permission:dialysis_stations.change_status')->name('stations.block');
+    Route::patch('stations/{station}/unblock', [DialysisStationController::class, 'unblock'])->middleware('permission:dialysis_stations.change_status')->name('stations.unblock');
+    Route::patch('stations/{station}/maintenance', [DialysisStationController::class, 'maintenance'])->middleware('permission:dialysis_stations.change_status')->name('stations.maintenance');
+    Route::patch('stations/{station}/available', [DialysisStationController::class, 'available'])->middleware('permission:dialysis_stations.change_status')->name('stations.available');
+
+    Route::get('machines-maintenance', DialysisMachineMaintenanceController::class)->middleware('permission:dialysis_machine_maintenance.view')->name('machines.maintenance');
+    Route::resource('machines', DialysisMachineController::class)->except(['destroy'])->middleware('permission:dialysis_machines.view');
+    Route::patch('machines/{machine}/status', [DialysisMachineController::class, 'status'])->middleware('permission:dialysis_machines.change_status')->name('machines.status');
+    Route::patch('machines/{machine}/block', [DialysisMachineController::class, 'block'])->middleware('permission:dialysis_machines.block')->name('machines.block');
+    Route::patch('machines/{machine}/unblock', [DialysisMachineController::class, 'unblock'])->middleware('permission:dialysis_machines.block')->name('machines.unblock');
+    Route::patch('machines/{machine}/move', [DialysisMachineController::class, 'move'])->middleware('permission:dialysis_machines.move')->name('machines.move');
+    Route::patch('machines/{machine}/retire', [DialysisMachineController::class, 'retire'])->middleware('permission:dialysis_machines.retire')->name('machines.retire');
+    Route::get('machines/{machine}/events', [DialysisMachineEventController::class, 'index'])->middleware('permission:dialysis_machine_events.view')->name('machines.events.index');
+    Route::get('machines/{machine}/events/create', [DialysisMachineEventController::class, 'create'])->middleware('permission:dialysis_machine_events.create')->name('machines.events.create');
+    Route::post('machines/{machine}/events', [DialysisMachineEventController::class, 'store'])->middleware('permission:dialysis_machine_events.create')->name('machines.events.store');
+    Route::get('machines/{machine}/events/{event}', [DialysisMachineEventController::class, 'show'])->middleware('permission:dialysis_machine_events.view')->name('machines.events.show');
+    Route::patch('machines/{machine}/events/{event}/resolve', [DialysisMachineEventController::class, 'resolve'])->middleware('permission:dialysis_machine_events.resolve')->name('machines.events.resolve');
+
+    Route::get('schedules', [DialysisScheduleController::class, 'index'])->middleware('permission:dialysis.view')->name('schedules.index');
+    Route::get('schedule', [HemodialysisScheduleController::class, 'index'])->middleware('permission:hemodialysis_schedule.view')->name('schedule.index');
+    Route::get('schedule/board', HemodialysisScheduleBoardController::class)->middleware('permission:hemodialysis_schedule.board')->name('schedule.board');
+    Route::get('schedule/capacity', HemodialysisScheduleCapacityController::class)->middleware('permission:hemodialysis_schedule.view')->name('schedule.capacity');
+    Route::post('schedule/generate', [HemodialysisScheduleController::class, 'generate'])->middleware('permission:hemodialysis_schedule.generate')->name('schedule.generate');
+    Route::post('schedule/occurrences', [HemodialysisScheduleOccurrenceController::class, 'store'])->middleware('permission:hemodialysis_schedule.manage')->name('schedule.occurrences.store');
+    Route::post('schedule/occurrences/{occurrence}/confirm', [HemodialysisScheduleOccurrenceController::class, 'confirm'])->middleware('permission:hemodialysis_schedule.confirm')->name('schedule.occurrences.confirm');
+    Route::post('schedule/occurrences/{occurrence}/generate-session', [HemodialysisScheduleOccurrenceController::class, 'generateSession'])->middleware('permission:hemodialysis_schedule.generate_session')->name('schedule.occurrences.generate-session');
+    Route::post('schedule/occurrences/{occurrence}/cancel', [HemodialysisScheduleOccurrenceController::class, 'cancel'])->middleware('permission:hemodialysis_schedule.cancel')->name('schedule.occurrences.cancel');
+    Route::post('schedule/occurrences/{occurrence}/reschedule', [HemodialysisScheduleOccurrenceController::class, 'reschedule'])->middleware('permission:hemodialysis_schedule.reschedule')->name('schedule.occurrences.reschedule');
+    Route::resource('shifts', HemodialysisShiftController::class)->only(['index','create','store','edit','update'])->middleware('permission:hemodialysis_shifts.view');
+    Route::resource('schedule-templates', HemodialysisScheduleTemplateController::class)->parameters(['schedule-templates' => 'template'])->only(['index','create','store','show','edit','update'])->middleware('permission:hemodialysis_schedule.view');
+    Route::get('schedule-blocks', [HemodialysisScheduleBlockController::class, 'index'])->middleware('permission:hemodialysis_schedule_blocks.view')->name('schedule-blocks.index');
+    Route::post('schedule-blocks', [HemodialysisScheduleBlockController::class, 'store'])->middleware('permission:hemodialysis_schedule_blocks.manage')->name('schedule-blocks.store');
+    Route::put('schedule-blocks/{block}', [HemodialysisScheduleBlockController::class, 'update'])->middleware('permission:hemodialysis_schedule_blocks.manage')->name('schedule-blocks.update');
+
+    Route::get('monitoring', [HemodialysisMonitoringController::class, 'index'])->middleware('permission:hemodialysis_monitoring.view')->name('monitoring.index');
+    Route::get('monitoring/board', HemodialysisMonitoringBoardController::class)->middleware('permission:hemodialysis_monitoring.board')->name('monitoring.board');
+    Route::get('monitoring/sessions/{session}', [HemodialysisMonitoringController::class, 'show'])->middleware('permission:hemodialysis_monitoring.view')->name('monitoring.sessions.show');
+    Route::get('monitoring/sessions/{session}/data', [HemodialysisMonitoringController::class, 'data'])->middleware('permission:hemodialysis_monitoring.view')->name('monitoring.sessions.data');
+    Route::post('monitoring/sessions/{session}/measurements', [HemodialysisMonitoringController::class, 'store'])->middleware('permission:hemodialysis_monitoring.create_measurement')->name('monitoring.sessions.measurements.store');
+    Route::post('monitoring/sessions/{session}/simulate', HemodialysisMonitoringSimulationController::class)->middleware('permission:hemodialysis_monitoring.simulate')->name('monitoring.sessions.simulate');
+    Route::get('monitoring/alerts', [HemodialysisMonitoringAlertController::class, 'index'])->middleware('permission:hemodialysis_alerts.view')->name('monitoring.alerts.index');
+    Route::get('monitoring/alerts/{alert}', [HemodialysisMonitoringAlertController::class, 'show'])->middleware('permission:hemodialysis_alerts.view')->name('monitoring.alerts.show');
+    Route::patch('monitoring/alerts/{alert}/acknowledge', [HemodialysisMonitoringAlertController::class, 'acknowledge'])->middleware('permission:hemodialysis_alerts.acknowledge')->name('monitoring.alerts.acknowledge');
+    Route::patch('monitoring/alerts/{alert}/resolve', [HemodialysisMonitoringAlertController::class, 'resolve'])->middleware('permission:hemodialysis_alerts.resolve')->name('monitoring.alerts.resolve');
+    Route::patch('monitoring/alerts/{alert}/dismiss', [HemodialysisMonitoringAlertController::class, 'dismiss'])->middleware('permission:hemodialysis_alerts.dismiss')->name('monitoring.alerts.dismiss');
+
+    Route::get('sessions-board', HemodialysisBoardController::class)->middleware('permission:hemodialysis_board.view')->name('sessions.board');
+    Route::get('adequacy-report', [AdequacyReportController::class, 'index'])->middleware('permission:dialysis_indicators.view_adequacy_report')->name('adequacy-report.index');
+    Route::get('adequacy-report/data', [AdequacyReportController::class, 'data'])->middleware('permission:dialysis_indicators.view_adequacy_report')->name('adequacy-report.data');
+    Route::post('adequacy-report/export', [AdequacyReportController::class, 'export'])->middleware('permission:dialysis_indicators.export_report')->name('adequacy-report.export');
+    Route::get('sessions', [HemodialysisSessionController::class, 'index'])->middleware('permission:hemodialysis_sessions.view')->name('sessions.index');
+    Route::get('sessions/create', [HemodialysisSessionController::class, 'create'])->middleware('permission:hemodialysis_sessions.create')->name('sessions.create');
+    Route::post('sessions', [HemodialysisSessionController::class, 'store'])->middleware('permission:hemodialysis_sessions.create')->name('sessions.store');
+    Route::get('sessions/{session}/indicators', [DialysisIndicatorController::class, 'show'])->middleware('permission:dialysis_indicators.view')->name('sessions.indicators.show');
+    Route::post('sessions/{session}/indicators/calculate', [DialysisIndicatorController::class, 'calculate'])->middleware('permission:dialysis_indicators.calculate')->name('sessions.indicators.calculate');
+    Route::get('sessions/{session}/lab-data', [DialysisIndicatorController::class, 'labData'])->middleware('permission:dialysis_indicators.input_lab_data')->name('sessions.lab-data.edit');
+    Route::post('sessions/{session}/lab-data', [DialysisIndicatorController::class, 'storeLabData'])->middleware('permission:dialysis_indicators.input_lab_data')->name('sessions.lab-data.store');
+    Route::get('sessions/{session}', [HemodialysisSessionController::class, 'show'])->middleware('permission:hemodialysis_sessions.view')->name('sessions.show');
+    Route::get('sessions/{session}/edit', [HemodialysisSessionController::class, 'edit'])->middleware('permission:hemodialysis_sessions.update')->name('sessions.edit');
+    Route::put('sessions/{session}', [HemodialysisSessionController::class, 'update'])->middleware('permission:hemodialysis_sessions.update')->name('sessions.update');
+    Route::patch('sessions/{session}/start', [HemodialysisSessionController::class, 'start'])->middleware('permission:hemodialysis_sessions.start')->name('sessions.start');
+    Route::patch('sessions/{session}/end', [HemodialysisSessionController::class, 'end'])->middleware('permission:hemodialysis_sessions.end')->name('sessions.end');
+    Route::patch('sessions/{session}/cancel', [HemodialysisSessionController::class, 'cancel'])->middleware('permission:hemodialysis_sessions.cancel')->name('sessions.cancel');
+    Route::get('sessions/{session}/checklists', [DialysisSessionChecklistController::class, 'index'])->middleware('permission:nursing_checklists.view')->name('sessions.checklists.index');
+    Route::post('sessions/{session}/checklists/start', [DialysisSessionChecklistController::class, 'start'])->middleware('permission:nursing_checklists.run')->name('sessions.checklists.start');
+    Route::post('sessions/{session}/measurements', [HemodialysisSessionMeasurementController::class, 'store'])->middleware('permission:hemodialysis_measurements.create')->name('sessions.measurements.store');
+    Route::post('sessions/{session}/inventory-consumption', [InventorySessionConsumptionController::class, 'store'])->middleware('permission:inventory_movements.exit')->name('sessions.inventory-consumption.store');
+    Route::post('sessions/{session}/incidents', [HemodialysisSessionIncidentController::class, 'store'])->middleware('permission:hemodialysis_incidents.create')->name('sessions.incidents.store');
+    Route::patch('sessions/{session}/incidents/{incident}/resolve', [HemodialysisSessionIncidentController::class, 'resolve'])->middleware('permission:hemodialysis_incidents.resolve')->name('sessions.incidents.resolve');
+    Route::patch('sessions/{session}/incidents/{incident}/request-review', [HemodialysisSessionIncidentController::class, 'requestReview'])->middleware('permission:hemodialysis_incidents.review')->name('sessions.incidents.request-review');
+    Route::post('sessions/{session}/apply-prescription', [SessionPrescriptionApplicationController::class, 'apply'])->middleware('permission:session_prescriptions.apply')->name('sessions.apply-prescription');
+    Route::post('sessions/{session}/override-prescription', [SessionPrescriptionApplicationController::class, 'override'])->middleware('permission:session_prescriptions.override')->name('sessions.override-prescription');
+
+    Route::get('patients/{patient}/adequacy', [PatientAdequacyController::class, 'adequacy'])->middleware('permission:dialysis_indicators.view_trends')->name('patients.adequacy');
+    Route::get('patients/{patient}/trends', [PatientAdequacyController::class, 'trends'])->middleware('permission:dialysis_indicators.view_trends')->name('patients.trends');
+    Route::get('patients/{patient}/prescriptions', [DialysisPrescriptionController::class, 'index'])->middleware('permission:dialysis_prescriptions.view')->name('patients.prescriptions.index');
+    Route::get('patients/{patient}/prescriptions/create', [DialysisPrescriptionController::class, 'create'])->middleware('permission:dialysis_prescriptions.create')->name('patients.prescriptions.create');
+    Route::post('patients/{patient}/prescriptions', [DialysisPrescriptionController::class, 'store'])->middleware('permission:dialysis_prescriptions.create')->name('patients.prescriptions.store');
+    Route::get('patients/{patient}/prescriptions/{prescription}', [DialysisPrescriptionController::class, 'show'])->middleware('permission:dialysis_prescriptions.view')->name('patients.prescriptions.show');
+    Route::get('patients/{patient}/prescriptions/{prescription}/edit', [DialysisPrescriptionController::class, 'edit'])->middleware('permission:dialysis_prescriptions.update')->name('patients.prescriptions.edit');
+    Route::put('patients/{patient}/prescriptions/{prescription}', [DialysisPrescriptionController::class, 'update'])->middleware('permission:dialysis_prescriptions.update')->name('patients.prescriptions.update');
+    Route::patch('patients/{patient}/prescriptions/{prescription}/finalize', [DialysisPrescriptionController::class, 'finalize'])->middleware('permission:dialysis_prescriptions.finalize')->name('patients.prescriptions.finalize');
+    Route::patch('patients/{patient}/prescriptions/{prescription}/cancel', [DialysisPrescriptionController::class, 'cancel'])->middleware('permission:dialysis_prescriptions.cancel')->name('patients.prescriptions.cancel');
+    Route::post('patients/{patient}/prescriptions/{prescription}/new-version', [DialysisPrescriptionController::class, 'newVersion'])->middleware('permission:dialysis_prescriptions.version')->name('patients.prescriptions.new-version');
+});

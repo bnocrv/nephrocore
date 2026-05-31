@@ -1,0 +1,1 @@
+<x-layouts.app title="Editar Vínculo" active="billing"><form method="POST" action="{{ route('billing.patient-insurances.update',$patientInsurance) }}" class="space-y-6">@csrf @method('PUT') @include('pages.billing.patient-insurances._form')<div class="flex justify-end"><x-ui.button icon="save">Salvar</x-ui.button></div></form></x-layouts.app>

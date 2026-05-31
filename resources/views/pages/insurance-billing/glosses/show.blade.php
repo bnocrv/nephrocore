@@ -1,0 +1,1 @@
+<x-layouts.app title="Glosa #{{$gloss->id}}" active="insurance-billing"><p>{{$gloss->reason}}</p><form method="post" action="{{route('insurance-billing.glosses.appeals.store',$gloss)}}" class="mt-4">@csrf<textarea name="appeal_reason" class="w-full rounded border"></textarea><button class="rounded bg-slate-950 px-4 py-2 text-white">Criar recurso</button></form></x-layouts.app>

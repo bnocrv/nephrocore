@@ -1,0 +1,1 @@
+@props(['shifts']) <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">@forelse($shifts->sortBy('starts_at') as $shift)<x-administration.roster-shift-card :shift="$shift"/>@empty<x-ui.empty-state icon="calendar-days" title="Sem plantões" description="Adicione plantões para formar a cobertura assistencial."/>@endforelse</div>

@@ -1,0 +1,3 @@
+<x-layouts.app title="Nova Prescrição" active="clinical" :breadcrumbs="[['label'=>'Pacientes','href'=>route('clinical.patients.index')],['label'=>$patient->display_name,'href'=>route('clinical.patients.show',$patient)],['label'=>'Prescrições','href'=>route('clinical.patients.medical-record.prescriptions.index',$patient)],['label'=>'Nova']]">
+    <div class="space-y-6"><x-clinical.clinical-profile-summary :patient="$patient" :summary="$clinicalProfile" /><form method="POST" action="{{ route('clinical.patients.medical-record.prescriptions.store',$patient) }}">@csrf @include('pages.clinical.patients.medical-record.prescriptions._form')</form></div>
+</x-layouts.app>

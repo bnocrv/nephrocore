@@ -1,0 +1,1 @@
+@props(['status']) @php($v=match($status){'completed','present'=>'success','late'=>'warning','absent'=>'danger',default=>'neutral'}) @php($label=\App\Modules\Administration\Enums\ProfessionalAttendanceStatus::tryFrom((string)$status)?->label()??$status)<x-ui.badge :variant="$v">{{ $label }}</x-ui.badge>

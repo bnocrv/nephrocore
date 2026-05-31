@@ -1,0 +1,1 @@
+<x-layouts.app title="Glosas de convênios" active="insurance-billing">@foreach($glosses as $g)<a href="{{route('insurance-billing.glosses.show',$g)}}" class="mb-2 block rounded border bg-white p-4">{{$g->reason}} · R$ {{number_format((float)$g->glossed_amount,2,',','.')}}</a>@endforeach</x-layouts.app>

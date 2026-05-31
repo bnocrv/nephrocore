@@ -1,0 +1,1 @@
+@props(['title','value','detail'=>null]) <div class="rounded border border-slate-200 bg-white p-4"><p class="text-sm font-semibold text-slate-700">{{ $title }}</p><p class="mt-2 text-xl font-bold text-slate-950">{{ $value }}</p>@if($detail)<p class="mt-1 text-xs text-slate-500">{{ $detail }}</p>@endif</div>

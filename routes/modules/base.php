@@ -1,0 +1,34 @@
+<?php
+
+use App\Http\Controllers\Admin\Base\DoctorController;
+use App\Http\Controllers\Admin\Base\EmployeeController;
+use App\Http\Controllers\Admin\Base\EquipmentController;
+use App\Http\Controllers\Admin\Base\HealthInsuranceProviderController;
+use App\Http\Controllers\Admin\Base\MedicationController;
+use App\Http\Controllers\Admin\Base\PatientController;
+use App\Http\Controllers\Admin\Base\RoomController;
+use App\Http\Controllers\Admin\Base\SupplierController;
+use App\Http\Controllers\Admin\Base\SupplyController;
+use App\Http\Controllers\Admin\Base\UnitController;
+use Illuminate\Support\Facades\Route;
+
+// Base registry routes keep master data used across clinical, operational, inventory, and administrative workflows.
+Route::prefix('base')->name('base.')->group(function () {
+    Route::resource('patients', PatientController::class);
+    Route::put('patients/{patient}/medical-record', [PatientController::class, 'updateMedicalRecord'])->name('patients.medical-record.update');
+    Route::post('patients/{patient}/evolutions', [PatientController::class, 'storeEvolution'])->name('patients.evolutions.store');
+    Route::post('patients/{patient}/alerts', [PatientController::class, 'storeAlert'])->name('patients.alerts.store');
+
+    Route::middleware('permission:base_registries.view')->group(function () {
+        Route::resource('employees', EmployeeController::class);
+        Route::resource('doctors', DoctorController::class);
+        Route::resource('health-insurance-providers', HealthInsuranceProviderController::class)
+            ->parameters(['health-insurance-providers' => 'health_insurance_provider']);
+        Route::resource('units', UnitController::class);
+        Route::resource('rooms', RoomController::class);
+        Route::resource('equipment', EquipmentController::class)->parameters(['equipment' => 'equipment']);
+        Route::resource('medications', MedicationController::class);
+        Route::resource('supplies', SupplyController::class);
+        Route::resource('suppliers', SupplierController::class);
+    });
+});

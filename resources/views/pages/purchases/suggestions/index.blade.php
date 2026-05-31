@@ -1,0 +1,1 @@
+<x-layouts.app title="Sugestões de compra" active="inventory"><div class="grid gap-3 lg:grid-cols-3">@forelse($suggestions as $suggestion)<x-purchases.purchase-suggestion-card :suggestion="$suggestion" />@empty<p class="rounded bg-white p-4 text-sm text-slate-500">Nenhuma sugestão ativa.</p>@endforelse</div></x-layouts.app>

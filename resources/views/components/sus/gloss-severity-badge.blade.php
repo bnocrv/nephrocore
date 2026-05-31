@@ -1,0 +1,1 @@
+@props(['severity']) @php($value=$severity instanceof \BackedEnum?$severity->value:$severity) <span class="inline-flex rounded px-2 py-1 text-xs font-semibold {{ in_array($value,['high','critical'])?'bg-red-100 text-red-800':'bg-amber-100 text-amber-800' }}">{{ \App\Modules\Sus\Enums\SusGlossSeverity::tryFrom($value)?->label() ?? $value }}</span>

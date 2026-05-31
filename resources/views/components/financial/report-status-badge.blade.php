@@ -1,0 +1,1 @@
+@props(['status'])@php($value=$status instanceof \BackedEnum?$status->value:$status)<span class="rounded-full px-2 py-1 text-xs font-semibold {{ $value==='generated'?'bg-emerald-50 text-emerald-700':($value==='failed'?'bg-red-50 text-red-700':'bg-amber-50 text-amber-700') }}">{{ $status instanceof \BackedEnum?$status->label():$status }}</span>

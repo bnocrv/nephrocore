@@ -1,0 +1,1 @@
+<x-layouts.app title="Alertas de estoque" active="inventory"><div class="grid gap-3 lg:grid-cols-2">@forelse($alerts as $alert)<x-inventory.inventory-alert-card :alert="$alert" />@empty<p class="text-sm text-slate-500">Sem alertas ativos.</p>@endforelse</div></x-layouts.app>

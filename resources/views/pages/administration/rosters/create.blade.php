@@ -1,0 +1,1 @@
+<x-layouts.app title="Nova escala" active="administration"><x-ui.card><form method="POST" action="{{route('administration.rosters.store')}}" class="space-y-4">@csrf @include('pages.administration.rosters._form')<x-ui.button>Criar escala</x-ui.button></form></x-ui.card></x-layouts.app>

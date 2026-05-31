@@ -1,0 +1,11 @@
+<form method="POST" action="{{ $action }}" class="grid gap-4 rounded-[var(--nc-radius-md)] border border-slate-200 bg-white p-4 lg:grid-cols-2">@csrf @if($method==='PUT')@method('PUT')@endif
+    <input name="unit_id" type="hidden" value="{{ old('unit_id',$item->unit_id ?: session('current_unit_id')) }}">
+    <label class="text-sm font-semibold">Nome<input name="name" value="{{ old('name',$item->name) }}" class="mt-1 w-full rounded border-slate-300"></label>
+    <label class="text-sm font-semibold">Código<input name="code" value="{{ old('code',$item->code) }}" class="mt-1 w-full rounded border-slate-300"></label>
+    <label class="text-sm font-semibold">Tipo<select name="item_type" class="mt-1 w-full rounded border-slate-300">@foreach($types as $type)<option value="{{ $type->value }}" @selected(old('item_type',$item->item_type?->value)===$type->value)>{{ $type->label() }}</option>@endforeach</select></label>
+    <label class="text-sm font-semibold">Unidade<select name="unit_of_measure" class="mt-1 w-full rounded border-slate-300">@foreach($units as $unit)<option value="{{ $unit->value }}" @selected(old('unit_of_measure',$item->unit_of_measure?->value)===$unit->value)>{{ $unit->label() }}</option>@endforeach</select></label>
+    <label class="text-sm font-semibold">Mínimo<input name="minimum_stock" type="number" step="0.001" value="{{ old('minimum_stock',$item->minimum_stock) }}" class="mt-1 w-full rounded border-slate-300"></label>
+    <label class="text-sm font-semibold">Máximo<input name="maximum_stock" type="number" step="0.001" value="{{ old('maximum_stock',$item->maximum_stock) }}" class="mt-1 w-full rounded border-slate-300"></label>
+    <div class="flex flex-wrap gap-4 lg:col-span-2">@foreach(['controlled'=>'Controlado','medication'=>'Medicamento','dialysis_supply'=>'Insumo HD','requires_batch'=>'Exige lote','requires_expiration'=>'Exige validade','active'=>'Ativo'] as $field=>$label)<label class="text-sm"><input type="checkbox" name="{{ $field }}" value="1" @checked(old($field,$item->{$field} ?? true))> {{ $label }}</label>@endforeach</div>
+    <button class="rounded-[var(--nc-radius-sm)] bg-slate-950 px-4 py-2 text-sm font-semibold text-white lg:col-span-2">Salvar</button>
+</form>

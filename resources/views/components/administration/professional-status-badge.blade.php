@@ -1,0 +1,1 @@
+@props(['status']) @php($variant=match($status){'active'=>'success','suspended'=>'danger','on_leave'=>'warning',default=>'neutral'}) @php($label=\App\Modules\Administration\Enums\HealthcareProfessionalStatus::tryFrom((string)$status)?->label()??$status)<x-ui.badge :variant="$variant">{{ $label }}</x-ui.badge>

@@ -1,0 +1,1 @@
+<x-layouts.app title="Nova sessão HD" active="dialysis"><div class="space-y-6"><header><h1 class="text-2xl font-semibold text-slate-950">Nova sessão HD</h1></header><form method="POST" action="{{ route('dialysis.sessions.store') }}">@include('pages.dialysis.sessions._form')</form></div></x-layouts.app>

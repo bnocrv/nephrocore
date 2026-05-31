@@ -1,0 +1,1 @@
+<x-layouts.app title="Vincular Convênio" active="billing"><form method="POST" action="{{ route('billing.patient-insurances.store') }}" class="space-y-6">@csrf @include('pages.billing.patient-insurances._form')<div class="flex justify-end"><x-ui.button icon="save">Salvar</x-ui.button></div></form></x-layouts.app>

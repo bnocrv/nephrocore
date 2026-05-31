@@ -1,0 +1,2 @@
+@props(['diagnosis'])
+<x-ui.card><div class="flex justify-between gap-3"><div><h3 class="text-sm font-semibold text-slate-950">{{ $diagnosis->code }} · {{ $diagnosis->title }}</h3><p class="mt-1 text-sm text-slate-600">{{ $diagnosis->definition }}</p></div><x-nursing-sae.nanda.nanda-diagnostic-type-badge :type="$diagnosis->diagnostic_type"/></div><div class="mt-3"><x-nursing-sae.nanda.nanda-indicator-list :indicators="$diagnosis->indicators"/></div></x-ui.card>

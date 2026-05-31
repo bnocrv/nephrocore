@@ -1,0 +1,1 @@
+<x-layouts.app title="Editar template financeiro" active="financial">@include('pages.financial.reports.templates.form',['action'=>route('financial.reports.templates.update',$template),'method'=>'put'])</x-layouts.app>

@@ -1,0 +1,1 @@
+<x-layouts.app title="BPAs SUS" active="sus"><div class="space-y-2">@foreach($bpas as $bpa)<a href="{{ route('sus.bpas.show',$bpa) }}" class="block rounded border border-slate-200 bg-white p-4 text-sm font-semibold">{{ $bpa->bpa_number }} · {{ $bpa->status->label() }}</a>@endforeach</div><div class="mt-4">{{ $bpas->links() }}</div></x-layouts.app>

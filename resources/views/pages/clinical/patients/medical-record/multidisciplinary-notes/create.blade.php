@@ -1,0 +1,3 @@
+<x-layouts.app title="Nova Evolução Multidisciplinar" active="clinical" :breadcrumbs="[['label' => 'Pacientes', 'href' => route('clinical.patients.index')], ['label' => $patient->display_name, 'href' => route('clinical.patients.show', $patient)], ['label' => 'Evoluções Multidisciplinares', 'href' => route('clinical.patients.medical-record.multidisciplinary-notes.index', $patient)], ['label' => 'Nova']]">
+    <form method="POST" action="{{ route('clinical.patients.medical-record.multidisciplinary-notes.store', $patient) }}">@csrf @include('pages.clinical.patients.medical-record.multidisciplinary-notes._form')</form>
+</x-layouts.app>

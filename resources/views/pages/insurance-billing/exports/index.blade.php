@@ -1,0 +1,1 @@
+<x-layouts.app title="Exportações TISS" active="insurance-billing">@foreach($exports as $e)<a href="{{route('insurance-billing.exports.show',$e)}}" class="mb-2 block rounded border bg-white p-4">{{$e->export_number}} · {{$e->status->label()}}</a>@endforeach</x-layouts.app>

@@ -1,0 +1,1 @@
+<x-layouts.app title="Nova Operadora" active="billing"><form method="POST" action="{{ route('billing.insurance-providers.store') }}" class="space-y-6">@csrf @include('pages.billing.insurance-providers._form')<div class="flex justify-end"><x-ui.button icon="save">Salvar</x-ui.button></div></form></x-layouts.app>

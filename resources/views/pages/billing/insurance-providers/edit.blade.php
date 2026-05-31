@@ -1,0 +1,1 @@
+<x-layouts.app title="Editar Operadora" active="billing"><form method="POST" action="{{ route('billing.insurance-providers.update',$provider) }}" class="space-y-6">@csrf @method('PUT') @include('pages.billing.insurance-providers._form')<div class="flex justify-end"><x-ui.button icon="save">Salvar</x-ui.button></div></form></x-layouts.app>

@@ -1,0 +1,1 @@
+@props(['title','value','tone'=>'slate']) <div class="rounded border border-slate-200 bg-white p-4"><p class="text-xs font-semibold uppercase text-slate-500">{{ $title }}</p><p class="mt-2 text-2xl font-bold text-slate-950">{{ $value }}</p>{{ $slot }}</div>

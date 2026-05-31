@@ -1,0 +1,1 @@
+@props(['status']) @php($v=match($status){'published'=>'success','approved'=>'info','pending_approval'=>'warning','cancelled'=>'danger',default=>'neutral'}) @php($label=\App\Modules\Administration\Enums\ProfessionalRosterStatus::tryFrom((string)$status)?->label()??$status)<x-ui.badge :variant="$v">{{ $label }}</x-ui.badge>

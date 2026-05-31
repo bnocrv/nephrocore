@@ -1,0 +1,1 @@
+<x-layouts.app title="Plano" active="billing"><div class="grid gap-6 lg:grid-cols-[1fr_360px]"><x-billing.plan-card :plan="$plan->load('provider')"/><x-ui.card title="Ações"><x-ui.button :href="route('billing.insurance-plans.edit',$plan)" variant="secondary" icon="pencil" class="w-full">Editar</x-ui.button></x-ui.card></div></x-layouts.app>

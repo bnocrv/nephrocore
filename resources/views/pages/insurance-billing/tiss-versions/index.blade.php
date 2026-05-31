@@ -1,0 +1,1 @@
+<x-layouts.app title="Versões TISS preparadas" active="insurance-billing">@foreach($versions as $v)<p class="mb-2 rounded border bg-white p-4">{{$v->code}} · {{$v->description}}</p>@endforeach</x-layouts.app>

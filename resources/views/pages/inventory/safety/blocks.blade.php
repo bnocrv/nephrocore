@@ -1,0 +1,3 @@
+<x-layouts.app title="Bloqueios sanitários" active="inventory" :breadcrumbs="[['label' => 'Estoque'], ['label' => 'Safety'], ['label' => 'Bloqueios']]">
+    <div class="space-y-2">@forelse($blocks as $block)<div class="rounded border border-slate-200 bg-white p-3 text-sm"><x-inventory.safety-block-status-badge :status="$block->status" /> <strong>{{ $block->item?->name }}</strong> · lote {{ $block->batch?->batch_number }} · {{ $block->block_type?->label() }} · {{ $block->reason }}</div>@empty<p class="text-sm text-slate-500">Sem bloqueios.</p>@endforelse</div>{{ $blocks->links() }}
+</x-layouts.app>

@@ -1,0 +1,1 @@
+<x-layouts.app title="Editar profissional" active="administration"><form method="POST" action="{{route('administration.professionals.update',$professional)}}" class="space-y-6">@csrf @method('PUT') @include('pages.administration.professionals._form')<x-ui.button>Salvar alterações</x-ui.button></form></x-layouts.app>

@@ -1,0 +1,8 @@
+<x-layouts.app title="Executar Checklist" active="clinical">
+    <div class="space-y-6">
+        <header class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-xs font-semibold uppercase text-slate-500">{{ $run->template?->display_type }}</p><h1 class="text-2xl font-semibold">{{ $run->template?->name }}</h1><p class="text-sm text-slate-500">{{ $run->patient?->display_name }} {{ $run->hemodialysisSession ? '· Sessão '.$run->hemodialysisSession->session_number : '' }}</p></div><x-clinical.nursing-checklist-status-badge :status="$run->status"/></header>
+        <x-ui.card><x-clinical.nursing-checklist-progress :run="$run"/><div class="mt-4"><x-clinical.nursing-checklist-alert :run="$run"/></div></x-ui.card>
+        <div class="space-y-3">@foreach($run->runItems as $item)<x-clinical.nursing-checklist-item :item="$item" :run="$run"/>@endforeach</div>
+        <div class="flex flex-wrap gap-2"><form method="POST" action="{{ route('clinical.nursing.checklists.runs.complete', $run) }}">@csrf @method('PATCH')<x-ui.button icon="check-circle">Concluir</x-ui.button></form><form method="POST" action="{{ route('clinical.nursing.checklists.runs.sign', $run) }}">@csrf @method('PATCH')<x-ui.button variant="secondary" icon="pen-line">Assinar</x-ui.button></form><form method="POST" action="{{ route('clinical.nursing.checklists.runs.cancel', $run) }}" class="flex gap-2">@csrf @method('PATCH')<input name="notes" placeholder="Justificativa de cancelamento" class="rounded border-slate-300"><x-ui.button variant="danger" icon="x">Cancelar</x-ui.button></form></div>
+    </div>
+</x-layouts.app>

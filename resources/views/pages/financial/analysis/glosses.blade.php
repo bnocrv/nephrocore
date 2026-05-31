@@ -1,0 +1,1 @@
+<x-layouts.app title="Impacto de glosas" active="financial"><div class="grid gap-3 md:grid-cols-5">@foreach(['glossed'=>'Glosado','appealed'=>'Recorrido','recovered'=>'Recuperado','confirmed_loss'=>'Perdido','recovery_rate'=>'Taxa recuperação %'] as $key=>$label)<x-financial.kpi-card :title="$label" :value="number_format($data[$key],2,',','.')"/>@endforeach</div></x-layouts.app>

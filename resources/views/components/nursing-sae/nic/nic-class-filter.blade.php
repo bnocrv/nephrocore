@@ -1,0 +1,1 @@
+@props(['classes'=>collect(),'selected'=>null]) <select name="class_id" {{ $attributes->class('rounded border-slate-300 text-sm') }}><option value="">Classes NIC</option>@foreach($classes as $class)<option value="{{ $class->id }}" @selected((string)$selected===(string)$class->id)>{{ $class->code }} · {{ $class->name }}</option>@endforeach</select>

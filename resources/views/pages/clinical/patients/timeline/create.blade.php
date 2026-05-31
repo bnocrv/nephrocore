@@ -1,0 +1,3 @@
+<x-layouts.app title="Novo evento" active="clinical" :breadcrumbs="[['label' => 'Pacientes', 'href' => route('clinical.patients.index')], ['label' => $patient->display_name, 'href' => route('clinical.patients.show', $patient)], ['label' => 'Timeline', 'href' => route('clinical.patients.timeline.index', $patient)], ['label' => 'Novo']]">
+    <form method="POST" action="{{ route('clinical.patients.timeline.store', $patient) }}" class="space-y-6">@csrf @include('pages.clinical.patients.timeline._form')<div class="flex justify-end gap-3"><x-ui.button :href="route('clinical.patients.timeline.index', $patient)" variant="secondary">Cancelar</x-ui.button><x-ui.button icon="plus">Registrar evento</x-ui.button></div></form>
+</x-layouts.app>

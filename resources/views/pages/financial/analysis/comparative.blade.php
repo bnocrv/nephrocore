@@ -1,0 +1,1 @@
+<x-layouts.app title="Comparativo financeiro mensal" active="financial"><div class="mb-4 rounded-xl border bg-white p-4"><p class="text-sm text-slate-500">{{ $data['reference'] }} versus {{ $data['previous_reference'] }}</p><x-financial.kpi-trend-indicator :value="$data['variation_percent']"/></div><x-financial.financial-comparison-table :data="$data"/></x-layouts.app>

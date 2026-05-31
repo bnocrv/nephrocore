@@ -1,0 +1,2 @@
+@props(['items' => collect()])
+<div {{ $attributes->class('rounded border border-slate-200 bg-white p-4') }}><h3 class="text-sm font-semibold text-slate-900">Disponibilidade</h3><div class="mt-3 space-y-2">@foreach($items as $item)<div class="flex justify-between gap-3 text-sm"><span>{{ $item->name }}</span><span class="font-semibold">{{ $item->batches_sum_quantity_available ?? $item->batches()->sum('quantity_available') }}</span></div>@endforeach</div></div>

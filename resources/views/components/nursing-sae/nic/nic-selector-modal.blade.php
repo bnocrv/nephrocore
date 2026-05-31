@@ -1,0 +1,1 @@
+@props(['interventions'=>collect()]) <div {{ $attributes->class('rounded border border-slate-200 bg-white p-4') }}><h3 class="font-semibold text-slate-900">Seletor NIC</h3><div class="mt-3 grid gap-3">@foreach($interventions as $intervention)<x-nursing-sae.nic.nic-intervention-card :intervention="$intervention" />@endforeach</div></div>

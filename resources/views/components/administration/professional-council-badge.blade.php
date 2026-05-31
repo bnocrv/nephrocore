@@ -1,0 +1,1 @@
+@props(['professional']) <x-ui.badge variant="neutral">{{ strtoupper($professional->primary_council ?: 'sem conselho') }}{{ $professional->council_number ? ' '.$professional->council_number : '' }}</x-ui.badge>

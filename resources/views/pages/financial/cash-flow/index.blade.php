@@ -1,0 +1,1 @@
+<x-layouts.app title="Fluxo de caixa" active="financial"><div class="space-y-2">@foreach($cashFlows as $flow)<x-financial.cash-flow-card :flow="$flow" />@endforeach</div>{{ $cashFlows->links() }}</x-layouts.app>

@@ -1,0 +1,1 @@
+<x-layouts.app title="Editar escala" active="administration"><x-ui.card><form method="POST" action="{{route('administration.rosters.update',$roster)}}" class="space-y-4">@csrf @method('PUT') @include('pages.administration.rosters._form')<x-ui.button>Salvar escala</x-ui.button></form></x-ui.card></x-layouts.app>

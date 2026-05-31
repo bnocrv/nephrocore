@@ -1,0 +1,5 @@
+<x-layouts.app title="Pedido {{ $order->order_number }}" active="inventory">
+    <x-slot:actions><a href="{{ route('purchases.orders.receipts.create', $order) }}" class="rounded-[var(--nc-radius-sm)] bg-slate-950 px-3 py-2 text-sm font-semibold text-white">Receber</a></x-slot:actions>
+    <div class="space-y-4"><section class="rounded-[var(--nc-radius-md)] border border-slate-200 bg-white p-4"><div class="flex items-center justify-between"><div><strong>{{ $order->supplier?->legal_name }}</strong><p class="text-sm text-slate-500">Total R$ {{ number_format((float) $order->total, 2, ',', '.') }}</p></div><x-purchases.purchase-order-status-badge :status="$order->status" /></div></section>
+    <table class="w-full rounded-[var(--nc-radius-md)] bg-white p-4"><thead><tr class="text-left text-xs uppercase text-slate-500"><th>Item</th><th class="text-right">Solicitado</th><th class="text-right">Aprovado</th><th class="text-right">Recebido</th><th class="text-right">Total</th></tr></thead><tbody>@foreach($order->items as $item)<x-purchases.purchase-item-row :item="$item" />@endforeach</tbody></table></div>
+</x-layouts.app>

@@ -1,0 +1,1 @@
+@props(['status']) @php($v=$status instanceof \BackedEnum?$status->value:(string)$status) @php($l=$status instanceof \BackedEnum&&method_exists($status,'label')?$status->label():ucfirst($v)) <span class="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">{{ $l }}</span>

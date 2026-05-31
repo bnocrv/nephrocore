@@ -1,0 +1,1 @@
+<x-layouts.patient-portal title="Notificações"><x-patient-portal.card title="Notificações">@foreach($notices as $notice)<div class="rounded-[var(--nc-radius-sm)] border border-slate-200 p-4"><p class="font-semibold">{{ $notice['title'] }}</p><p class="text-sm text-slate-500">{{ $notice['message'] }}</p></div>@endforeach</x-patient-portal.card></x-layouts.patient-portal>

@@ -1,0 +1,1 @@
+<x-layouts.app title="Novo Plano" active="billing"><form method="POST" action="{{ route('billing.insurance-plans.store') }}" class="space-y-6">@csrf @include('pages.billing.insurance-plans._form')<div class="flex justify-end"><x-ui.button icon="save">Salvar</x-ui.button></div></form></x-layouts.app>

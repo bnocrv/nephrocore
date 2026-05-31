@@ -1,0 +1,1 @@
+<x-layouts.app title="Execuções de relatórios" active="financial"><div class="grid gap-3">@foreach($runs as $run)<x-financial.report-download-card :run="$run"/>@endforeach</div>{{ $runs->links() }}</x-layouts.app>

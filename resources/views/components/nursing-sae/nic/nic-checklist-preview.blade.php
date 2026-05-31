@@ -1,0 +1,1 @@
+@props(['activities'=>collect()]) <div {{ $attributes->class('rounded border border-slate-200 bg-white p-3') }}><h4 class="text-sm font-semibold text-slate-800">Checklist NIC</h4><x-nursing-sae.nic.nic-activity-list class="mt-2" :activities="$activities" /></div>

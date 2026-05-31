@@ -1,0 +1,1 @@
+@props(['member']) <x-ui.card><h4 class="font-bold">{{ $member->team_name }}</h4><p class="mt-1 text-sm">{{ $member->professional?->full_name }}</p><p class="text-xs text-slate-500">{{ $member->team_role }} · {{ $member->unit?->name }}</p></x-ui.card>

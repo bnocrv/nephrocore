@@ -1,0 +1,1 @@
+@props(['domains'=>collect(),'selected'=>null]) <select name="domain_id" {{ $attributes->class('rounded border-slate-300 text-sm') }}><option value="">Domínios NIC</option>@foreach($domains as $domain)<option value="{{ $domain->id }}" @selected((string)$selected===(string)$domain->id)>{{ $domain->code }} · {{ $domain->name }}</option>@endforeach</select>

@@ -1,0 +1,1 @@
+@props(['score'=>0]) @php($label=$score>=70?'Forte':($score>=45?'Moderada':'Baixa')) <span {{ $attributes->class('inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold text-slate-700') }}>{{ $label }} · {{ $score }}</span>

@@ -1,0 +1,1 @@
+@props(['status']) @php($v=match($status){'approved','completed'=>'success','requested'=>'warning','rejected'=>'danger',default=>'neutral'}) @php($label=\App\Modules\Administration\Enums\ProfessionalShiftSwapStatus::tryFrom((string)$status)?->label()??$status)<x-ui.badge :variant="$v">{{ $label }}</x-ui.badge>

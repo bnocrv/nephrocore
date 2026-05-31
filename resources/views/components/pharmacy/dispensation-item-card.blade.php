@@ -1,0 +1,1 @@
+@props(['item'])<div class="rounded-[var(--nc-radius-md)] border border-slate-200 bg-white p-3 text-sm"><strong>{{ $item->inventoryItem?->name }}</strong><p class="text-slate-500">Qtd {{ $item->quantity }} · lote {{ $item->batch?->batch_number ?? 'FEFO' }} · validade {{ $item->batch?->expiration_date?->format('d/m/Y') ?? '-' }}</p></div>

@@ -1,0 +1,2 @@
+@props(['station'])
+<div class="rounded-[var(--nc-radius-sm)] border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-3"><div><p class="font-semibold text-slate-950">{{ $station->name }}</p><p class="mt-1 text-xs text-slate-500">{{ $station->location_label }}</p></div><x-dialysis.station-status-badge :status="$station->status"/></div><p class="mt-3 text-xs text-slate-600">{{ $station->resource_summary }}</p></div>

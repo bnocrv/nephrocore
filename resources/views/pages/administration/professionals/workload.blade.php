@@ -1,0 +1,1 @@
+<x-layouts.app title="Carga horária · {{$professional->full_name}}" active="administration"><div class="space-y-6"><x-administration.workload-summary-card :scheduled-minutes="$scheduled_minutes" :worked-minutes="$worked_minutes" :completed-shifts="$completed_shifts" :absences="$absences"/><x-administration.roster-calendar-grid :shifts="$shifts"/></div></x-layouts.app>

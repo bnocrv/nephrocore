@@ -1,1 +1,36 @@
-<x-layouts.app title="Competências SUS" active="sus"><a href="{{ route('sus.competencies.create') }}" class="mb-4 inline-flex rounded bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Abrir competência</a><div class="overflow-x-auto rounded border border-slate-200 bg-white"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs uppercase text-slate-500"><tr><th class="p-3">Referência</th><th>Status</th><th>APACs</th><th>Faturamentos</th></tr></thead><tbody>@foreach($competencies as $c)<tr class="border-t"><td class="p-3"><a class="font-semibold text-blue-700" href="{{ route('sus.competencies.show',$c) }}">{{ $c->reference }}</a></td><td><x-sus.competency-status-badge :status="$c->status"/></td><td>{{ $c->apacs()->count() }}</td><td>{{ $c->billings()->count() }}</td></tr>@endforeach</tbody></table></div><div class="mt-4">{{ $competencies->links() }}</div></x-layouts.app>
+<x-layouts.app title="Competências SUS" active="sus">
+    <x-slot:actions>
+        <x-ui.button :href="route('sus.competencies.create')" icon="plus">Abrir competência</x-ui.button>
+    </x-slot:actions>
+
+    <div class="nc-page-stack">
+        <x-ui.page-intro
+            icon="calendar-check"
+            title="Competências SUS"
+            description="Acompanhe competências abertas, produção vinculada e faturamentos gerados."
+        />
+
+        <x-ui.table :columns="['Referência', 'Status', 'APACs', 'Faturamentos']">
+            @forelse ($competencies as $competency)
+                <tr>
+                    <td>
+                        <a class="font-semibold text-blue-700 hover:text-blue-900" href="{{ route('sus.competencies.show', $competency) }}">
+                            {{ $competency->reference }}
+                        </a>
+                    </td>
+                    <td><x-sus.competency-status-badge :status="$competency->status" /></td>
+                    <td class="font-semibold text-slate-800">{{ $competency->apacs()->count() }}</td>
+                    <td class="font-semibold text-slate-800">{{ $competency->billings()->count() }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="4">
+                        <x-ui.empty-state title="Nenhuma competência aberta" description="Abra uma competência para iniciar a organização da produção SUS." icon="calendar-check" />
+                    </td>
+                </tr>
+            @endforelse
+        </x-ui.table>
+
+        {{ $competencies->links() }}
+    </div>
+</x-layouts.app>

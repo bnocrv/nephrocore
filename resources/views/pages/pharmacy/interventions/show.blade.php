@@ -1,1 +1,24 @@
-<x-layouts.app title="{{ $intervention->title }}" active="pharmacy"><section class="rounded bg-white p-4"><x-pharmacy.intervention-status-badge :status="$intervention->status" /><p class="mt-2 text-sm">{{ $intervention->description }}</p><p class="mt-2 text-sm text-slate-500">{{ $intervention->recommendation }}</p><form method="POST" action="{{ route('pharmacy.interventions.resolve',$intervention) }}" class="mt-4">@csrf @method('PATCH')<textarea name="outcome" class="w-full rounded border-slate-300" placeholder="Desfecho"></textarea><button class="mt-2 rounded bg-slate-950 px-3 py-2 text-sm text-white">Resolver</button></form></section></x-layouts.app>
+<x-layouts.app title="{{ $intervention->title }}" active="pharmacy">
+    <div class="grid gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]">
+        <x-ui.page-intro
+            icon="pill"
+            title="{{ $intervention->title }}"
+            description="Registre desfecho e mantenha a intervenção rastreável."
+        >
+            <x-pharmacy.intervention-status-badge :status="$intervention->status" />
+        </x-ui.page-intro>
+
+        <x-ui.card title="Intervenção">
+            <p class="text-sm leading-6 text-slate-700">{{ $intervention->description }}</p>
+            <p class="mt-3 rounded-[var(--nc-radius-sm)] bg-slate-50 p-3 text-sm leading-6 text-slate-600">{{ $intervention->recommendation }}</p>
+
+            <form method="POST" action="{{ route('pharmacy.interventions.resolve', $intervention) }}" class="mt-4 space-y-4">
+                @csrf
+                @method('PATCH')
+
+                <x-ui.textarea name="outcome" label="Desfecho" placeholder="Descreva o resultado da intervenção." />
+                <x-ui.button type="submit" icon="check">Resolver</x-ui.button>
+            </form>
+        </x-ui.card>
+    </div>
+</x-layouts.app>

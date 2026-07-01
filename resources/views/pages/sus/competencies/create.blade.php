@@ -1,1 +1,22 @@
-<x-layouts.app title="Abrir competência SUS" active="sus"><form method="post" action="{{ route('sus.competencies.store') }}" class="max-w-xl space-y-4 rounded border border-slate-200 bg-white p-5">@csrf<div><label class="text-sm font-semibold">Mês</label><input name="month" type="number" min="1" max="12" value="{{ old('month',now()->month) }}" class="mt-1 w-full rounded border-slate-300"></div><div><label class="text-sm font-semibold">Ano</label><input name="year" type="number" value="{{ old('year',now()->year) }}" class="mt-1 w-full rounded border-slate-300"></div><button class="rounded bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Abrir competência</button></form></x-layouts.app>
+<x-layouts.app title="Abrir competência SUS" active="sus">
+    <div class="grid gap-5 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1fr)]">
+        <x-ui.page-intro
+            icon="calendar-check"
+            title="Nova competência"
+            description="Informe mês e ano para liberar a produção SUS do período."
+        />
+
+        <x-ui.card title="Dados da competência" subtitle="A competência criada ficará disponível para APACs, BPAs e faturamentos.">
+            <form method="post" action="{{ route('sus.competencies.store') }}" class="grid gap-4 sm:grid-cols-2">
+                @csrf
+
+                <x-ui.input label="Mês" name="month" type="number" min="1" max="12" :value="old('month', now()->month)" />
+                <x-ui.input label="Ano" name="year" type="number" :value="old('year', now()->year)" />
+
+                <div class="sm:col-span-2">
+                    <x-ui.button type="submit" icon="plus">Abrir competência</x-ui.button>
+                </div>
+            </form>
+        </x-ui.card>
+    </div>
+</x-layouts.app>

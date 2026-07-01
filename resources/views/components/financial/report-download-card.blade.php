@@ -1,1 +1,14 @@
-@props(['run'])<article class="rounded-xl border border-slate-200 bg-white p-4"><div class="flex items-center justify-between gap-3"><div><p class="font-semibold">{{ $run->title }}</p><p class="text-xs text-slate-500">{{ $run->generated_at?->format('d/m/Y H:i') }}</p></div>@if($run->file_path)<a class="rounded bg-slate-950 px-3 py-2 text-xs font-semibold text-white" href="{{ route('financial.reports.runs.download',$run) }}">Baixar</a>@endif</div></article>
+@props(['run'])
+
+<article class="nc-card p-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0">
+            <p class="font-semibold text-slate-950">{{ $run->title }}</p>
+            <p class="mt-1 text-xs text-slate-500">{{ $run->generated_at?->format('d/m/Y H:i') }}</p>
+        </div>
+
+        @if ($run->file_path)
+            <x-ui.button :href="route('financial.reports.runs.download', $run)" size="sm" icon="download">Baixar</x-ui.button>
+        @endif
+    </div>
+</article>

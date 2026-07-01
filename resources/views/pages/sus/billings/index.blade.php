@@ -1,1 +1,45 @@
-<x-layouts.app title="Faturamentos SUS" active="sus"><form method="post" action="{{ route('sus.billings.generate') }}" class="mb-4 flex flex-wrap gap-2 rounded border border-slate-200 bg-white p-4">@csrf<select name="competency_id" class="rounded border-slate-300">@foreach($competencies as $c)<option value="{{ $c->id }}">{{ $c->reference }}</option>@endforeach</select><select name="billing_type" class="rounded border-slate-300">@foreach(\App\Modules\Sus\Enums\SusBillingType::cases() as $t)<option value="{{ $t->value }}">{{ $t->label() }}</option>@endforeach</select><button class="rounded bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Gerar faturamento</button></form><div class="space-y-2">@foreach($billings as $b)<a href="{{ route('sus.billings.show',$b) }}" class="flex justify-between rounded border border-slate-200 bg-white p-4 text-sm"><span class="font-semibold">{{ $b->billing_type->label() }} · {{ $b->competency->reference }}</span><x-sus.billing-status-badge :status="$b->status"/></a>@endforeach</div><div class="mt-4">{{ $billings->links() }}</div></x-layouts.app>
+<x-layouts.app title="Faturamentos SUS" active="sus">
+    <div class="nc-page-stack">
+        <x-ui.page-intro
+            icon="receipt"
+            title="Faturamentos SUS"
+            description="Gere e acompanhe faturamentos por competência e tipo de produção."
+        />
+
+        <x-ui.card title="Gerar faturamento" subtitle="Selecione a competência e o tipo antes de preparar a remessa.">
+            <form method="post" action="{{ route('sus.billings.generate') }}" class="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
+                @csrf
+
+                <x-ui.select label="Competência" name="competency_id">
+                    @foreach ($competencies as $competency)
+                        <option value="{{ $competency->id }}">{{ $competency->reference }}</option>
+                    @endforeach
+                </x-ui.select>
+
+                <x-ui.select label="Tipo" name="billing_type">
+                    @foreach (\App\Modules\Sus\Enums\SusBillingType::cases() as $type)
+                        <option value="{{ $type->value }}">{{ $type->label() }}</option>
+                    @endforeach
+                </x-ui.select>
+
+                <x-ui.button type="submit" icon="receipt">Gerar</x-ui.button>
+            </form>
+        </x-ui.card>
+
+        <div class="grid gap-3">
+            @forelse ($billings as $billing)
+                <a href="{{ route('sus.billings.show', $billing) }}" class="flex flex-col gap-3 rounded-[var(--nc-radius-md)] border border-slate-200 bg-white p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+                    <span>
+                        <span class="block font-semibold text-slate-950">{{ $billing->billing_type->label() }}</span>
+                        <span class="mt-1 block text-xs text-slate-500">Competência {{ $billing->competency->reference }}</span>
+                    </span>
+                    <x-sus.billing-status-badge :status="$billing->status" />
+                </a>
+            @empty
+                <x-ui.empty-state title="Nenhum faturamento gerado" description="Gere um faturamento para preparar validação e exportação SUS." icon="receipt" />
+            @endforelse
+        </div>
+
+        {{ $billings->links() }}
+    </div>
+</x-layouts.app>

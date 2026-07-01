@@ -26,6 +26,7 @@ class MedicalPrescriptionItemService
             $this->auditLogger->warning('medical_prescriptions.alert_identified', $prescription, $this->prescriptions->meta($prescription) + ['prescription_item_id' => $item->id], $request);
             $this->prescriptions->timelineEvent($prescription, 'Alerta clínico em prescrição', 'warning', $actor, $request);
         }
+
         return $item->refresh();
     }
 
@@ -41,6 +42,7 @@ class MedicalPrescriptionItemService
             $this->auditLogger->warning('medical_prescriptions.alert_identified', $item->prescription, $this->prescriptions->meta($item->prescription) + ['prescription_item_id' => $item->id], $request);
             $this->prescriptions->timelineEvent($item->prescription, 'Alerta clínico em prescrição', 'warning', $actor, $request);
         }
+
         return $item->refresh();
     }
 
@@ -49,6 +51,7 @@ class MedicalPrescriptionItemService
         $item->forceFill(['status' => PrescriptionItemStatus::Suspended->value, 'suspended_at' => now(), 'instructions' => trim(($item->instructions ?: '')."\nSuspenso: {$reason}"), 'updated_by' => $actor->id])->save();
         $this->prescriptions->timelineEvent($item->prescription, 'Item de prescrição suspenso', 'warning', $actor, $request);
         $this->auditLogger->log(['event' => 'medical_prescription_items.suspended', 'auditable' => $item, 'metadata' => $this->meta($item), 'request' => $request]);
+
         return $item->refresh();
     }
 
@@ -56,12 +59,15 @@ class MedicalPrescriptionItemService
     {
         $item->forceFill(['status' => PrescriptionItemStatus::Cancelled->value, 'cancelled_at' => now(), 'instructions' => trim(($item->instructions ?: '')."\nCancelado: {$reason}"), 'updated_by' => $actor->id])->save();
         $this->auditLogger->log(['event' => 'medical_prescription_items.cancelled', 'auditable' => $item, 'metadata' => $this->meta($item), 'request' => $request]);
+
         return $item->refresh();
     }
 
     private function ensureEditable(MedicalPrescription $prescription): void
     {
-        if ($prescription->status !== MedicalPrescriptionStatus::Draft->value) throw ValidationException::withMessages(['status' => 'Prescrição não aceita novos itens neste status.']);
+        if ($prescription->status !== MedicalPrescriptionStatus::Draft->value) {
+            throw ValidationException::withMessages(['status' => 'Prescrição não aceita novos itens neste status.']);
+        }
     }
 
     private function refreshAlerts(MedicalPrescription $prescription, User $actor): void

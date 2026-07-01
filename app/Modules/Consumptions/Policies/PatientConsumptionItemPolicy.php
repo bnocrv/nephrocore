@@ -7,9 +7,20 @@ use App\Modules\Consumptions\Models\PatientConsumptionItem;
 
 class PatientConsumptionItemPolicy
 {
-    public function view(User $user, PatientConsumptionItem $item): bool { return $this->sameUnit($item) && $user->hasPermission('patient_consumptions.view'); }
-    public function return(User $user, PatientConsumptionItem $item): bool { return $this->sameUnit($item) && $user->hasPermission('patient_consumptions.return'); }
-    public function waste(User $user, PatientConsumptionItem $item): bool { return $this->sameUnit($item) && $user->hasPermission('patient_consumptions.waste'); }
+    public function view(User $user, PatientConsumptionItem $item): bool
+    {
+        return $this->sameUnit($item) && $user->hasPermission('patient_consumptions.view');
+    }
+
+    public function return(User $user, PatientConsumptionItem $item): bool
+    {
+        return $this->sameUnit($item) && $user->hasPermission('patient_consumptions.return');
+    }
+
+    public function waste(User $user, PatientConsumptionItem $item): bool
+    {
+        return $this->sameUnit($item) && $user->hasPermission('patient_consumptions.waste');
+    }
 
     private function sameUnit(PatientConsumptionItem $item): bool
     {

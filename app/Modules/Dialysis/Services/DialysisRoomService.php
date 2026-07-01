@@ -18,6 +18,7 @@ class DialysisRoomService
         $room = DialysisRoom::query()->create($data + ['unit_id' => session('current_unit_id'), 'created_by' => $actor->id, 'updated_by' => $actor->id]);
         $this->audit->success('dialysis_room.created', $room, ['unit_id' => $room->unit_id, 'room_id' => $room->id, 'sector_id' => $room->sector_id], $request);
         $this->notifyRestricted($room);
+
         return $room->refresh();
     }
 

@@ -7,6 +7,7 @@ use App\Modules\Billing\Models\InsuranceProvider;
 use App\Modules\Billing\Models\PatientInsurance;
 use App\Modules\Clinical\Models\Patient;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class InsuranceDemoSeeder extends Seeder
 {
@@ -18,7 +19,7 @@ class InsuranceDemoSeeder extends Seeder
             ['legal_name' => 'Bradesco Saúde S/A', 'trade_name' => 'Bradesco Saúde', 'ans_code' => '005711', 'type' => 'insurance', 'supports_tiss' => true, 'supports_authorization' => true, 'requires_guide' => true],
             ['legal_name' => 'Sul América Companhia de Seguro Saúde', 'trade_name' => 'SulAmérica', 'ans_code' => '006246', 'type' => 'insurance', 'supports_tiss' => true, 'supports_authorization' => true, 'requires_guide' => true],
             ['legal_name' => 'Particular', 'trade_name' => 'Particular', 'ans_code' => null, 'type' => 'self_pay', 'supports_tiss' => false, 'supports_authorization' => false, 'requires_guide' => false],
-        ])->map(fn (array $data) => InsuranceProvider::query()->firstOrCreate(['legal_name' => $data['legal_name']], $data + ['uuid' => (string) \Illuminate\Support\Str::uuid(), 'active' => true]));
+        ])->map(fn (array $data) => InsuranceProvider::query()->firstOrCreate(['legal_name' => $data['legal_name']], $data + ['uuid' => (string) Str::uuid(), 'active' => true]));
 
         $providers->each(function (InsuranceProvider $provider): void {
             foreach (['Essencial HD' => 'dialysis', 'Completo Empresarial' => 'full'] as $name => $coverage) {
@@ -26,7 +27,7 @@ class InsuranceDemoSeeder extends Seeder
                     'insurance_provider_id' => $provider->id,
                     'name' => $name,
                 ], [
-                    'uuid' => (string) \Illuminate\Support\Str::uuid(),
+                    'uuid' => (string) Str::uuid(),
                     'category' => $provider->type === 'self_pay' ? 'self_pay' : 'corporate',
                     'coverage_type' => $coverage,
                     'requires_authorization' => $provider->supports_authorization,
@@ -46,7 +47,7 @@ class InsuranceDemoSeeder extends Seeder
                 'insurance_provider_id' => $provider->id,
                 'membership_number' => 'DEM'.str_pad((string) $patient->id, 6, '0', STR_PAD_LEFT),
             ], [
-                'uuid' => (string) \Illuminate\Support\Str::uuid(),
+                'uuid' => (string) Str::uuid(),
                 'insurance_plan_id' => $plan?->id,
                 'unit_id' => $patient->unit_id ?: \DB::table('units')->value('id'),
                 'status' => 'active',

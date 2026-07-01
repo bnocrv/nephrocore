@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Modules\Core\Http\Controllers\DashboardController as CoreDashboardController;
+use App\Modules\Core\Http\Controllers\GlobalSearchController;
 use App\Modules\Core\Http\Controllers\NotificationController;
 use App\Modules\Core\Http\Controllers\NotificationPreferenceController;
 use Illuminate\Support\Facades\Route;
@@ -13,6 +14,7 @@ require __DIR__.'/patient-portal.php';
 
 Route::middleware(['auth', 'active', 'panel.access', 'force.password.change', 'password.recent', 'unit.context'])->group(function () {
     Route::get('/', CoreDashboardController::class)->name('home');
+    Route::get('/search', GlobalSearchController::class)->name('search');
 
     Route::get('/ui-preview', function () {
         return view('pages.ui-preview');

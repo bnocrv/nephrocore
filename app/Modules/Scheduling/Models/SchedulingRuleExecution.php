@@ -14,7 +14,7 @@ class SchedulingRuleExecution extends Model
 {
     use BelongsToUnit;
 
-    protected $fillable = ['uuid','unit_id','rule_id','context_type','context_payload','result_status','conflicts_count','suggestions_count','executed_at','executed_by','metadata'];
+    protected $fillable = ['uuid', 'unit_id', 'rule_id', 'context_type', 'context_payload', 'result_status', 'conflicts_count', 'suggestions_count', 'executed_at', 'executed_by', 'metadata'];
 
     protected static function booted(): void
     {
@@ -34,6 +34,13 @@ class SchedulingRuleExecution extends Model
         ];
     }
 
-    public function rule(): BelongsTo { return $this->belongsTo(SchedulingRule::class, 'rule_id'); }
-    public function executor(): BelongsTo { return $this->belongsTo(User::class, 'executed_by'); }
+    public function rule(): BelongsTo
+    {
+        return $this->belongsTo(SchedulingRule::class, 'rule_id');
+    }
+
+    public function executor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'executed_by');
+    }
 }

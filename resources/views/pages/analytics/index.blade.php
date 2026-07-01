@@ -38,7 +38,7 @@
                     @foreach ($sessionStatusChart as $item)
                         <div>
                             <div class="mb-1 flex justify-between text-xs font-semibold text-slate-600"><span>{{ $item['label'] }}</span><span>{{ $item['value'] }}</span></div>
-                            <div class="h-3 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-teal-500" style="width: {{ $item['percentage'] }}%"></div></div>
+                            <div class="h-3 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-cyan-500" style="width: {{ $item['percentage'] }}%"></div></div>
                         </div>
                     @endforeach
                 </div>

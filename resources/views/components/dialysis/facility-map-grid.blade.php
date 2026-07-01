@@ -13,7 +13,7 @@
                             <p class="mt-2 text-xs text-slate-600">{{ $station->display_type }} · Nº {{ $station->station_number }}</p>
                             <p class="mt-1 text-xs text-slate-500">{{ $station->resource_summary }}</p>
                             @if($station->machine)
-                                <div class="mt-3 rounded-[var(--nc-radius-sm)] border border-white/70 bg-white/70 p-2">
+                                <div class="mt-3 rounded-[var(--nc-radius-sm)] border border-white/70 bg-white/[.07]0 p-2">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="truncate text-xs font-semibold text-slate-800">{{ $station->machine->code }}</span>
                                         <x-dialysis.machine-status-badge :status="$station->machine->status"/>

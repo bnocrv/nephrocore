@@ -12,7 +12,11 @@ use Illuminate\Validation\Rule;
 
 class StorePatientDiagnosisRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('diagnoses.create') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('diagnoses.create') ?? false;
+    }
+
     public function rules(): array
     {
         return [

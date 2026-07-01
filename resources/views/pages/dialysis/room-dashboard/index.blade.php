@@ -6,20 +6,20 @@
         data-quick-base="{{ url('/dialysis/room-dashboard/sessions') }}"
         data-refresh-seconds="{{ $dashboard['refresh_seconds'] }}"
     >
-        <section class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <section class="nc-card p-5">
             <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-normal text-teal-700">Centro visual de controle</p>
+                    <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Centro visual de controle</p>
                     <h2 class="mt-1 text-2xl font-bold text-slate-950">Sala de hemodiálise em operação</h2>
                     <p class="mt-2 text-sm text-slate-500">Mapa operacional com polling seguro, status composto e leitura clínica conforme RBAC.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-sm">
                     <span class="rounded-md bg-slate-100 px-3 py-2 font-semibold text-slate-700">Turno: <span data-current-shift>{{ $dashboard['current_shift'] }}</span></span>
                     <span class="rounded-md bg-slate-100 px-3 py-2 font-semibold text-slate-700">Atualizado: <span data-last-updated>{{ now()->format('H:i:s') }}</span></span>
-                    <button type="button" class="inline-flex h-10 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700 hover:bg-slate-50" data-refresh-button>
+                    <button type="button" class="inline-flex h-10 items-center gap-2 rounded-[var(--nc-radius-sm)] border border-[var(--nc-border)] bg-white px-3 text-sm font-bold text-slate-700 shadow-[var(--nc-shadow-xs)] hover:bg-slate-50" data-refresh-button>
                         <x-ui.icon name="activity" size="16" /> Atualizar
                     </button>
-                    <label class="inline-flex h-10 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700">
+                    <label class="inline-flex h-10 items-center gap-2 rounded-[var(--nc-radius-sm)] border border-[var(--nc-border)] bg-white px-3 text-sm font-bold text-slate-700 shadow-[var(--nc-shadow-xs)]">
                         <input type="checkbox" class="rounded border-slate-300" data-auto-refresh-toggle checked>
                         Auto-refresh
                     </label>

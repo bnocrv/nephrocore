@@ -28,13 +28,14 @@ class MedicalAppointmentController extends Controller
 
     public function create(): View
     {
-        return view('pages.clinical.appointments.create', $this->form(new MedicalAppointment()));
+        return view('pages.clinical.appointments.create', $this->form(new MedicalAppointment));
     }
 
     public function store(StoreMedicalAppointmentRequest $request, MedicalAppointmentService $service): RedirectResponse
     {
         $patient = Patient::query()->findOrFail($request->validated('patient_id'));
         $appointment = $service->create($patient, $request->validated() + ['unit_id' => $request->validated('unit_id') ?: session('current_unit_id')], $request->user());
+
         return redirect()->route('clinical.appointments.show', $appointment)->with('success', 'Consulta agendada.');
     }
 
@@ -51,6 +52,7 @@ class MedicalAppointmentController extends Controller
     public function update(UpdateMedicalAppointmentRequest $request, MedicalAppointment $appointment, MedicalAppointmentService $service): RedirectResponse
     {
         $service->update($appointment, $request->validated(), $request->user());
+
         return redirect()->route('clinical.appointments.show', $appointment)->with('success', 'Consulta atualizada.');
     }
 
@@ -58,6 +60,7 @@ class MedicalAppointmentController extends Controller
     {
         abort_unless($request->user()?->hasPermission('medical_appointments.confirm'), 403);
         $service->confirm($appointment, $request->user());
+
         return back()->with('success', 'Consulta confirmada.');
     }
 
@@ -65,6 +68,7 @@ class MedicalAppointmentController extends Controller
     {
         abort_unless($request->user()?->hasPermission('medical_appointments.check_in'), 403);
         $service->checkIn($appointment, $request->user());
+
         return back()->with('success', 'Check-in realizado.');
     }
 
@@ -72,6 +76,7 @@ class MedicalAppointmentController extends Controller
     {
         abort_unless($request->user()?->hasPermission('medical_appointments.start'), 403);
         $service->start($appointment, $request->user());
+
         return back()->with('success', 'Atendimento iniciado.');
     }
 
@@ -80,6 +85,7 @@ class MedicalAppointmentController extends Controller
         abort_unless($request->user()?->hasPermission('medical_appointments.finish'), 403);
         $data = $request->validate(['notes' => ['nullable', 'string']]);
         $service->finish($appointment, $request->user(), $data['notes'] ?? null);
+
         return back()->with('success', 'Atendimento concluído.');
     }
 
@@ -88,6 +94,7 @@ class MedicalAppointmentController extends Controller
         abort_unless($request->user()?->hasPermission('medical_appointments.cancel'), 403);
         $data = $request->validate(['cancellation_reason' => ['required', 'string', 'max:255']]);
         $service->cancel($appointment, $data['cancellation_reason'], $request->user());
+
         return back()->with('warning', 'Consulta cancelada.');
     }
 
@@ -95,6 +102,7 @@ class MedicalAppointmentController extends Controller
     {
         abort_unless($request->user()?->hasPermission('medical_appointments.no_show'), 403);
         $service->noShow($appointment, $request->user());
+
         return back()->with('warning', 'Falta registrada.');
     }
 
@@ -102,6 +110,7 @@ class MedicalAppointmentController extends Controller
     {
         abort_unless($request->user()?->hasPermission('medical_appointments.reschedule'), 403);
         $new = $service->reschedule($appointment, $request->validated(), $request->user());
+
         return redirect()->route('clinical.appointments.show', $new)->with('success', 'Consulta reagendada.');
     }
 

@@ -8,7 +8,11 @@ use Illuminate\Validation\Rule;
 
 class StoreUnitRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('units.create') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('units.create') ?? false;
+    }
+
     public function rules(): array
     {
         return [

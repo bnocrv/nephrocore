@@ -15,22 +15,33 @@ class SchedulingConflictController extends Controller
     public function index(Request $request): View
     {
         $conflicts = SchedulingConflict::query()->with(['patient', 'professional', 'station', 'machine'])->forCurrentUnit()->latest()->paginate(20);
+
         return view('pages.scheduling.conflicts.index', ['conflicts' => $conflicts]);
     }
-    public function show(SchedulingConflict $conflict): View { return view('pages.scheduling.conflicts.show', ['conflict' => $conflict->load(['patient','professional','station','machine','resolver'])]); }
+
+    public function show(SchedulingConflict $conflict): View
+    {
+        return view('pages.scheduling.conflicts.show', ['conflict' => $conflict->load(['patient', 'professional', 'station', 'machine', 'resolver'])]);
+    }
+
     public function resolve(ResolveSchedulingConflictRequest $request, SchedulingConflict $conflict, SchedulingConflictService $service): RedirectResponse
     {
         $service->resolve($conflict, $request->user(), $request->validated('resolution_notes'));
+
         return back()->with('success', 'Conflito resolvido.');
     }
+
     public function ignore(ResolveSchedulingConflictRequest $request, SchedulingConflict $conflict, SchedulingConflictService $service): RedirectResponse
     {
         $service->ignore($conflict, $request->user(), $request->validated('resolution_notes'));
+
         return back()->with('warning', 'Conflito ignorado.');
     }
+
     public function override(ResolveSchedulingConflictRequest $request, SchedulingConflict $conflict, SchedulingConflictService $service): RedirectResponse
     {
         $service->override($conflict, $request->user(), $request->validated('resolution_notes'));
+
         return back()->with('warning', 'Conflito sobrescrito com auditoria.');
     }
 }

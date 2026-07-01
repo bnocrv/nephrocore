@@ -30,8 +30,28 @@ class PatientPortalAuthController extends Controller
         return redirect()->route('patient-portal.login')->with('success', 'Sessão encerrada.');
     }
 
-    public function forgotPassword(): View { return view('patient-portal.auth.forgot-password'); }
-    public function sendResetLink(Request $request): RedirectResponse { $request->validate(['email' => ['required', 'email']]); return back()->with('success', 'Se a conta existir, a equipe poderá reenviar o acesso.'); }
-    public function resetPassword(string $token): View { return view('patient-portal.auth.reset-password', ['token' => $token]); }
-    public function updatePassword(Request $request): RedirectResponse { $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'confirmed']]); return redirect()->route('patient-portal.login')->with('success', 'Solicitação recebida. Use convite/reset enviado pela equipe.'); }
+    public function forgotPassword(): View
+    {
+        return view('patient-portal.auth.forgot-password');
+    }
+
+    public function sendResetLink(Request $request, PatientPortalAuthService $auth): RedirectResponse
+    {
+        $data = $request->validate(['email' => ['required', 'email']]);
+        $auth->sendResetLink($data['email'], $request);
+
+        return back()->with('success', 'Se a conta existir e estiver ativa, enviaremos as instruções de recuperação.');
+    }
+
+    public function resetPassword(string $token): View
+    {
+        return view('patient-portal.auth.reset-password', ['token' => $token]);
+    }
+
+    public function updatePassword(Request $request, PatientPortalAuthService $auth): RedirectResponse
+    {
+        $auth->resetPassword($request->validate($auth->resetPasswordRules()), $request);
+
+        return redirect()->route('patient-portal.login')->with('success', 'Senha redefinida. Entre com sua nova senha.');
+    }
 }

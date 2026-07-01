@@ -27,7 +27,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     })->name('password.confirm.store');
 
     Route::get('verify-email', fn () => view('auth.verify-email'))->name('verification.notice');
-    Route::post('email/verification-notification', fn () => back()->with('status', 'Fluxo de verificacao preparado para envio transacional.'))->name('verification.send');
+    Route::post('email/verification-notification', fn () => back()->with('status', 'Solicitação de verificação registrada.'))->name('verification.send');
     Route::get('force-password-change', [ForcePasswordChangeController::class, 'edit'])->name('password.force.edit');
     Route::put('force-password-change', [ForcePasswordChangeController::class, 'update'])->name('password.force.update');
 });

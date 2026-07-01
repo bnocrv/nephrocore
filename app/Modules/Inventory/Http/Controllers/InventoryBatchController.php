@@ -16,9 +16,36 @@ use Illuminate\View\View;
 
 class InventoryBatchController extends Controller
 {
-    public function index(Request $request, InventorySearchService $search): View { $this->authorize('viewAny', InventoryBatch::class); return view('pages.inventory.batches.index', ['batches' => $search->batches($request->all())]); }
-    public function create(): View { $this->authorize('create', InventoryBatch::class); return view('pages.inventory.batches.create', $this->form()); }
-    public function store(StoreInventoryBatchRequest $request, InventoryBatchService $service): RedirectResponse { $batch = $service->create($request->validated() + ['quantity_available' => $request->input('quantity_available', 0)], $request->user(), $request); return redirect()->route('inventory.batches.show', $batch)->with('success', 'Lote cadastrado.'); }
-    public function show(InventoryBatch $batch): View { $this->authorize('view', $batch); return view('pages.inventory.batches.show', ['batch' => $batch->load(['item','supplier','location','movements' => fn ($q) => $q->latest()->limit(20)])]); }
-    private function form(): array { return ['items' => InventoryItem::query()->forCurrentUnit()->active()->orderBy('name')->get(), 'suppliers' => InventorySupplier::query()->active()->orderBy('legal_name')->get(), 'locations' => InventoryLocation::query()->forCurrentUnit()->active()->orderBy('name')->get()]; }
+    public function index(Request $request, InventorySearchService $search): View
+    {
+        $this->authorize('viewAny', InventoryBatch::class);
+
+        return view('pages.inventory.batches.index', ['batches' => $search->batches($request->all())]);
+    }
+
+    public function create(): View
+    {
+        $this->authorize('create', InventoryBatch::class);
+
+        return view('pages.inventory.batches.create', $this->form());
+    }
+
+    public function store(StoreInventoryBatchRequest $request, InventoryBatchService $service): RedirectResponse
+    {
+        $batch = $service->create($request->validated() + ['quantity_available' => $request->input('quantity_available', 0)], $request->user(), $request);
+
+        return redirect()->route('inventory.batches.show', $batch)->with('success', 'Lote cadastrado.');
+    }
+
+    public function show(InventoryBatch $batch): View
+    {
+        $this->authorize('view', $batch);
+
+        return view('pages.inventory.batches.show', ['batch' => $batch->load(['item', 'supplier', 'location', 'movements' => fn ($q) => $q->latest()->limit(20)])]);
+    }
+
+    private function form(): array
+    {
+        return ['items' => InventoryItem::query()->forCurrentUnit()->active()->orderBy('name')->get(), 'suppliers' => InventorySupplier::query()->active()->orderBy('legal_name')->get(), 'locations' => InventoryLocation::query()->forCurrentUnit()->active()->orderBy('name')->get()];
+    }
 }

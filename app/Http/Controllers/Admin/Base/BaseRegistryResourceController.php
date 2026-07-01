@@ -14,16 +14,27 @@ use Illuminate\View\View;
 abstract class BaseRegistryResourceController extends Controller
 {
     protected string $modelClass;
+
     protected string $requestClass;
+
     protected string $routeName;
+
     protected string $routeParameter;
+
     protected string $viewDirectory;
+
     protected string $title;
+
     protected string $pluralTitle = '';
+
     protected string $auditPrefix;
+
     protected array $searchColumns = ['name'];
+
     protected array $relations = [];
+
     protected array $columns = [];
+
     protected array $fields = [];
 
     public function index(Request $request): View
@@ -43,7 +54,7 @@ abstract class BaseRegistryResourceController extends Controller
     public function create(): View
     {
         return view("base.{$this->viewDirectory}.create", $this->viewData([
-            'record' => new $this->modelClass(),
+            'record' => new $this->modelClass,
         ]));
     }
 

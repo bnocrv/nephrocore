@@ -6,7 +6,10 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StorePurchaseOrderItemRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('purchase_orders.update') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('purchase_orders.update') ?? false;
+    }
 
     public function rules(): array
     {

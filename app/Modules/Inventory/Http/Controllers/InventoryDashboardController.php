@@ -12,6 +12,7 @@ class InventoryDashboardController extends Controller
     public function __invoke(Request $request, InventoryDashboardService $dashboard): View
     {
         abort_unless($request->user()->hasPermission('inventory.dashboard') || $request->user()->hasPermission('inventory.view'), 403);
+
         return view('pages.inventory.dashboard', $dashboard->dashboard(session('current_unit_id')));
     }
 }

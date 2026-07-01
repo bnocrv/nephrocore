@@ -12,6 +12,24 @@ class MedicalPrescriptionItemPolicy
     {
         return $user->hasPermission('medical_prescription_items.manage') && ($user->hasRole('doctor') || $user->isMaster()) && $this->sameUnit($user, $item->unit_id);
     }
-    private function sameUnit(User $user, mixed $unitId): bool { if ($user->isMaster() || ! $unitId) return true; if (! session('current_unit_id')) return $this->belongsToUnit($user, $unitId); return (int) session('current_unit_id') === (int) $unitId || $this->belongsToUnit($user, $unitId); }
-    private function belongsToUnit(User $user, mixed $unitId): bool { try { return Schema::hasTable('unit_user') && $user->activeUnits()->where('units.id', $unitId)->exists(); } catch (\Throwable) { return false; } }
+
+    private function sameUnit(User $user, mixed $unitId): bool
+    {
+        if ($user->isMaster() || ! $unitId) {
+            return true;
+        } if (! session('current_unit_id')) {
+            return $this->belongsToUnit($user, $unitId);
+        }
+
+return (int) session('current_unit_id') === (int) $unitId || $this->belongsToUnit($user, $unitId);
+    }
+
+    private function belongsToUnit(User $user, mixed $unitId): bool
+    {
+        try {
+            return Schema::hasTable('unit_user') && $user->activeUnits()->where('units.id', $unitId)->exists();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
 }

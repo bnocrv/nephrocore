@@ -40,7 +40,7 @@
                 <p class="text-sm leading-6 text-slate-700">{{ $event->summary ?: $event->description }}</p>
             @endif
             @if($mode === 'detailed' && filled($event->metadata))
-                <dl class="grid gap-2 rounded-[var(--nc-radius-sm)] bg-white/70 p-3 text-xs sm:grid-cols-2">
+                <dl class="grid gap-2 rounded-[var(--nc-radius-sm)] bg-white/[.07]0 p-3 text-xs sm:grid-cols-2">
                     @foreach(collect($event->metadata)->take(6) as $key => $value)
                         <div><dt class="font-semibold text-slate-500">{{ str($key)->replace('_', ' ')->headline() }}</dt><dd class="mt-1 text-slate-700">{{ is_scalar($value) ? $value : json_encode($value) }}</dd></div>
                     @endforeach

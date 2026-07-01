@@ -8,6 +8,7 @@ use App\Modules\Dialysis\Enums\HemodialysisSessionStatus;
 use App\Modules\Dialysis\Enums\IndicatorCalculationTrigger;
 use App\Modules\Dialysis\Jobs\CalculateSessionIndicatorsJob;
 use App\Modules\Dialysis\Models\HemodialysisSession;
+use App\Modules\Sus\Services\SusApacService;
 
 class HemodialysisSessionObserver
 {
@@ -16,7 +17,7 @@ class HemodialysisSessionObserver
         $completedNow = $session->wasChanged('status') && $session->status === HemodialysisSessionStatus::Completed->value;
 
         if ($completedNow) {
-            app(\App\Modules\Sus\Services\SusApacService::class)->captureCompletedSession($session);
+            app(SusApacService::class)->captureCompletedSession($session);
         }
 
         if (! $this->autoCalculate()) {

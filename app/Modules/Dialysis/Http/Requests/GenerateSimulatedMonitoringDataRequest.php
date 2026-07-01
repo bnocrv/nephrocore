@@ -14,6 +14,6 @@ class GenerateSimulatedMonitoringDataRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['critical' => ['nullable','boolean']];
+        return ['critical' => ['nullable', 'boolean']];
     }
 }

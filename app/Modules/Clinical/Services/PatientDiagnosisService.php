@@ -92,7 +92,10 @@ class PatientDiagnosisService
     public function openMedicalRecordFor(Patient $patient): ElectronicMedicalRecord
     {
         $latest = ElectronicMedicalRecord::query()->where('patient_id', $patient->id)->where('unit_id', $patient->unit_id)->latest('id')->first();
-        if ($latest && $latest->status !== 'open') throw ValidationException::withMessages(['medical_record_id' => 'Prontuário bloqueado ou fechado não aceita diagnóstico.']);
+        if ($latest && $latest->status !== 'open') {
+            throw ValidationException::withMessages(['medical_record_id' => 'Prontuário bloqueado ou fechado não aceita diagnóstico.']);
+        }
+
         return $latest ?: ElectronicMedicalRecord::query()->create(['unit_id' => $patient->unit_id, 'patient_id' => $patient->id, 'record_number' => $patient->medical_record_number ?: $patient->registration_number, 'status' => 'open', 'opened_at' => now()]);
     }
 

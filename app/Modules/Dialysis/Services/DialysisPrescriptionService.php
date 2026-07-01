@@ -45,6 +45,7 @@ class DialysisPrescriptionService
             $this->audit('dialysis_prescription.created', $prescription, [], $request);
             $this->timelineEvent($prescription, 'Prescrição dialítica criada', 'info', $actor, $request);
             $this->notifyAlerts($prescription, $alerts);
+
             return $prescription->refresh();
         });
     }
@@ -64,6 +65,7 @@ class DialysisPrescriptionService
         ])->save();
         $this->audit('dialysis_prescription.updated', $prescription, $old, $request);
         $this->notifyAlerts($prescription, $alerts);
+
         return $prescription->refresh();
     }
 
@@ -72,6 +74,7 @@ class DialysisPrescriptionService
         $prescription->forceFill(['status' => DialysisPrescriptionStatus::Cancelled->value, 'is_current' => false, 'cancelled_at' => now(), 'cancelled_by' => $actor->id, 'cancellation_reason' => $reason, 'updated_by' => $actor->id])->save();
         $this->audit('dialysis_prescription.cancelled', $prescription, [], $request);
         $this->timelineEvent($prescription, 'Prescrição dialítica cancelada', 'warning', $actor, $request);
+
         return $prescription->refresh();
     }
 
@@ -79,6 +82,7 @@ class DialysisPrescriptionService
     {
         $prescription->forceFill(['status' => DialysisPrescriptionStatus::Suspended->value, 'is_current' => false, 'updated_by' => $actor->id])->save();
         $this->audit('dialysis_prescription.suspended', $prescription, [], $request);
+
         return $prescription->refresh();
     }
 
@@ -101,7 +105,7 @@ class DialysisPrescriptionService
 
     public function audit(string $event, DialysisPrescription $prescription, array $old = [], ?Request $request = null): void
     {
-        $this->audit->log(['event' => $event, 'auditable' => $prescription, 'old_values' => $old, 'new_values' => $prescription->only(['status','version','is_current','requires_medical_review']), 'metadata' => $this->meta($prescription), 'request' => $request]);
+        $this->audit->log(['event' => $event, 'auditable' => $prescription, 'old_values' => $old, 'new_values' => $prescription->only(['status', 'version', 'is_current', 'requires_medical_review']), 'metadata' => $this->meta($prescription), 'request' => $request]);
     }
 
     public function timelineEvent(DialysisPrescription $prescription, string $title, string $severity, User $actor, ?Request $request = null): void

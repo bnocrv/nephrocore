@@ -27,12 +27,28 @@ class InsuranceProvider extends Model
         return ['supports_authorization' => 'boolean', 'supports_tiss' => 'boolean', 'requires_guide' => 'boolean', 'active' => 'boolean', 'metadata' => 'array'];
     }
 
-    public function plans(): HasMany { return $this->hasMany(InsurancePlan::class); }
-    public function patientInsurances(): HasMany { return $this->hasMany(PatientInsurance::class); }
-    public function scopeActive(Builder $query): Builder { return $query->where('active', true); }
+    public function plans(): HasMany
+    {
+        return $this->hasMany(InsurancePlan::class);
+    }
+
+    public function patientInsurances(): HasMany
+    {
+        return $this->hasMany(PatientInsurance::class);
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('active', true);
+    }
+
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         return $query->when($term, fn (Builder $query) => $query->where(fn ($query) => $query->where('legal_name', 'like', "%{$term}%")->orWhere('trade_name', 'like', "%{$term}%")->orWhere('ans_code', 'like', "%{$term}%")->orWhere('document', 'like', "%{$term}%")));
     }
-    public function typeLabel(): string { return InsuranceProviderType::tryFrom((string) $this->type)?->label() ?? $this->type; }
+
+    public function typeLabel(): string
+    {
+        return InsuranceProviderType::tryFrom((string) $this->type)?->label() ?? $this->type;
+    }
 }

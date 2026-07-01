@@ -16,11 +16,11 @@ class HemodialysisMonitoringBoardService
 
     public function rooms()
     {
-        return DialysisRoom::query()->with(['stations.machine', 'stations.hemodialysisSessions' => fn ($q) => $q->with(['patient','machine','latestLiveSnapshot','openMonitoringAlerts'])->where('status', HemodialysisSessionStatus::InProgress->value)])->forCurrentUnit()->orderBy('sort_order')->get();
+        return DialysisRoom::query()->with(['stations.machine', 'stations.hemodialysisSessions' => fn ($q) => $q->with(['patient', 'machine', 'latestLiveSnapshot', 'openMonitoringAlerts'])->where('status', HemodialysisSessionStatus::InProgress->value)])->forCurrentUnit()->orderBy('sort_order')->get();
     }
 
     public function sessions()
     {
-        return HemodialysisSession::query()->with(['patient','machine','station','latestLiveSnapshot','openMonitoringAlerts'])->forCurrentUnit()->where('status', HemodialysisSessionStatus::InProgress->value)->latest('started_at')->paginate(12);
+        return HemodialysisSession::query()->with(['patient', 'machine', 'station', 'latestLiveSnapshot', 'openMonitoringAlerts'])->forCurrentUnit()->where('status', HemodialysisSessionStatus::InProgress->value)->latest('started_at')->paginate(12);
     }
 }

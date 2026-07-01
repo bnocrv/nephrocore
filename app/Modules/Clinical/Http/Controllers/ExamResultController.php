@@ -18,6 +18,7 @@ class ExamResultController extends Controller
         $this->assertItem($patient, $examRequest, $item);
         $this->authorize('createResult', $item);
         $service->storeManualResult($item, $request->validated(), $request->user(), $request);
+
         return back()->with('success', 'Resultado lançado com rastreabilidade.');
     }
 
@@ -26,8 +27,12 @@ class ExamResultController extends Controller
         $this->assertItem($patient, $examRequest, $item);
         $this->authorize('review', $item);
         $service->review($item, $request->user(), $request);
+
         return back()->with('success', 'Resultado revisado.');
     }
 
-    private function assertItem(Patient $patient, ExamRequest $examRequest, ExamRequestItem $item): void { abort_unless((int) $item->patient_id === (int) $patient->id && (int) $item->exam_request_id === (int) $examRequest->id, 404); }
+    private function assertItem(Patient $patient, ExamRequest $examRequest, ExamRequestItem $item): void
+    {
+        abort_unless((int) $item->patient_id === (int) $patient->id && (int) $item->exam_request_id === (int) $examRequest->id, 404);
+    }
 }

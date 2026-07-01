@@ -40,7 +40,8 @@ class PatientDiagnosisController extends Controller
     public function create(Patient $patient): View
     {
         $this->authorize('create', [PatientDiagnosis::class, $patient]);
-        return view('pages.clinical.patients.diagnoses.create', $this->data($patient, new PatientDiagnosis()));
+
+        return view('pages.clinical.patients.diagnoses.create', $this->data($patient, new PatientDiagnosis));
     }
 
     public function store(StorePatientDiagnosisRequest $request, Patient $patient, PatientDiagnosisService $service): RedirectResponse

@@ -30,6 +30,7 @@ use App\Models\Inventory\StockMovement;
 use App\Models\Security\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 
 class DemoSeeder extends Seeder
@@ -110,7 +111,7 @@ class DemoSeeder extends Seeder
             ['Vida Renal Plus', '419004', 'ANS419004'],
         ])->map(fn (array $provider): HealthInsuranceProvider => HealthInsuranceProvider::updateOrCreate(
             ['name' => $provider[0]],
-            ['registration_code' => $provider[1], 'ans_code' => $provider[2], 'phone' => '(11) 3000-0000', 'email' => str($provider[0])->slug()."@convenio.local", 'is_active' => true]
+            ['registration_code' => $provider[1], 'ans_code' => $provider[2], 'phone' => '(11) 3000-0000', 'email' => str($provider[0])->slug().'@convenio.local', 'is_active' => true]
         ));
 
         $suppliers = collect([
@@ -166,7 +167,7 @@ class DemoSeeder extends Seeder
         return compact('unit', 'rooms', 'providers', 'suppliers', 'employees', 'doctor', 'equipment');
     }
 
-    private function seedPatients($providers, User $master): \Illuminate\Support\Collection
+    private function seedPatients($providers, User $master): Collection
     {
         $names = ['Ana Martins', 'Carlos Eduardo Lima', 'Beatriz Rocha', 'Joao Henrique Costa', 'Lucia Almeida', 'Marcos Vinicius', 'Patricia Gomes', 'Roberto Nunes', 'Fernanda Dias', 'Sergio Barros', 'Camila Teixeira', 'Daniel Araujo', 'Elisa Moreira', 'Gustavo Reis', 'Helio Santos', 'Isabela Prado', 'Juliana Ribeiro', 'Luiz Fernando', 'Monica Carvalho', 'Renato Lopes'];
         $phases = ['conservative', 'ambulatory', 'dialysis', 'transplanted'];

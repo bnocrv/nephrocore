@@ -4,9 +4,9 @@ namespace App\Modules\Dialysis\Services;
 
 use App\Models\User;
 use App\Modules\Compliance\Services\AuditLogger;
+use App\Modules\Dialysis\Enums\HemodialysisSessionStatus;
 use App\Modules\Dialysis\Enums\MonitoringAlertLevel;
 use App\Modules\Dialysis\Enums\MonitoringDataSource;
-use App\Modules\Dialysis\Enums\HemodialysisSessionStatus;
 use App\Modules\Dialysis\Models\HemodialysisSession;
 use App\Modules\Dialysis\Models\HemodialysisSessionMeasurement;
 use Illuminate\Http\Request;
@@ -35,6 +35,7 @@ class HemodialysisMonitoringService
             }
             $this->snapshots->update($session->refresh(), $measurement);
             $this->audit->success('hemodialysis_monitoring.measurement_recorded', $measurement, ['session_id' => $session->id, 'patient_id' => $session->patient_id, 'unit_id' => $session->unit_id, 'machine_id' => $session->machine_id, 'station_id' => $session->station_id, 'source' => $measurement->source], $request);
+
             return $measurement->refresh();
         });
     }

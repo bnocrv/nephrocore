@@ -9,7 +9,9 @@ use App\Modules\Dialysis\Enums\DialysisMachineEventStatus;
 use App\Modules\Dialysis\Enums\HemodialysisSessionStatus;
 use App\Modules\Dialysis\Enums\MonitoringAlertLevel;
 use App\Modules\Dialysis\Enums\MonitoringAlertStatus;
+use App\Modules\Dialysis\Models\DialysisMachine;
 use App\Modules\Dialysis\Models\DialysisMachineEvent;
+use App\Modules\Dialysis\Models\DialysisStation;
 use App\Modules\Dialysis\Models\HemodialysisMonitoringAlert;
 use App\Modules\Dialysis\Models\HemodialysisSession;
 use App\Modules\MedicalAppointments\Enums\MedicalAppointmentStatus;
@@ -132,7 +134,7 @@ class OperationalKpiService
             return 0;
         }
 
-        $total = $this->forUnit(\App\Modules\Dialysis\Models\DialysisStation::query(), $unitId)->where('active', true)->count();
+        $total = $this->forUnit(DialysisStation::query(), $unitId)->where('active', true)->count();
         if ($total === 0) {
             return 0;
         }
@@ -144,6 +146,6 @@ class OperationalKpiService
 
     private function tdmsReady(?int $unitId): int
     {
-        return $this->tableReady('dialysis_machines') ? $this->forUnit(\App\Modules\Dialysis\Models\DialysisMachine::query(), $unitId)->where('active', true)->where('supports_tdms', true)->count() : 0;
+        return $this->tableReady('dialysis_machines') ? $this->forUnit(DialysisMachine::query(), $unitId)->where('active', true)->where('supports_tdms', true)->count() : 0;
     }
 }

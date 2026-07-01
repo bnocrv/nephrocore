@@ -16,6 +16,7 @@ use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class InsuranceManagementTest extends TestCase
@@ -137,14 +138,16 @@ class InsuranceManagementTest extends TestCase
 
     private function providerAndPlan(): array
     {
-        $provider = InsuranceProvider::query()->create($this->providerPayload(['uuid' => (string) \Illuminate\Support\Str::uuid(), 'unit_id' => $this->unitId]));
-        $plan = InsurancePlan::query()->create($this->planPayload($provider, ['uuid' => (string) \Illuminate\Support\Str::uuid(), 'unit_id' => $this->unitId]));
+        $provider = InsuranceProvider::query()->create($this->providerPayload(['uuid' => (string) Str::uuid(), 'unit_id' => $this->unitId]));
+        $plan = InsurancePlan::query()->create($this->planPayload($provider, ['uuid' => (string) Str::uuid(), 'unit_id' => $this->unitId]));
+
         return [$provider, $plan];
     }
 
     private function patient(): Patient
     {
         $registration = app(PatientRegistrationService::class)->generate($this->unitId);
+
         return Patient::query()->create(['unit_id' => $this->unitId, 'registration_number' => $registration, 'medical_record_number' => $registration, 'full_name' => 'Paciente Convênio', 'name' => 'Paciente Convênio', 'birth_date' => '1980-01-01', 'gender' => 'female', 'status' => 'active', 'active' => true]);
     }
 
@@ -154,6 +157,7 @@ class InsuranceManagementTest extends TestCase
         $role = Role::query()->where('name', $roleName)->firstOrFail();
         $user->syncRoles([$role->name]);
         $user->legacyRoles()->syncWithoutDetaching([$role->id]);
+
         return $user->refresh();
     }
 }

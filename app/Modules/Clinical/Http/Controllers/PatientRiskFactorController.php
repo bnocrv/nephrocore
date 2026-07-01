@@ -37,13 +37,15 @@ class PatientRiskFactorController extends Controller
     public function create(Patient $patient): View
     {
         $this->authorize('create', [PatientRiskFactor::class, $patient]);
-        return view('pages.clinical.patients.risk-factors.create', $this->formData($patient, new PatientRiskFactor()));
+
+        return view('pages.clinical.patients.risk-factors.create', $this->formData($patient, new PatientRiskFactor));
     }
 
     public function store(StorePatientRiskFactorRequest $request, Patient $patient, PatientRiskFactorService $service): RedirectResponse
     {
         $this->authorize('create', [PatientRiskFactor::class, $patient]);
         $riskFactor = $service->create($patient, $this->validated($request), $request->user(), $request);
+
         return redirect()->route('clinical.patients.risk-factors.show', [$patient, $riskFactor])->with('success', 'Fator de risco registrado.');
     }
 
@@ -51,6 +53,7 @@ class PatientRiskFactorController extends Controller
     {
         $this->assertPatient($patient, $riskFactor);
         $this->authorize('view', $riskFactor);
+
         return view('pages.clinical.patients.risk-factors.show', ['patient' => $patient, 'riskFactor' => $riskFactor->load('createdBy', 'updatedBy')]);
     }
 
@@ -58,6 +61,7 @@ class PatientRiskFactorController extends Controller
     {
         $this->assertPatient($patient, $riskFactor);
         $this->authorize('update', $riskFactor);
+
         return view('pages.clinical.patients.risk-factors.edit', $this->formData($patient, $riskFactor));
     }
 
@@ -66,6 +70,7 @@ class PatientRiskFactorController extends Controller
         $this->assertPatient($patient, $riskFactor);
         $this->authorize('update', $riskFactor);
         $service->update($riskFactor, $this->validated($request), $request->user(), $request);
+
         return redirect()->route('clinical.patients.risk-factors.show', [$patient, $riskFactor])->with('success', 'Fator de risco atualizado.');
     }
 
@@ -74,6 +79,7 @@ class PatientRiskFactorController extends Controller
         $this->assertPatient($patient, $riskFactor);
         $this->authorize('update', $riskFactor);
         $service->deactivate($riskFactor, $request->user(), $request);
+
         return back()->with('warning', 'Fator de risco inativado.');
     }
 

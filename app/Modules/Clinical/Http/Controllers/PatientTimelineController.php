@@ -31,8 +31,7 @@ class PatientTimelineController extends Controller
         PatientTimelineVisualizationService $visualization,
         PatientTimelineInsightService $insights,
         AuditLogger $auditLogger,
-    ): View
-    {
+    ): View {
         $this->authorize('viewAny', [PatientTimelineEvent::class, $patient]);
         $this->authorize('advancedView', [PatientTimelineEvent::class, $patient]);
 
@@ -63,7 +62,7 @@ class PatientTimelineController extends Controller
     {
         $this->authorize('create', [PatientTimelineEvent::class, $patient]);
 
-        return view('pages.clinical.patients.timeline.create', $this->formData($patient, new PatientTimelineEvent()));
+        return view('pages.clinical.patients.timeline.create', $this->formData($patient, new PatientTimelineEvent));
     }
 
     public function store(StorePatientTimelineEventRequest $request, Patient $patient, PatientTimelineService $timeline): RedirectResponse

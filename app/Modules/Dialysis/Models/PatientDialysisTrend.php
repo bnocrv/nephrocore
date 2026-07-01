@@ -16,9 +16,9 @@ class PatientDialysisTrend extends Model
     use BelongsToUnit;
 
     protected $fillable = [
-        'uuid','unit_id','patient_id','period_type','period_start','period_end','sessions_count','sessions_adequate','sessions_inadequate','sessions_borderline',
-        'ktv_avg','ktv_min','ktv_max','ktv_trend','urr_avg','urr_trend','uf_achievement_avg','adequacy_score_avg','adequacy_trend',
-        'risk_level','clinical_alert','clinical_alert_reason','calculated_at',
+        'uuid', 'unit_id', 'patient_id', 'period_type', 'period_start', 'period_end', 'sessions_count', 'sessions_adequate', 'sessions_inadequate', 'sessions_borderline',
+        'ktv_avg', 'ktv_min', 'ktv_max', 'ktv_trend', 'urr_avg', 'urr_trend', 'uf_achievement_avg', 'adequacy_score_avg', 'adequacy_trend',
+        'risk_level', 'clinical_alert', 'clinical_alert_reason', 'calculated_at',
     ];
 
     protected $appends = ['period_label', 'display_risk', 'display_trend'];
@@ -44,7 +44,10 @@ class PatientDialysisTrend extends Model
         ];
     }
 
-    public function patient(): BelongsTo { return $this->belongsTo(Patient::class); }
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Patient::class);
+    }
 
     public function periodLabel(): Attribute
     {

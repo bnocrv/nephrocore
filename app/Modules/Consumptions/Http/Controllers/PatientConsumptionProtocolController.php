@@ -8,7 +8,6 @@ use App\Modules\Consumptions\Models\PatientConsumptionProtocol;
 use App\Modules\Consumptions\Services\PatientConsumptionProtocolService;
 use App\Modules\Inventory\Models\InventoryItem;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PatientConsumptionProtocolController extends Controller

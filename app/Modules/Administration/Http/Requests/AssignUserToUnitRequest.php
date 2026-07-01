@@ -7,7 +7,11 @@ use Illuminate\Validation\Rule;
 
 class AssignUserToUnitRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('units.assign_users') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('units.assign_users') ?? false;
+    }
+
     public function rules(): array
     {
         return [

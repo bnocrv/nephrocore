@@ -7,14 +7,14 @@ use App\Models\Audit\AuditLog;
 use App\Models\Base\Employee;
 use App\Models\Security\Permission;
 use App\Models\Security\Role;
-use App\Modules\Compliance\Concerns\Auditable;
-use App\Modules\Administration\Models\Unit;
 use App\Modules\Administration\Models\HealthcareProfessional;
+use App\Modules\Administration\Models\Unit;
+use App\Modules\Compliance\Concerns\Auditable;
 use App\Shared\Enums\UserRole;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -30,6 +30,7 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use Auditable, HasFactory, Notifiable, SoftDeletes;
+
     use HasRoles {
         hasAnyRole as protected spatieHasAnyRole;
         hasPermissionTo as protected spatieHasPermissionTo;
@@ -279,7 +280,7 @@ class User extends Authenticatable
         return $query->where('role', $role instanceof UserRole ? $role->value : $role);
     }
 
-    public function markLogin(string|null $ip): void
+    public function markLogin(?string $ip): void
     {
         $this->forceFill([
             'last_login_at' => now(),

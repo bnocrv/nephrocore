@@ -30,12 +30,14 @@ class HemodialysisSessionController extends Controller
     public function index(Request $request, HemodialysisSessionSearchService $search, HemodialysisSessionSummaryService $summary): View
     {
         $this->authorize('viewAny', HemodialysisSession::class);
+
         return view('pages.dialysis.sessions.index', ['sessions' => $search->sessions($request->all()), 'summary' => $summary->summary($request->string('date')->toString() ?: null), 'statuses' => HemodialysisSessionStatus::cases(), 'shifts' => HemodialysisSessionShift::cases(), 'rooms' => DialysisRoom::query()->forCurrentUnit()->orderBy('name')->get()]);
     }
 
     public function create(): View
     {
         $this->authorize('create', HemodialysisSession::class);
+
         return view('pages.dialysis.sessions.create', $this->form(new HemodialysisSession(['session_date' => today(), 'status' => HemodialysisSessionStatus::Scheduled->value, 'session_type' => HemodialysisSessionType::Routine->value])));
     }
 
@@ -43,42 +45,49 @@ class HemodialysisSessionController extends Controller
     {
         $patient = Patient::query()->findOrFail($request->validated('patient_id'));
         $session = $service->create($patient, $request->validated(), $request->user(), $request);
+
         return redirect()->route('dialysis.sessions.show', $session)->with('success', 'Sessão HD criada.');
     }
 
     public function show(HemodialysisSession $session): View
     {
         $this->authorize('view', $session);
+
         return view('pages.dialysis.sessions.show', ['session' => $session->load(['patient', 'room', 'station', 'machine', 'measurements', 'incidents', 'sessionPrescription.dialysisPrescription', 'latestLiveSnapshot', 'openMonitoringAlerts']), 'currentPrescription' => $session->patient?->currentDialysisPrescription]);
     }
 
     public function edit(HemodialysisSession $session): View
     {
         $this->authorize('update', $session);
+
         return view('pages.dialysis.sessions.edit', $this->form($session));
     }
 
     public function update(UpdateHemodialysisSessionRequest $request, HemodialysisSession $session, HemodialysisSessionService $service): RedirectResponse
     {
         $service->update($session, $request->validated(), $request->user(), $request);
+
         return redirect()->route('dialysis.sessions.show', $session)->with('success', 'Sessão HD atualizada.');
     }
 
     public function start(StartHemodialysisSessionRequest $request, HemodialysisSession $session, HemodialysisSessionStartService $service): RedirectResponse
     {
         $service->start($session, $request->validated(), $request->user(), $request);
+
         return back()->with('success', 'Sessão iniciada.');
     }
 
     public function end(EndHemodialysisSessionRequest $request, HemodialysisSession $session, HemodialysisSessionEndService $service): RedirectResponse
     {
         $service->end($session, $request->validated(), $request->user(), $request);
+
         return back()->with('success', 'Sessão encerrada.');
     }
 
     public function cancel(CancelHemodialysisSessionRequest $request, HemodialysisSession $session, HemodialysisSessionService $service): RedirectResponse
     {
         $service->cancel($session, $request->validated('cancellation_reason'), $request->user(), $request);
+
         return back()->with('warning', 'Sessão cancelada.');
     }
 

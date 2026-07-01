@@ -10,6 +10,7 @@ class PatientPortalInsuranceController extends Controller
     public function index(): View
     {
         $patient = auth('patient')->user()->patient;
+
         return view('patient-portal.insurance.index', ['insurances' => $patient->activeInsurances()->with('provider', 'plan')->get()]);
     }
 }

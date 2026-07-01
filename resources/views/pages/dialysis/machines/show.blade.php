@@ -16,7 +16,7 @@
                     <dl class="grid gap-4 text-sm md:grid-cols-3">
                         <div><dt class="text-slate-500">Status</dt><dd><x-dialysis.machine-status-badge :status="$machine->status"/></dd></div>
                         <div><dt class="text-slate-500">Disponibilidade</dt><dd><x-dialysis.machine-availability-badge :machine="$machine"/></dd></div>
-                        <div><dt class="text-slate-500">TDMS</dt><dd class="font-semibold">{{ $machine->supports_tdms ? 'Preparado' : 'Não preparado' }}</dd></div>
+                        <div><dt class="text-slate-500">Integração</dt><dd class="font-semibold">{{ $machine->supports_tdms ? 'Habilitada' : 'Não habilitada' }}</dd></div>
                         <div><dt class="text-slate-500">Setor</dt><dd class="font-semibold">{{ $machine->sector?->name ?? '-' }}</dd></div>
                         <div><dt class="text-slate-500">Sala</dt><dd class="font-semibold">{{ $machine->room?->name ?? '-' }}</dd></div>
                         <div><dt class="text-slate-500">Posição</dt><dd class="font-semibold">{{ $machine->station?->code ?? '-' }}</dd></div>

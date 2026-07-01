@@ -13,6 +13,7 @@ class HemodialysisSessionMeasurementController extends Controller
     public function store(StoreHemodialysisMeasurementRequest $request, HemodialysisSession $session, HemodialysisSessionMeasurementService $service): RedirectResponse
     {
         $service->create($session, $request->validated(), $request->user(), $request);
+
         return back()->with('success', 'Medição registrada.');
     }
 }

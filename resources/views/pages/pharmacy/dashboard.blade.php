@@ -1,1 +1,23 @@
-<x-layouts.app title="Farmácia Clínica" active="pharmacy"><x-slot:actions><a href="{{ route('pharmacy.dispensations.create') }}" class="rounded bg-slate-950 px-3 py-2 text-sm font-semibold text-white">Nova dispensação</a></x-slot:actions><div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">@foreach(['pending_reviews'=>'Revisões pendentes','prescriptions_with_alerts'=>'Prescrições com alerta','pending_dispensations'=>'Dispensações pendentes','today_dispensations'=>'Dispensações do dia','open_interventions'=>'Intervenções abertas','unavailable_medications'=>'Medicamentos indisponíveis','controlled_dispensed'=>'Controlados dispensados','pending_reconciliations'=>'Conciliações pendentes'] as $k=>$l)<div class="rounded-[var(--nc-radius-md)] border border-slate-200 bg-white p-4"><p class="text-xs font-semibold uppercase text-slate-500">{{ $l }}</p><strong class="mt-2 block text-2xl">{{ $metrics[$k]??0 }}</strong></div>@endforeach</div></x-layouts.app>
+<x-layouts.app title="Farmácia Clínica" active="pharmacy">
+    <div class="space-y-5">
+        <x-ui.page-intro eyebrow="Assistência farmacêutica" title="Farmácia Clínica" description="Monitore revisões, dispensações, intervenções e disponibilidade de medicamentos." icon="pill">
+            <x-ui.button :href="route('pharmacy.dispensations.create')" icon="plus">Nova dispensação</x-ui.button>
+            <x-ui.button :href="route('pharmacy.dispensations.index')" variant="secondary" icon="list-checks">Dispensações</x-ui.button>
+        </x-ui.page-intro>
+
+        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            @foreach([
+                'pending_reviews' => ['label' => 'Revisões pendentes', 'tone' => 'warning'],
+                'prescriptions_with_alerts' => ['label' => 'Prescrições com alerta', 'tone' => 'danger'],
+                'pending_dispensations' => ['label' => 'Dispensações pendentes', 'tone' => 'primary'],
+                'today_dispensations' => ['label' => 'Dispensações do dia', 'tone' => 'success'],
+                'open_interventions' => ['label' => 'Intervenções abertas', 'tone' => 'warning'],
+                'unavailable_medications' => ['label' => 'Medicamentos indisponíveis', 'tone' => 'danger'],
+                'controlled_dispensed' => ['label' => 'Controlados dispensados', 'tone' => 'neutral'],
+                'pending_reconciliations' => ['label' => 'Conciliações pendentes', 'tone' => 'primary'],
+            ] as $k => $meta)
+                <x-ui.stat-card :label="$meta['label']" :value="$metrics[$k] ?? 0" :tone="$meta['tone']" />
+            @endforeach
+        </div>
+    </div>
+</x-layouts.app>

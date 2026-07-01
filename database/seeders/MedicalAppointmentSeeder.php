@@ -13,7 +13,6 @@ use App\Modules\MedicalAppointments\Models\MedicalAppointmentBlock;
 use App\Modules\MedicalAppointments\Models\MedicalAppointmentSchedule;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class MedicalAppointmentSeeder extends Seeder
 {

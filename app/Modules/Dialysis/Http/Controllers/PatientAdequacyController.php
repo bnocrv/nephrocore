@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Modules\Clinical\Models\Patient;
 use App\Modules\Compliance\Services\AuditLogger;
 use App\Modules\Dialysis\Models\DialysisSessionIndicator;
-use App\Modules\Dialysis\Models\PatientDialysisTrend;
 use App\Modules\Dialysis\Policies\DialysisIndicatorPolicy;
 use App\Modules\Dialysis\Services\PatientDialysisTrendService;
 

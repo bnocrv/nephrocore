@@ -7,13 +7,16 @@ use Illuminate\Validation\Rule;
 
 class StorePurchaseReceiptRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('purchase_receipts.create') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('purchase_receipts.create') ?? false;
+    }
 
     public function rules(): array
     {
         return [
             'received_at' => ['nullable', 'date'],
-            'document_type' => ['nullable', Rule::in(['invoice','receipt','delivery_note','other'])],
+            'document_type' => ['nullable', Rule::in(['invoice', 'receipt', 'delivery_note', 'other'])],
             'document_number' => ['nullable', 'string', 'max:120'],
             'document_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string'],

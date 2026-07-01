@@ -39,7 +39,7 @@ class PatientContactController extends Controller
     {
         $this->authorize('create', [PatientContact::class, $patient]);
 
-        return view('pages.clinical.patients.contacts.create', $this->formData($patient, new PatientContact()));
+        return view('pages.clinical.patients.contacts.create', $this->formData($patient, new PatientContact));
     }
 
     public function store(StorePatientContactRequest $request, Patient $patient, PatientContactService $contacts): RedirectResponse

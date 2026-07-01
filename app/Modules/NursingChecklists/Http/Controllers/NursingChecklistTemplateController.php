@@ -29,7 +29,7 @@ class NursingChecklistTemplateController extends Controller
 
     public function create(): View
     {
-        return view('pages.clinical.nursing.checklists.templates.create', $this->form(new NursingChecklistTemplate()));
+        return view('pages.clinical.nursing.checklists.templates.create', $this->form(new NursingChecklistTemplate));
     }
 
     public function store(StoreNursingChecklistTemplateRequest $request, NursingChecklistTemplateService $service): RedirectResponse

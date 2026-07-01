@@ -4,7 +4,21 @@ namespace App\Modules\Dialysis\Enums;
 
 enum HemodialysisIncidentType: string
 {
-    case Hypotension = 'hypotension'; case Hypertension = 'hypertension'; case Cramps = 'cramps'; case Nausea = 'nausea'; case Vomiting = 'vomiting'; case Headache = 'headache'; case Fever = 'fever'; case Bleeding = 'bleeding'; case AccessProblem = 'access_problem'; case MachineAlarm = 'machine_alarm'; case Clotting = 'clotting'; case ChestPain = 'chest_pain'; case Dyspnea = 'dyspnea'; case Other = 'other';
+    case Hypotension = 'hypotension';
+    case Hypertension = 'hypertension';
+    case Cramps = 'cramps';
+    case Nausea = 'nausea';
+    case Vomiting = 'vomiting';
+    case Headache = 'headache';
+    case Fever = 'fever';
+    case Bleeding = 'bleeding';
+    case AccessProblem = 'access_problem';
+    case MachineAlarm = 'machine_alarm';
+    case Clotting = 'clotting';
+    case ChestPain = 'chest_pain';
+    case Dyspnea = 'dyspnea';
+    case Other = 'other';
+
     public function label(): string
     {
         return match ($this) {

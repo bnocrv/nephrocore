@@ -9,15 +9,25 @@ use App\Models\Base\Unit;
 class EmployeeController extends BaseRegistryResourceController
 {
     protected string $modelClass = Employee::class;
+
     protected string $requestClass = SaveEmployeeRequest::class;
+
     protected string $routeName = 'admin.base.employees';
+
     protected string $routeParameter = 'employee';
+
     protected string $viewDirectory = 'employees';
+
     protected string $title = 'Funcionario';
+
     protected string $pluralTitle = 'Funcionarios';
+
     protected string $auditPrefix = 'employee';
+
     protected array $relations = ['unit'];
+
     protected array $searchColumns = ['name', 'cpf', 'email', 'job_title', 'department'];
+
     protected array $columns = [
         'name' => 'Nome',
         'cpf' => 'CPF',
@@ -26,6 +36,7 @@ class EmployeeController extends BaseRegistryResourceController
         'unit.name' => 'Unidade',
         'is_active' => 'Status',
     ];
+
     protected array $fields = [
         ['name' => 'first_name', 'label' => 'Nome', 'required' => true],
         ['name' => 'last_name', 'label' => 'Sobrenome', 'required' => true],

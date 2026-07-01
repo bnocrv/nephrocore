@@ -55,6 +55,7 @@ class HemodialysisMonitoringRuleService
     public function hasPrescriptionDeviation(HemodialysisSession $session, array $data): ?string
     {
         $alerts = $this->prescriptionDeviationAlerts($session, $data);
+
         return $alerts ? implode('; ', array_column($alerts, 'message')) : null;
     }
 

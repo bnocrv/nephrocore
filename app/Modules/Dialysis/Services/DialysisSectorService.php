@@ -15,6 +15,7 @@ class DialysisSectorService
     {
         $sector = DialysisSector::query()->create($data + ['unit_id' => session('current_unit_id'), 'created_by' => $actor->id, 'updated_by' => $actor->id]);
         $this->audit->success('dialysis_sector.created', $sector, ['unit_id' => $sector->unit_id, 'sector_id' => $sector->id], $request);
+
         return $sector->refresh();
     }
 
@@ -23,6 +24,7 @@ class DialysisSectorService
         $old = $sector->only(array_keys($data));
         $sector->fill($data + ['updated_by' => $actor->id])->save();
         $this->audit->log(['event' => 'dialysis_sector.updated', 'auditable' => $sector, 'old_values' => $old, 'new_values' => $sector->only(array_keys($data)), 'metadata' => ['unit_id' => $sector->unit_id, 'sector_id' => $sector->id], 'request' => $request]);
+
         return $sector->refresh();
     }
 }

@@ -8,14 +8,23 @@ use App\Models\Base\Doctor;
 class DoctorController extends BaseRegistryResourceController
 {
     protected string $modelClass = Doctor::class;
+
     protected string $requestClass = SaveDoctorRequest::class;
+
     protected string $routeName = 'admin.base.doctors';
+
     protected string $routeParameter = 'doctor';
+
     protected string $viewDirectory = 'doctors';
+
     protected string $title = 'Medico';
+
     protected string $pluralTitle = 'Medicos';
+
     protected string $auditPrefix = 'doctor';
+
     protected array $searchColumns = ['name', 'crm', 'crm_state', 'specialty', 'email'];
+
     protected array $columns = [
         'name' => 'Nome',
         'crm' => 'CRM',
@@ -24,6 +33,7 @@ class DoctorController extends BaseRegistryResourceController
         'phone' => 'Telefone',
         'is_active' => 'Status',
     ];
+
     protected array $fields = [
         ['name' => 'name', 'label' => 'Nome', 'required' => true],
         ['name' => 'crm', 'label' => 'CRM', 'required' => true],

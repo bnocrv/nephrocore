@@ -15,6 +15,7 @@ class DialysisFacilityController extends Controller
     public function index(DialysisCapacityService $capacity): View
     {
         abort_unless(request()->user()?->hasPermission('dialysis_facility.view'), 403);
+
         return view('pages.dialysis.facility.index', ['summary' => $capacity->summary()]);
     }
 
@@ -22,6 +23,7 @@ class DialysisFacilityController extends Controller
     {
         abort_unless($request->user()?->hasPermission('dialysis_facility.view'), 403);
         $audit->info('dialysis_facility.map_viewed', null, ['unit_id' => session('current_unit_id'), 'room_id' => $request->integer('room_id') ?: null], $request);
+
         return view('pages.dialysis.facility.map', ['map' => $map->map($request->integer('room_id') ?: null), 'rooms' => DialysisRoom::query()->forCurrentUnit()->orderBy('name')->get(), 'selectedRoom' => $request->integer('room_id')]);
     }
 }

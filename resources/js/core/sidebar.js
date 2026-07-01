@@ -7,8 +7,14 @@ export function setupSidebar() {
         return;
     }
 
-    const open = () => shell.setAttribute('data-sidebar-state', 'open');
-    const close = () => shell.setAttribute('data-sidebar-state', 'closed');
+    const open = (event) => {
+        event?.preventDefault();
+        shell.setAttribute('data-sidebar-state', 'open');
+    };
+    const close = (event) => {
+        event?.preventDefault();
+        shell.setAttribute('data-sidebar-state', 'closed');
+    };
 
     openButtons.forEach((button) => button.addEventListener('click', open));
     closeButtons.forEach((button) => button.addEventListener('click', close));

@@ -32,7 +32,7 @@
 
             <div class="mt-5">
                 <label class="inline-flex items-center gap-2 text-sm text-slate-700">
-                    <input type="checkbox" name="is_active" value="1" class="rounded border-slate-300 text-teal-600" @checked(old('is_active', $record->exists ? $record->is_active : true))>
+                    <input type="checkbox" name="is_active" value="1" class="rounded border-slate-300 text-cyan-700" @checked(old('is_active', $record->exists ? $record->is_active : true))>
                     Cadastro ativo
                 </label>
             </div>

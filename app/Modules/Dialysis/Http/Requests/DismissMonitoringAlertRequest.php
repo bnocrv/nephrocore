@@ -6,6 +6,13 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class DismissMonitoringAlertRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->can('dismiss', $this->route('alert')) ?? false; }
-    public function rules(): array { return []; }
+    public function authorize(): bool
+    {
+        return $this->user()?->can('dismiss', $this->route('alert')) ?? false;
+    }
+
+    public function rules(): array
+    {
+        return [];
+    }
 }

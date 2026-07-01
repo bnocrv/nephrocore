@@ -5,7 +5,6 @@ namespace App\Modules\Clinical\Services;
 use App\Models\User;
 use App\Modules\Clinical\Enums\ClinicalConditionSeverity;
 use App\Modules\Clinical\Enums\ClinicalConditionStatus;
-use App\Modules\Clinical\Enums\ClinicalConditionType;
 use App\Modules\Clinical\Models\Patient;
 use App\Modules\Clinical\Models\PatientClinicalCondition;
 use App\Modules\Compliance\Services\AuditLogger;

@@ -12,6 +12,7 @@ use App\Modules\Dialysis\Models\HemodialysisSession;
 use App\Modules\Dialysis\Models\HemodialysisSessionPrescription;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class SessionPrescriptionApplicationService
@@ -25,6 +26,7 @@ class SessionPrescriptionApplicationService
             $this->notifications->notifyPermission('hemodialysis_sessions.start', ['title' => 'Sessão sem prescrição dialítica atual', 'message' => $session->patient->display_name, 'category' => 'dialysis', 'severity' => 'warning', 'unit_id' => $session->unit_id, 'metadata' => $this->prescriptions->meta(new DialysisPrescription(['patient_id' => $session->patient_id, 'unit_id' => $session->unit_id])) + ['session_id' => $session->id]]);
             throw ValidationException::withMessages(['dialysis_prescription_id' => 'Paciente não possui prescrição dialítica atual.']);
         }
+
         return $this->storeApplication($session, $prescription, [], $actor, $request);
     }
 
@@ -33,6 +35,7 @@ class SessionPrescriptionApplicationService
         if (blank($reason)) {
             throw ValidationException::withMessages(['override_reason' => 'Override exige justificativa.']);
         }
+
         return $this->storeApplication($session, $prescription, $overrideData, $actor, $request, $reason);
     }
 
@@ -49,7 +52,7 @@ class SessionPrescriptionApplicationService
             $hasOverrides = $overrideData !== [];
             $application = HemodialysisSessionPrescription::query()->updateOrCreate(
                 ['hemodialysis_session_id' => $session->id],
-                ['uuid' => (string) \Illuminate\Support\Str::uuid(), 'unit_id' => $session->unit_id, 'patient_id' => $session->patient_id, 'dialysis_prescription_id' => $prescription->id, 'applied_at' => now(), 'applied_by' => $actor->id, 'status' => $hasOverrides ? SessionPrescriptionStatus::Overridden->value : SessionPrescriptionStatus::Applied->value, 'prescription_snapshot' => $prescription->snapshot(), 'has_overrides' => $hasOverrides, 'override_reason' => $reason, 'override_data' => $overrideData ?: null, 'created_by' => $actor->id]
+                ['uuid' => (string) Str::uuid(), 'unit_id' => $session->unit_id, 'patient_id' => $session->patient_id, 'dialysis_prescription_id' => $prescription->id, 'applied_at' => now(), 'applied_by' => $actor->id, 'status' => $hasOverrides ? SessionPrescriptionStatus::Overridden->value : SessionPrescriptionStatus::Applied->value, 'prescription_snapshot' => $prescription->snapshot(), 'has_overrides' => $hasOverrides, 'override_reason' => $reason, 'override_data' => $overrideData ?: null, 'created_by' => $actor->id]
             );
             $event = $hasOverrides ? 'session_prescription.overridden' : 'session_prescription.applied';
             $this->prescriptions->audit($event, $prescription, [], $request);
@@ -57,6 +60,7 @@ class SessionPrescriptionApplicationService
             if ($hasOverrides) {
                 $this->notifications->notifyPermission('dialysis_prescriptions.finalize', ['title' => 'Override de prescrição dialítica realizado', 'message' => $session->patient->display_name.' · '.$reason, 'category' => 'dialysis', 'severity' => 'warning', 'unit_id' => $session->unit_id, 'metadata' => $this->prescriptions->meta($prescription) + ['session_id' => $session->id, 'has_overrides' => true]]);
             }
+
             return $application->refresh();
         });
     }

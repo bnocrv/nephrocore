@@ -25,16 +25,18 @@ class ExamRequestController extends Controller
     public function index(Request $request, Patient $patient, ExamSearchService $search): View
     {
         $this->authorize('viewAny', [ExamRequest::class, $patient]);
+
         return view('pages.clinical.patients.medical-record.exams.index', $this->data($patient) + [
-            'examRequests' => $search->paginate($patient, $request->only(['status','priority','from','to','critical','category'])),
-            'filters' => $request->only(['status','priority','from','to','critical','category']),
-            'metrics' => ['pending'=>$patient->examRequests()->pending()->count(), 'critical'=>$patient->examRequests()->critical()->count(), 'recent'=>$patient->examRequests()->resulted()->where('resulted_at', '>=', now()->subDays(7))->count()],
+            'examRequests' => $search->paginate($patient, $request->only(['status', 'priority', 'from', 'to', 'critical', 'category'])),
+            'filters' => $request->only(['status', 'priority', 'from', 'to', 'critical', 'category']),
+            'metrics' => ['pending' => $patient->examRequests()->pending()->count(), 'critical' => $patient->examRequests()->critical()->count(), 'recent' => $patient->examRequests()->resulted()->where('resulted_at', '>=', now()->subDays(7))->count()],
         ]);
     }
 
     public function create(Patient $patient): View
     {
         $this->authorize('create', [ExamRequest::class, $patient]);
+
         return view('pages.clinical.patients.medical-record.exams.create', $this->data($patient, new ExamRequest(['priority' => 'routine'])));
     }
 
@@ -42,6 +44,7 @@ class ExamRequestController extends Controller
     {
         $this->authorize('create', [ExamRequest::class, $patient]);
         $examRequest = $service->create($patient, $request->validated(), $request->user(), $request);
+
         return redirect()->route('clinical.patients.medical-record.exams.show', [$patient, $examRequest])->with('success', 'Solicitação de exames criada.');
     }
 
@@ -49,6 +52,7 @@ class ExamRequestController extends Controller
     {
         $this->assertPatient($patient, $examRequest);
         $this->authorize('view', $examRequest);
+
         return view('pages.clinical.patients.medical-record.exams.show', $this->data($patient, $examRequest->load('items.attachments', 'attachments', 'diagnosis', 'soapNote', 'requestedBy')));
     }
 
@@ -56,6 +60,7 @@ class ExamRequestController extends Controller
     {
         $this->assertPatient($patient, $examRequest);
         $this->authorize('update', $examRequest);
+
         return view('pages.clinical.patients.medical-record.exams.edit', $this->data($patient, $examRequest->load('items')));
     }
 
@@ -64,6 +69,7 @@ class ExamRequestController extends Controller
         $this->assertPatient($patient, $examRequest);
         $this->authorize('update', $examRequest);
         $service->update($examRequest, $request->validated(), $request->user(), $request);
+
         return redirect()->route('clinical.patients.medical-record.exams.show', [$patient, $examRequest])->with('success', 'Solicitação atualizada.');
     }
 
@@ -72,6 +78,7 @@ class ExamRequestController extends Controller
         $this->assertPatient($patient, $examRequest);
         $this->authorize('submit', $examRequest);
         $service->submit($examRequest, $request->user(), $request);
+
         return back()->with('success', 'Solicitação enviada ao fluxo de exames.');
     }
 
@@ -80,12 +87,13 @@ class ExamRequestController extends Controller
         $this->assertPatient($patient, $examRequest);
         $this->authorize('cancel', $examRequest);
         $service->cancel($examRequest, $request->validated()['reason'], $request->user(), $request);
+
         return back()->with('warning', 'Solicitação cancelada.');
     }
 
     private function data(Patient $patient, ?ExamRequest $examRequest = null): array
     {
-        return ['patient'=>$patient, 'examRequest'=>$examRequest, 'statuses'=>ExamRequestStatus::cases(), 'priorities'=>ExamRequestPriority::cases(), 'categories'=>ExamCategory::cases(), 'catalogItems'=>ExamCatalogItem::query()->active()->orderBy('name')->limit(60)->get(), 'clinicalProfile'=>app(ClinicalProfileSummaryService::class)->forPatient($patient)];
+        return ['patient' => $patient, 'examRequest' => $examRequest, 'statuses' => ExamRequestStatus::cases(), 'priorities' => ExamRequestPriority::cases(), 'categories' => ExamCategory::cases(), 'catalogItems' => ExamCatalogItem::query()->active()->orderBy('name')->limit(60)->get(), 'clinicalProfile' => app(ClinicalProfileSummaryService::class)->forPatient($patient)];
     }
 
     private function assertPatient(Patient $patient, ExamRequest $examRequest): void

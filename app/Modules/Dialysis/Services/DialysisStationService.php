@@ -23,6 +23,7 @@ class DialysisStationService
         $station = DialysisStation::query()->create($data + ['unit_id' => $room->unit_id, 'sector_id' => $data['sector_id'] ?? $room->sector_id, 'created_by' => $actor->id, 'updated_by' => $actor->id]);
         $this->capacity->refreshRoomCapacity($room);
         $this->audit->success('dialysis_station.created', $station, ['unit_id' => $station->unit_id, 'sector_id' => $station->sector_id, 'room_id' => $station->room_id, 'station_id' => $station->id], $request);
+
         return $station->refresh();
     }
 
@@ -34,6 +35,7 @@ class DialysisStationService
         $station->fill($data + ['unit_id' => $room->unit_id, 'sector_id' => $data['sector_id'] ?? $room->sector_id, 'updated_by' => $actor->id])->save();
         $this->capacity->refreshRoomCapacity($room);
         $this->audit->log(['event' => 'dialysis_station.updated', 'auditable' => $station, 'old_values' => $old, 'new_values' => $station->only(array_keys($data)), 'metadata' => ['unit_id' => $station->unit_id, 'sector_id' => $station->sector_id, 'room_id' => $station->room_id, 'station_id' => $station->id], 'request' => $request]);
+
         return $station->refresh();
     }
 
@@ -45,13 +47,29 @@ class DialysisStationService
         $this->audit->success('dialysis_station.status_changed', $station, ['unit_id' => $station->unit_id, 'sector_id' => $station->sector_id, 'room_id' => $station->room_id, 'station_id' => $station->id, 'old_status' => $old, 'new_status' => $status], $request);
         $this->notifyStatus($station, $old);
         $this->notifyCapacityIfCritical();
+
         return $station->refresh();
     }
 
-    public function block(DialysisStation $station, User $actor, ?Request $request = null): DialysisStation { return $this->changeStatus($station, DialysisStationStatus::Blocked->value, $actor, $request); }
-    public function unblock(DialysisStation $station, User $actor, ?Request $request = null): DialysisStation { return $this->changeStatus($station, DialysisStationStatus::Available->value, $actor, $request); }
-    public function maintenance(DialysisStation $station, User $actor, ?Request $request = null): DialysisStation { return $this->changeStatus($station, DialysisStationStatus::Maintenance->value, $actor, $request); }
-    public function available(DialysisStation $station, User $actor, ?Request $request = null): DialysisStation { return $this->changeStatus($station, DialysisStationStatus::Available->value, $actor, $request); }
+    public function block(DialysisStation $station, User $actor, ?Request $request = null): DialysisStation
+    {
+        return $this->changeStatus($station, DialysisStationStatus::Blocked->value, $actor, $request);
+    }
+
+    public function unblock(DialysisStation $station, User $actor, ?Request $request = null): DialysisStation
+    {
+        return $this->changeStatus($station, DialysisStationStatus::Available->value, $actor, $request);
+    }
+
+    public function maintenance(DialysisStation $station, User $actor, ?Request $request = null): DialysisStation
+    {
+        return $this->changeStatus($station, DialysisStationStatus::Maintenance->value, $actor, $request);
+    }
+
+    public function available(DialysisStation $station, User $actor, ?Request $request = null): DialysisStation
+    {
+        return $this->changeStatus($station, DialysisStationStatus::Available->value, $actor, $request);
+    }
 
     private function normalizeAvailability(array $data, DialysisRoom $room): array
     {

@@ -3,8 +3,8 @@
 namespace App\Modules\Core\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\JsonResponse;
 use App\Modules\Core\Services\SystemHealthService;
+use Illuminate\Http\JsonResponse;
 
 class HealthCheckController extends Controller
 {

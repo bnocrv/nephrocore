@@ -12,7 +12,6 @@ use App\Modules\MedicalAppointments\Enums\MedicalAppointmentStatus;
 use App\Modules\MedicalAppointments\Enums\MedicalAppointmentType;
 use App\Modules\MedicalAppointments\Models\MedicalAppointment;
 use App\Modules\MedicalAppointments\Models\MedicalAppointmentBlock;
-use App\Modules\MedicalAppointments\Models\MedicalAppointmentSchedule;
 use App\Modules\MedicalAppointments\Services\MedicalAppointmentRescheduleService;
 use App\Modules\MedicalAppointments\Services\MedicalAppointmentScheduleService;
 use App\Modules\MedicalAppointments\Services\MedicalAppointmentService;
@@ -30,8 +29,11 @@ class MedicalAppointmentTest extends TestCase
     use DatabaseTransactions;
 
     private int $unitId;
+
     private User $doctor;
+
     private User $operator;
+
     private Patient $patient;
 
     protected function setUp(): void
@@ -133,6 +135,7 @@ class MedicalAppointmentTest extends TestCase
     private function appointmentData(array $overrides = []): array
     {
         $startsAt = $overrides['scheduled_at'] ?? today()->setTime(8, 0);
+
         return array_merge(['unit_id' => $this->unitId, 'professional_user_id' => $this->doctor->id, 'appointment_type' => MedicalAppointmentType::FirstVisit->value, 'priority' => MedicalAppointmentPriority::Routine->value, 'scheduled_at' => $startsAt, 'scheduled_end_at' => $startsAt->copy()->addMinutes(30), 'reason' => 'Avaliação clínica.'], $overrides);
     }
 
@@ -142,18 +145,32 @@ class MedicalAppointmentTest extends TestCase
         $role = Role::query()->where('name', $roleName)->firstOrFail();
         $user->syncRoles([$role->name]);
         $user->legacyRoles()->syncWithoutDetaching([$role->id]);
+
         return $user->refresh();
     }
 
     private function unitData(string $name): array
     {
         $data = ['name' => $name, 'created_at' => now(), 'updated_at' => now()];
-        if (Schema::hasColumn('units', 'uuid')) $data['uuid'] = (string) Str::uuid();
-        if (Schema::hasColumn('units', 'code')) $data['code'] = 'AG'.random_int(1000, 9999);
-        if (Schema::hasColumn('units', 'legal_name')) $data['legal_name'] = $name;
-        if (Schema::hasColumn('units', 'tax_id')) $data['tax_id'] = (string) random_int(10000000000000, 99999999999999);
-        if (Schema::hasColumn('units', 'active')) $data['active'] = true;
-        if (Schema::hasColumn('units', 'is_active')) $data['is_active'] = true;
+        if (Schema::hasColumn('units', 'uuid')) {
+            $data['uuid'] = (string) Str::uuid();
+        }
+        if (Schema::hasColumn('units', 'code')) {
+            $data['code'] = 'AG'.random_int(1000, 9999);
+        }
+        if (Schema::hasColumn('units', 'legal_name')) {
+            $data['legal_name'] = $name;
+        }
+        if (Schema::hasColumn('units', 'tax_id')) {
+            $data['tax_id'] = (string) random_int(10000000000000, 99999999999999);
+        }
+        if (Schema::hasColumn('units', 'active')) {
+            $data['active'] = true;
+        }
+        if (Schema::hasColumn('units', 'is_active')) {
+            $data['is_active'] = true;
+        }
+
         return $data;
     }
 }

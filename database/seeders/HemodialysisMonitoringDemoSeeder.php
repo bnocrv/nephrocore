@@ -16,7 +16,7 @@ class HemodialysisMonitoringDemoSeeder extends Seeder
     {
         $this->call(DialysisPrescriptionDemoSeeder::class);
         $user = User::query()->where('role', 'master')->first() ?: User::query()->first();
-        $session = HemodialysisSession::query()->with(['station','machine'])->latest('id')->first();
+        $session = HemodialysisSession::query()->with(['station', 'machine'])->latest('id')->first();
         if (! $user || ! $session) {
             return;
         }

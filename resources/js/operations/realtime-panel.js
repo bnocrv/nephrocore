@@ -116,8 +116,12 @@ export function setupOperationalRealtimePanel() {
         }
     };
 
-    root.querySelector('[data-refresh-now]')?.addEventListener('click', refresh);
-    document.querySelector('[data-refresh-now]')?.addEventListener('click', refresh);
+    document.querySelectorAll('[data-refresh-now]').forEach((button) => {
+        button.addEventListener('click', (event) => {
+            event.preventDefault();
+            refresh();
+        });
+    });
     window.addEventListener('online', refresh);
     window.addEventListener('offline', () => setIndicator(document, 'offline'));
     setInterval(refresh, interval);

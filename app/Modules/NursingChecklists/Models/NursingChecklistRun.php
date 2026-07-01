@@ -22,8 +22,9 @@ class NursingChecklistRun extends Model
 {
     use Auditable, BelongsToUnit, SoftDeletes;
 
-    protected $fillable = ['uuid','unit_id','patient_id','hemodialysis_session_id','machine_id','station_id','template_id','status','started_at','completed_at','signed_at','signed_by','notes','created_by','updated_by'];
-    protected $appends = ['display_status','progress_percent','critical_failures_count','pending_required_count'];
+    protected $fillable = ['uuid', 'unit_id', 'patient_id', 'hemodialysis_session_id', 'machine_id', 'station_id', 'template_id', 'status', 'started_at', 'completed_at', 'signed_at', 'signed_by', 'notes', 'created_by', 'updated_by'];
+
+    protected $appends = ['display_status', 'progress_percent', 'critical_failures_count', 'pending_required_count'];
 
     protected static function booted(): void
     {
@@ -35,19 +36,65 @@ class NursingChecklistRun extends Model
         return ['started_at' => 'datetime', 'completed_at' => 'datetime', 'signed_at' => 'datetime'];
     }
 
-    public function scopeOpen(Builder $query): Builder { return $query->whereIn('status', [NursingChecklistRunStatus::Pending->value, NursingChecklistRunStatus::InProgress->value, NursingChecklistRunStatus::Blocked->value]); }
-    public function scopeCompleted(Builder $query): Builder { return $query->where('status', NursingChecklistRunStatus::Completed->value); }
-    public function scopeBlocked(Builder $query): Builder { return $query->where('status', NursingChecklistRunStatus::Blocked->value); }
+    public function scopeOpen(Builder $query): Builder
+    {
+        return $query->whereIn('status', [NursingChecklistRunStatus::Pending->value, NursingChecklistRunStatus::InProgress->value, NursingChecklistRunStatus::Blocked->value]);
+    }
 
-    public function template(): BelongsTo { return $this->belongsTo(NursingChecklistTemplate::class, 'template_id'); }
-    public function runItems(): HasMany { return $this->hasMany(NursingChecklistRunItem::class, 'checklist_run_id')->with('templateItem'); }
-    public function patient(): BelongsTo { return $this->belongsTo(Patient::class); }
-    public function hemodialysisSession(): BelongsTo { return $this->belongsTo(HemodialysisSession::class, 'hemodialysis_session_id'); }
-    public function machine(): BelongsTo { return $this->belongsTo(DialysisMachine::class); }
-    public function station(): BelongsTo { return $this->belongsTo(DialysisStation::class); }
-    public function signedBy(): BelongsTo { return $this->belongsTo(User::class, 'signed_by'); }
-    public function createdBy(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
-    public function updatedBy(): BelongsTo { return $this->belongsTo(User::class, 'updated_by'); }
+    public function scopeCompleted(Builder $query): Builder
+    {
+        return $query->where('status', NursingChecklistRunStatus::Completed->value);
+    }
+
+    public function scopeBlocked(Builder $query): Builder
+    {
+        return $query->where('status', NursingChecklistRunStatus::Blocked->value);
+    }
+
+    public function template(): BelongsTo
+    {
+        return $this->belongsTo(NursingChecklistTemplate::class, 'template_id');
+    }
+
+    public function runItems(): HasMany
+    {
+        return $this->hasMany(NursingChecklistRunItem::class, 'checklist_run_id')->with('templateItem');
+    }
+
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Patient::class);
+    }
+
+    public function hemodialysisSession(): BelongsTo
+    {
+        return $this->belongsTo(HemodialysisSession::class, 'hemodialysis_session_id');
+    }
+
+    public function machine(): BelongsTo
+    {
+        return $this->belongsTo(DialysisMachine::class);
+    }
+
+    public function station(): BelongsTo
+    {
+        return $this->belongsTo(DialysisStation::class);
+    }
+
+    public function signedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'signed_by');
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
 
     public function displayStatus(): Attribute
     {

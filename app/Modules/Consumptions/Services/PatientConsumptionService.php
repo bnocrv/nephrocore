@@ -3,10 +3,10 @@
 namespace App\Modules\Consumptions\Services;
 
 use App\Models\User;
+use App\Modules\Compliance\Services\AuditLogger;
 use App\Modules\Consumptions\Enums\PatientConsumptionStatus;
 use App\Modules\Consumptions\Models\PatientConsumption;
 use App\Modules\Consumptions\Models\PatientConsumptionProtocol;
-use App\Modules\Compliance\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

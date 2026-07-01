@@ -11,8 +11,17 @@ use Carbon\Carbon;
 class PatientOverlapRule extends BaseSchedulingRule
 {
     public function __construct(private readonly SchedulingAvailabilityService $availability) {}
-    public function code(): string { return 'PatientOverlapRule'; }
-    protected function contexts(): array { return ['medical_appointment', 'hemodialysis_schedule', 'hemodialysis_session']; }
+
+    public function code(): string
+    {
+        return 'PatientOverlapRule';
+    }
+
+    protected function contexts(): array
+    {
+        return ['medical_appointment', 'hemodialysis_schedule', 'hemodialysis_session'];
+    }
+
     public function evaluate(array $context): SchedulingRuleResult
     {
         $startsAt = Carbon::parse($context['starts_at']);

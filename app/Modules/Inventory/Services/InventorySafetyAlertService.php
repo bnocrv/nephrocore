@@ -12,7 +12,9 @@ class InventorySafetyAlertService
 
     public function expiration(InventoryExpirationAlert $alert): void
     {
-        if (! in_array($alert->alert_level?->value, ['critical', 'expired'], true)) return;
+        if (! in_array($alert->alert_level?->value, ['critical', 'expired'], true)) {
+            return;
+        }
         $this->notifications->notifyPermission('inventory_expiration_alerts.view', ['title' => 'Alerta de validade', 'message' => $alert->item?->name.' lote '.$alert->batch?->batch_number.' '.$alert->alert_level->label().'.', 'category' => 'inventory', 'severity' => $alert->alert_level->value === 'expired' ? 'critical' : 'warning', 'unit_id' => $alert->unit_id, 'metadata' => ['alert_id' => $alert->id, 'batch_id' => $alert->batch_id]]);
     }
 

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Schema;
 class NephroCoreSystemCheckCommand extends Command
 {
     protected $signature = 'nephrocore:system-check {--json : Exibe o resultado em JSON}';
+
     protected $description = 'Valida ambiente, storage, banco, cache, fila e módulos essenciais do NephroCore.';
 
     public function handle(SystemHealthService $health, SystemMetricsService $metrics): int

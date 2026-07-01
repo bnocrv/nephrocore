@@ -42,12 +42,8 @@
                 <tr class="transition hover:bg-slate-50/80">
                     <td class="px-5 py-4">
                         <div class="flex items-center gap-3">
-                            <div class="flex size-11 items-center justify-center overflow-hidden rounded-full bg-teal-50 text-sm font-bold text-teal-700 ring-1 ring-teal-100">
-                                @if ($user->avatar_url)
-                                    <img src="{{ $user->avatar_url }}" alt="{{ $user->full_name }}" class="size-full object-cover">
-                                @else
-                                    {{ str($user->first_name)->substr(0, 1) }}{{ str($user->last_name)->substr(0, 1) }}
-                                @endif
+                            <div class="flex size-11 items-center justify-center rounded-full bg-[var(--nc-primary)] text-sm font-bold text-white ring-2 ring-cyan-50">
+                                {{ str($user->first_name)->substr(0, 1) }}{{ str($user->last_name)->substr(0, 1) }}
                             </div>
                             <div>
                                 <div class="font-semibold text-slate-950">{{ $user->full_name }}</div>

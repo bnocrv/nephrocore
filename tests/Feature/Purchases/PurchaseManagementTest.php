@@ -35,8 +35,11 @@ class PurchaseManagementTest extends TestCase
     use DatabaseTransactions;
 
     private int $unitId;
+
     private User $actor;
+
     private InventorySupplier $supplier;
+
     private InventoryItem $item;
 
     protected function setUp(): void
@@ -127,14 +130,20 @@ class PurchaseManagementTest extends TestCase
         $role = Role::query()->where('name', $roleName)->firstOrFail();
         $user->syncRoles([$role->name]);
         $user->legacyRoles()->syncWithoutDetaching([$role->id]);
+
         return $user->refresh();
     }
 
     private function unitData(string $name): array
     {
         $data = ['name' => $name, 'created_at' => now(), 'updated_at' => now()];
-        if (Schema::hasColumn('units', 'is_active')) $data['is_active'] = true;
-        if (Schema::hasColumn('units', 'active')) $data['active'] = true;
+        if (Schema::hasColumn('units', 'is_active')) {
+            $data['is_active'] = true;
+        }
+        if (Schema::hasColumn('units', 'active')) {
+            $data['active'] = true;
+        }
+
         return $data;
     }
 }

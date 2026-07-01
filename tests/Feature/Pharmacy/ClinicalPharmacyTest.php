@@ -11,8 +11,8 @@ use App\Modules\Clinical\Enums\MedicationFrequency;
 use App\Modules\Clinical\Enums\MedicationRoute;
 use App\Modules\Clinical\Enums\PatientGender;
 use App\Modules\Clinical\Enums\PatientStatus;
-use App\Modules\Clinical\Models\MedicalRecordEntry;
 use App\Modules\Clinical\Models\MedicalPrescription;
+use App\Modules\Clinical\Models\MedicalRecordEntry;
 use App\Modules\Clinical\Models\Patient;
 use App\Modules\Clinical\Models\PatientAllergy;
 use App\Modules\Clinical\Models\PatientTimelineEvent;
@@ -34,7 +34,6 @@ use App\Modules\Inventory\Models\InventoryItem;
 use App\Modules\Inventory\Models\InventoryLocation;
 use App\Modules\Inventory\Models\InventoryMovement;
 use App\Modules\Pharmacy\Enums\PharmacyReviewStatus;
-use App\Modules\Pharmacy\Models\PharmacyDispensation;
 use App\Modules\Pharmacy\Models\PharmacyIntervention;
 use App\Modules\Pharmacy\Models\PharmacyMedicationReconciliation;
 use App\Modules\Pharmacy\Models\PharmacyPrescriptionReview;
@@ -55,9 +54,13 @@ class ClinicalPharmacyTest extends TestCase
     use DatabaseTransactions;
 
     private int $unitId;
+
     private User $pharmacist;
+
     private Patient $patient;
+
     private InventoryItem $item;
+
     private InventoryBatch $batch;
 
     protected function setUp(): void
@@ -138,6 +141,7 @@ class ClinicalPharmacyTest extends TestCase
     {
         $prescription = app(MedicalPrescriptionService::class)->create($this->patient, ['title' => 'Prescrição Farmácia'], $this->pharmacist);
         app(MedicalPrescriptionItemService::class)->create($prescription, ['medication_name' => 'Dipirona', 'dosage' => 1, 'dosage_unit' => 'un', 'route' => MedicationRoute::Oral->value, 'frequency' => MedicationFrequency::OnceDaily->value], $this->pharmacist);
+
         return app(PrescriptionFinalizeService::class)->finalize($prescription, $this->pharmacist);
     }
 
@@ -152,14 +156,20 @@ class ClinicalPharmacyTest extends TestCase
         $role = Role::query()->where('name', $roleName)->firstOrFail();
         $user->syncRoles([$role->name]);
         $user->legacyRoles()->syncWithoutDetaching([$role->id]);
+
         return $user->refresh();
     }
 
     private function unitData(string $name): array
     {
         $data = ['name' => $name, 'created_at' => now(), 'updated_at' => now()];
-        if (Schema::hasColumn('units', 'is_active')) $data['is_active'] = true;
-        if (Schema::hasColumn('units', 'active')) $data['active'] = true;
+        if (Schema::hasColumn('units', 'is_active')) {
+            $data['is_active'] = true;
+        }
+        if (Schema::hasColumn('units', 'active')) {
+            $data['active'] = true;
+        }
+
         return $data;
     }
 }

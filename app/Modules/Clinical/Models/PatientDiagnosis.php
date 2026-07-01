@@ -53,13 +53,41 @@ class PatientDiagnosis extends Model
         ];
     }
 
-    public function scopeActive(Builder $query): Builder { return $query->whereNotIn('status', [DiagnosisStatus::RuledOut->value, DiagnosisStatus::Resolved->value, DiagnosisStatus::Inactive->value]); }
-    public function scopeConfirmed(Builder $query): Builder { return $query->where('status', DiagnosisStatus::Confirmed->value); }
-    public function scopeSuspected(Builder $query): Builder { return $query->where('status', DiagnosisStatus::Suspected->value); }
-    public function scopePrimary(Builder $query): Builder { return $query->where('is_primary', true)->active(); }
-    public function scopeNephrology(Builder $query): Builder { return $query->where('is_main_nephrology_diagnosis', true)->active(); }
-    public function scopeRequiringAlert(Builder $query): Builder { return $query->where('requires_alert', true); }
-    public function scopeByCodeSystem(Builder $query, string $system): Builder { return $query->where('code_system', $system); }
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereNotIn('status', [DiagnosisStatus::RuledOut->value, DiagnosisStatus::Resolved->value, DiagnosisStatus::Inactive->value]);
+    }
+
+    public function scopeConfirmed(Builder $query): Builder
+    {
+        return $query->where('status', DiagnosisStatus::Confirmed->value);
+    }
+
+    public function scopeSuspected(Builder $query): Builder
+    {
+        return $query->where('status', DiagnosisStatus::Suspected->value);
+    }
+
+    public function scopePrimary(Builder $query): Builder
+    {
+        return $query->where('is_primary', true)->active();
+    }
+
+    public function scopeNephrology(Builder $query): Builder
+    {
+        return $query->where('is_main_nephrology_diagnosis', true)->active();
+    }
+
+    public function scopeRequiringAlert(Builder $query): Builder
+    {
+        return $query->where('requires_alert', true);
+    }
+
+    public function scopeByCodeSystem(Builder $query, string $system): Builder
+    {
+        return $query->where('code_system', $system);
+    }
+
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         return $query->when($term, fn (Builder $query) => $query->where(fn (Builder $query) => $query
@@ -68,14 +96,45 @@ class PatientDiagnosis extends Model
             ->orWhere('diagnosis_description', 'like', "%{$term}%")));
     }
 
-    public function patient(): BelongsTo { return $this->belongsTo(Patient::class); }
-    public function medicalRecord(): BelongsTo { return $this->belongsTo(ElectronicMedicalRecord::class, 'medical_record_id'); }
-    public function episode(): BelongsTo { return $this->belongsTo(MedicalRecordEpisode::class, 'episode_id'); }
-    public function soapNote(): BelongsTo { return $this->belongsTo(MedicalSoapNote::class, 'soap_note_id'); }
-    public function clinicalCondition(): BelongsTo { return $this->belongsTo(PatientClinicalCondition::class, 'clinical_condition_id'); }
-    public function diagnosticCodeReference(): BelongsTo { return $this->belongsTo(DiagnosticCodeReference::class, 'diagnostic_code_reference_id'); }
-    public function createdBy(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
-    public function updatedBy(): BelongsTo { return $this->belongsTo(User::class, 'updated_by'); }
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Patient::class);
+    }
+
+    public function medicalRecord(): BelongsTo
+    {
+        return $this->belongsTo(ElectronicMedicalRecord::class, 'medical_record_id');
+    }
+
+    public function episode(): BelongsTo
+    {
+        return $this->belongsTo(MedicalRecordEpisode::class, 'episode_id');
+    }
+
+    public function soapNote(): BelongsTo
+    {
+        return $this->belongsTo(MedicalSoapNote::class, 'soap_note_id');
+    }
+
+    public function clinicalCondition(): BelongsTo
+    {
+        return $this->belongsTo(PatientClinicalCondition::class, 'clinical_condition_id');
+    }
+
+    public function diagnosticCodeReference(): BelongsTo
+    {
+        return $this->belongsTo(DiagnosticCodeReference::class, 'diagnostic_code_reference_id');
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
 
     public function displayCode(): Attribute
     {

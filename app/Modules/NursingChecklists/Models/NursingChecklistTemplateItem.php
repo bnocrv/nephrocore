@@ -15,7 +15,8 @@ class NursingChecklistTemplateItem extends Model
 {
     use Auditable, SoftDeletes;
 
-    protected $fillable = ['uuid','template_id','label','description','item_type','required','expected_value','blocks_completion','generates_alert','sort_order','metadata'];
+    protected $fillable = ['uuid', 'template_id', 'label', 'description', 'item_type', 'required', 'expected_value', 'blocks_completion', 'generates_alert', 'sort_order', 'metadata'];
+
     protected $appends = ['display_type'];
 
     protected static function booted(): void
@@ -28,8 +29,15 @@ class NursingChecklistTemplateItem extends Model
         return ['required' => 'boolean', 'blocks_completion' => 'boolean', 'generates_alert' => 'boolean', 'metadata' => 'array'];
     }
 
-    public function template(): BelongsTo { return $this->belongsTo(NursingChecklistTemplate::class, 'template_id'); }
-    public function runItems(): HasMany { return $this->hasMany(NursingChecklistRunItem::class, 'template_item_id'); }
+    public function template(): BelongsTo
+    {
+        return $this->belongsTo(NursingChecklistTemplate::class, 'template_id');
+    }
+
+    public function runItems(): HasMany
+    {
+        return $this->hasMany(NursingChecklistRunItem::class, 'template_item_id');
+    }
 
     public function displayType(): Attribute
     {

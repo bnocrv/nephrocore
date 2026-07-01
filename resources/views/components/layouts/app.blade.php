@@ -15,7 +15,7 @@
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[var(--nc-bg)] text-slate-900 antialiased">
+<body class="min-h-screen bg-[var(--nc-bg)] text-[var(--nc-text)] antialiased">
     <x-feedback.toast-container />
     @if (config('nephrocore.system.demo_mode'))
         <div class="bg-amber-400 px-4 py-2 text-center text-xs font-bold uppercase tracking-[0.16em] text-amber-950">
@@ -25,21 +25,21 @@
     <div class="nc-shell min-h-screen" data-sidebar-shell data-sidebar-state="closed">
         <div class="fixed inset-0 z-30 hidden bg-slate-950/40 backdrop-blur-sm lg:hidden" data-sidebar-backdrop data-sidebar-close></div>
 
-        <div class="flex min-h-screen">
+        <div class="flex min-h-screen min-w-0">
             <x-navigation.sidebar :active="$active" />
 
             <div class="flex min-w-0 flex-1 flex-col">
                 <x-navigation.topbar :title="$title" />
 
                 <main class="flex-1">
-                    <div class="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
-                        <div class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                            <div>
+                    <div class="mx-auto w-full max-w-[1560px] px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+                        <div class="mb-6 flex flex-col gap-4 rounded-[var(--nc-radius-lg)] border border-white/70 bg-white/72 px-4 py-4 shadow-[var(--nc-shadow-xs)] backdrop-blur sm:px-5 lg:flex-row lg:items-end lg:justify-between">
+                            <div class="min-w-0">
                                 <x-navigation.breadcrumbs :items="$breadcrumbs ?: [['label' => $title]]" />
-                                <h1 class="mt-2 text-2xl font-bold tracking-normal text-slate-950">{{ $title }}</h1>
+                                <h1 class="mt-2 text-balance text-2xl font-bold tracking-normal text-[var(--nc-text-strong)]">{{ $title }}</h1>
                             </div>
                             @isset($actions)
-                                <div class="flex flex-wrap items-center gap-2">{{ $actions }}</div>
+                                <div class="nc-action-row">{{ $actions }}</div>
                             @endisset
                         </div>
 

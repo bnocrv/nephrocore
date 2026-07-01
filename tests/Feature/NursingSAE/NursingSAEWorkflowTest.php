@@ -3,12 +3,13 @@
 namespace Tests\Feature\NursingSAE;
 
 use App\Modules\NursingSAE\Models\NursingSAERecord;
+use Database\Seeders\SecuritySeeder;
 
 class NursingSAEWorkflowTest extends NursingSAETest
 {
     public function test_close_is_blocked_until_required_workflow_is_complete(): void
     {
-        $this->seed(\Database\Seeders\SecuritySeeder::class);
+        $this->seed(SecuritySeeder::class);
         $unitId = $this->unit('SAE Workflow');
         $nurse = $this->user('nurse');
         $patient = $this->patient($unitId);
@@ -28,7 +29,7 @@ class NursingSAEWorkflowTest extends NursingSAETest
 
     public function test_check_requires_justification_when_not_done(): void
     {
-        $this->seed(\Database\Seeders\SecuritySeeder::class);
+        $this->seed(SecuritySeeder::class);
         $unitId = $this->unit('SAE Check');
         $nurse = $this->user('nurse');
         $patient = $this->patient($unitId);

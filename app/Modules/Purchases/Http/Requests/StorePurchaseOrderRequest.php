@@ -7,14 +7,17 @@ use Illuminate\Validation\Rule;
 
 class StorePurchaseOrderRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('purchase_orders.create') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('purchase_orders.create') ?? false;
+    }
 
     public function rules(): array
     {
         return [
             'supplier_id' => ['required', 'exists:inventory_suppliers,id'],
-            'priority' => ['required', Rule::in(['routine','priority','urgent','emergency'])],
-            'purchase_type' => ['required', Rule::in(['stock_replenishment','medication','dialysis_supply','equipment_part','emergency_purchase','contract'])],
+            'priority' => ['required', Rule::in(['routine', 'priority', 'urgent', 'emergency'])],
+            'purchase_type' => ['required', Rule::in(['stock_replenishment', 'medication', 'dialysis_supply', 'equipment_part', 'emergency_purchase', 'contract'])],
             'requested_delivery_date' => ['nullable', 'date'],
             'expected_delivery_date' => ['nullable', 'date'],
             'justification' => ['nullable', 'string'],

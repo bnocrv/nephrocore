@@ -10,15 +10,25 @@ use App\Models\Base\Unit;
 class EquipmentController extends BaseRegistryResourceController
 {
     protected string $modelClass = Equipment::class;
+
     protected string $requestClass = SaveEquipmentRequest::class;
+
     protected string $routeName = 'admin.base.equipment';
+
     protected string $routeParameter = 'equipment';
+
     protected string $viewDirectory = 'equipment';
+
     protected string $title = 'Equipamento';
+
     protected string $pluralTitle = 'Equipamentos';
+
     protected string $auditPrefix = 'equipment';
+
     protected array $relations = ['unit', 'room'];
+
     protected array $searchColumns = ['name', 'serial_number', 'manufacturer', 'model', 'status'];
+
     protected array $columns = [
         'name' => 'Nome',
         'serial_number' => 'Serie',
@@ -27,6 +37,7 @@ class EquipmentController extends BaseRegistryResourceController
         'status' => 'Status',
         'next_maintenance_at' => 'Proxima manutencao',
     ];
+
     protected array $fields = [
         ['name' => 'unit_id', 'label' => 'Unidade', 'type' => 'select', 'options' => 'units', 'required' => true],
         ['name' => 'room_id', 'label' => 'Sala', 'type' => 'select', 'options' => 'rooms'],

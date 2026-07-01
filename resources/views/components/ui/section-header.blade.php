@@ -3,7 +3,7 @@
 <div {{ $attributes->merge(['class' => 'flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between']) }}>
     <div>
         @if ($eyebrow)
-            <p class="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-teal-700">{{ $eyebrow }}</p>
+            <p class="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-blue-700">{{ $eyebrow }}</p>
         @endif
         <h2 class="text-xl font-bold text-slate-950">{{ $title }}</h2>
         @if ($subtitle)

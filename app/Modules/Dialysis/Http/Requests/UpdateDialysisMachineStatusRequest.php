@@ -8,6 +8,13 @@ use Illuminate\Validation\Rule;
 
 class UpdateDialysisMachineStatusRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->can('changeStatus', $this->route('machine')) ?? false; }
-    public function rules(): array { return ['status' => ['required', Rule::enum(DialysisMachineStatus::class)], 'block_reason' => ['nullable', 'max:255']]; }
+    public function authorize(): bool
+    {
+        return $this->user()?->can('changeStatus', $this->route('machine')) ?? false;
+    }
+
+    public function rules(): array
+    {
+        return ['status' => ['required', Rule::enum(DialysisMachineStatus::class)], 'block_reason' => ['nullable', 'max:255']];
+    }
 }

@@ -3,6 +3,9 @@
 namespace App\Modules\Clinical\Services;
 
 use App\Models\User;
+use App\Modules\Clinical\Models\ExamRequestItem;
+use App\Modules\Clinical\Models\MedicalPrescription;
+use App\Modules\Clinical\Models\MedicalSoapNote;
 use App\Modules\Clinical\Models\Patient;
 use App\Modules\Clinical\Models\PatientDocument;
 use App\Modules\Clinical\Models\PatientTimelineEvent;
@@ -47,9 +50,9 @@ class PatientTimelineInsightService
     {
         return collect([
             ['label' => 'Documentos recentes', 'value' => $this->count('patient_documents', fn () => PatientDocument::query()->where('patient_id', $patient->id)->forCurrentUnit()->where('updated_at', '>=', now()->subDays(30))->count())],
-            ['label' => 'Resultados críticos', 'value' => $this->count('exam_request_items', fn () => \App\Modules\Clinical\Models\ExamRequestItem::query()->where('patient_id', $patient->id)->forCurrentUnit()->where('is_critical', true)->count())],
-            ['label' => 'Prescrições recentes', 'value' => $this->count('medical_prescriptions', fn () => \App\Modules\Clinical\Models\MedicalPrescription::query()->where('patient_id', $patient->id)->forCurrentUnit()->where('created_at', '>=', now()->subDays(30))->count())],
-            ['label' => 'Evoluções recentes', 'value' => $this->count('medical_soap_notes', fn () => \App\Modules\Clinical\Models\MedicalSoapNote::query()->where('patient_id', $patient->id)->forCurrentUnit()->where('updated_at', '>=', now()->subDays(30))->count())],
+            ['label' => 'Resultados críticos', 'value' => $this->count('exam_request_items', fn () => ExamRequestItem::query()->where('patient_id', $patient->id)->forCurrentUnit()->where('is_critical', true)->count())],
+            ['label' => 'Prescrições recentes', 'value' => $this->count('medical_prescriptions', fn () => MedicalPrescription::query()->where('patient_id', $patient->id)->forCurrentUnit()->where('created_at', '>=', now()->subDays(30))->count())],
+            ['label' => 'Evoluções recentes', 'value' => $this->count('medical_soap_notes', fn () => MedicalSoapNote::query()->where('patient_id', $patient->id)->forCurrentUnit()->where('updated_at', '>=', now()->subDays(30))->count())],
         ]);
     }
 

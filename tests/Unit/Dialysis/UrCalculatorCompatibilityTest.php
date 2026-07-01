@@ -9,6 +9,6 @@ class UrCalculatorCompatibilityTest extends TestCase
 {
     public function test_filter_alias_for_urr_calculator(): void
     {
-        $this->assertSame(68.89, (new KtvUrrCalculator())->calculateUrr(90, 28));
+        $this->assertSame(68.89, (new KtvUrrCalculator)->calculateUrr(90, 28));
     }
 }

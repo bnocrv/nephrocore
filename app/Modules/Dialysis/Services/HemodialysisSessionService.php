@@ -39,6 +39,7 @@ class HemodialysisSessionService
             ]);
             $this->audit('hemodialysis_session.created', $session, [], $request);
             $this->timelineEvent($session, 'Sessão HD agendada', 'info', $actor, $request);
+
             return $session->refresh();
         });
     }
@@ -52,6 +53,7 @@ class HemodialysisSessionService
         $data = $this->normalizeStructure($data);
         $session->fill($data + ['updated_by' => $actor->id])->save();
         $this->audit('hemodialysis_session.updated', $session, $old, $request);
+
         return $session->refresh();
     }
 
@@ -64,6 +66,7 @@ class HemodialysisSessionService
         $this->audit('hemodialysis_session.cancelled', $session, [], $request);
         $this->timelineEvent($session, 'Sessão HD cancelada', 'warning', $actor, $request);
         $this->notifications->notifyPermission('hemodialysis_sessions.view', ['title' => 'Sessão HD cancelada', 'message' => $session->patient->display_name.' - '.$reason, 'category' => 'dialysis', 'severity' => 'warning', 'unit_id' => $session->unit_id, 'metadata' => $this->meta($session)]);
+
         return $session->refresh();
     }
 
@@ -73,6 +76,7 @@ class HemodialysisSessionService
         if ($record && ! $record->isOpen()) {
             throw ValidationException::withMessages(['medical_record_id' => 'Prontuário fechado não aceita sessão HD.']);
         }
+
         return $record ?: ElectronicMedicalRecord::query()->create(['unit_id' => $patient->unit_id, 'patient_id' => $patient->id, 'record_number' => $patient->medical_record_number ?: $patient->registration_number, 'status' => 'open', 'opened_at' => now(), 'created_by' => auth()->id(), 'updated_by' => auth()->id()]);
     }
 
@@ -89,12 +93,13 @@ class HemodialysisSessionService
             $data['station_id'] ??= $machine->station_id;
             $data['sector_id'] ??= $machine->sector_id;
         }
+
         return $data;
     }
 
     public function audit(string $event, HemodialysisSession $session, array $old = [], ?Request $request = null): void
     {
-        $this->audit->log(['event' => $event, 'auditable' => $session, 'old_values' => $old, 'new_values' => $session->only(['status','started_at','ended_at','has_incident','requires_medical_review']), 'metadata' => $this->meta($session), 'request' => $request]);
+        $this->audit->log(['event' => $event, 'auditable' => $session, 'old_values' => $old, 'new_values' => $session->only(['status', 'started_at', 'ended_at', 'has_incident', 'requires_medical_review']), 'metadata' => $this->meta($session), 'request' => $request]);
     }
 
     public function timelineEvent(HemodialysisSession $session, string $title, string $severity, User $actor, ?Request $request = null): void

@@ -144,6 +144,7 @@ class PurchaseOrderService
     private function nextNumber(int $unitId): string
     {
         $count = PurchaseOrder::query()->where('unit_id', $unitId)->whereDate('created_at', today())->withTrashed()->count() + 1;
+
         return 'PO-'.now()->format('Ymd').'-'.str_pad((string) $count, 4, '0', STR_PAD_LEFT);
     }
 

@@ -6,7 +6,7 @@
             <p class="text-sm text-slate-500">{{ $insurance->plan?->name ?? 'Plano não informado' }} · {{ $insurance->membership_number }}</p>
         </div>
         <div class="flex gap-2">
-            @if($insurance->is_primary)<span class="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-700 ring-1 ring-teal-100">Principal</span>@endif
+            @if($insurance->is_primary)<span class="rounded-full bg-cyan-50 px-2.5 py-1 text-xs font-bold text-cyan-800 ring-1 ring-cyan-100">Principal</span>@endif
             <x-billing.insurance-status-badge :status="$insurance->status" />
         </div>
     </div>

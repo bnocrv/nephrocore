@@ -6,7 +6,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreOrganizationRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('organizations.create') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('organizations.create') ?? false;
+    }
+
     public function rules(): array
     {
         return [

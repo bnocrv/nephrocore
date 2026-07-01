@@ -5,7 +5,7 @@
     $tone = [
         'available' => 'border-emerald-200 bg-emerald-50/30',
         'waiting_patient' => 'border-blue-200 bg-blue-50/30',
-        'in_session' => 'border-teal-200 bg-teal-50/30',
+        'in_session' => 'border-cyan-200 bg-cyan-50/30',
         'attention' => 'border-amber-300 bg-amber-50/40',
         'critical' => 'border-red-300 bg-red-50/50',
         'completed' => 'border-slate-200 bg-slate-50',

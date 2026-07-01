@@ -2,13 +2,14 @@
 
 namespace App\Modules\Dialysis\Http\Requests;
 
+use App\Modules\Dialysis\Models\HemodialysisSessionPrescription;
 use Illuminate\Foundation\Http\FormRequest;
 
 class OverrideSessionPrescriptionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('override', [\App\Modules\Dialysis\Models\HemodialysisSessionPrescription::class, $this->route('session')]) ?? false;
+        return $this->user()?->can('override', [HemodialysisSessionPrescription::class, $this->route('session')]) ?? false;
     }
 
     public function rules(): array

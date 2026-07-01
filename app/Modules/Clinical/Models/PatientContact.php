@@ -59,15 +59,50 @@ class PatientContact extends Model
         ];
     }
 
-    public function scopeActive(Builder $query): Builder { return $query->where('active', true); }
-    public function scopeInactive(Builder $query): Builder { return $query->where('active', false); }
-    public function scopePrimary(Builder $query): Builder { return $query->active()->where('is_primary', true); }
-    public function scopeEmergency(Builder $query): Builder { return $query->active()->where('is_emergency_contact', true); }
-    public function scopeLegalResponsible(Builder $query): Builder { return $query->active()->where('is_legal_responsible', true); }
-    public function scopeFinancialResponsible(Builder $query): Builder { return $query->active()->where('is_financial_responsible', true); }
-    public function scopeCaregivers(Builder $query): Builder { return $query->active()->where('is_caregiver', true); }
-    public function scopeAuthorizedCompanions(Builder $query): Builder { return $query->active()->where('is_authorized_companion', true); }
-    public function scopeForCurrentUnit(Builder $query): Builder { return $query->when(session('current_unit_id'), fn (Builder $query, int $unitId) => $query->where('unit_id', $unitId)); }
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('active', true);
+    }
+
+    public function scopeInactive(Builder $query): Builder
+    {
+        return $query->where('active', false);
+    }
+
+    public function scopePrimary(Builder $query): Builder
+    {
+        return $query->active()->where('is_primary', true);
+    }
+
+    public function scopeEmergency(Builder $query): Builder
+    {
+        return $query->active()->where('is_emergency_contact', true);
+    }
+
+    public function scopeLegalResponsible(Builder $query): Builder
+    {
+        return $query->active()->where('is_legal_responsible', true);
+    }
+
+    public function scopeFinancialResponsible(Builder $query): Builder
+    {
+        return $query->active()->where('is_financial_responsible', true);
+    }
+
+    public function scopeCaregivers(Builder $query): Builder
+    {
+        return $query->active()->where('is_caregiver', true);
+    }
+
+    public function scopeAuthorizedCompanions(Builder $query): Builder
+    {
+        return $query->active()->where('is_authorized_companion', true);
+    }
+
+    public function scopeForCurrentUnit(Builder $query): Builder
+    {
+        return $query->when(session('current_unit_id'), fn (Builder $query, int $unitId) => $query->where('unit_id', $unitId));
+    }
 
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
@@ -87,10 +122,25 @@ class PatientContact extends Model
         }));
     }
 
-    public function patient(): BelongsTo { return $this->belongsTo(Patient::class); }
-    public function unit(): BelongsTo { return $this->belongsTo(Unit::class); }
-    public function createdBy(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
-    public function updatedBy(): BelongsTo { return $this->belongsTo(User::class, 'updated_by'); }
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Patient::class);
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class);
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
 
     public function displayName(): Attribute
     {
@@ -101,6 +151,7 @@ class PatientContact extends Model
     {
         return Attribute::get(function (): ?string {
             $document = preg_replace('/\D+/', '', (string) $this->document);
+
             return strlen($document) === 11 ? preg_replace('/(\d{3})(\d{3})(\d{3})(\d{2})/', '$1.$2.$3-$4', $document) : $this->document;
         });
     }
@@ -114,10 +165,19 @@ class PatientContact extends Model
     {
         return Attribute::get(function (): string {
             $items = [];
-            if ($this->can_receive_clinical_info) $items[] = 'info clínica';
-            if ($this->can_receive_financial_info) $items[] = 'info financeira';
-            if ($this->can_pickup_documents) $items[] = 'retira documentos';
-            if ($this->can_authorize_procedures) $items[] = 'autoriza procedimentos';
+            if ($this->can_receive_clinical_info) {
+                $items[] = 'info clínica';
+            }
+            if ($this->can_receive_financial_info) {
+                $items[] = 'info financeira';
+            }
+            if ($this->can_pickup_documents) {
+                $items[] = 'retira documentos';
+            }
+            if ($this->can_authorize_procedures) {
+                $items[] = 'autoriza procedimentos';
+            }
+
             return $items ? implode(', ', $items) : 'sem autorizações';
         });
     }
@@ -126,12 +186,25 @@ class PatientContact extends Model
     {
         return Attribute::get(function (): string {
             $items = [];
-            if ($this->is_primary) $items[] = 'principal';
-            if ($this->is_emergency_contact) $items[] = 'emergência';
-            if ($this->is_legal_responsible) $items[] = 'legal';
-            if ($this->is_financial_responsible) $items[] = 'financeiro';
-            if ($this->is_caregiver) $items[] = 'cuidador';
-            if ($this->is_authorized_companion) $items[] = 'acompanhante';
+            if ($this->is_primary) {
+                $items[] = 'principal';
+            }
+            if ($this->is_emergency_contact) {
+                $items[] = 'emergência';
+            }
+            if ($this->is_legal_responsible) {
+                $items[] = 'legal';
+            }
+            if ($this->is_financial_responsible) {
+                $items[] = 'financeiro';
+            }
+            if ($this->is_caregiver) {
+                $items[] = 'cuidador';
+            }
+            if ($this->is_authorized_companion) {
+                $items[] = 'acompanhante';
+            }
+
             return $items ? implode(', ', $items) : 'contato';
         });
     }

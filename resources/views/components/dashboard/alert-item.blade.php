@@ -20,6 +20,6 @@
         </div>
         <p class="mt-2 font-bold text-slate-950">{{ $alert['title'] }}</p>
         <p class="mt-1 text-sm leading-6 text-slate-500">{{ $alert['description'] }}</p>
-        <p class="mt-2 text-xs font-semibold text-teal-700">{{ $alert['action'] }}</p>
+        <p class="mt-2 text-xs font-semibold text-blue-700">{{ $alert['action'] }}</p>
     </div>
 </div>

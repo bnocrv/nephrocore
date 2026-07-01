@@ -22,6 +22,7 @@ class DialysisMachineService
         $data = $this->normalizeAvailability($data);
         $machine = DialysisMachine::query()->create($data + ['unit_id' => session('current_unit_id'), 'created_by' => $actor->id, 'updated_by' => $actor->id]);
         $this->audit->success('dialysis_machine.created', $machine, $this->meta($machine), $request);
+
         return $machine->refresh();
     }
 
@@ -32,6 +33,7 @@ class DialysisMachineService
         $data = $this->normalizeAvailability($data);
         $machine->fill($data + ['updated_by' => $actor->id])->save();
         $this->audit->log(['event' => 'dialysis_machine.updated', 'auditable' => $machine, 'old_values' => $old, 'new_values' => $machine->only(array_keys($data)), 'metadata' => $this->meta($machine), 'request' => $request]);
+
         return $machine->refresh();
     }
 
@@ -43,6 +45,7 @@ class DialysisMachineService
         $this->events->system($machine, 'relocation', 'Máquina movimentada', $actor, $request, ['old' => $old, 'new' => $machine->only(['room_id', 'station_id', 'sector_id'])]);
         $this->audit->success('dialysis_machine.moved', $machine, $this->meta($machine) + ['old_room_id' => $old['room_id'], 'old_station_id' => $old['station_id']], $request);
         $this->notifications->notifyPermission('dialysis_machines.move', ['title' => 'Máquina HD movimentada', 'message' => $machine->display_name, 'category' => 'dialysis', 'severity' => 'info', 'unit_id' => $machine->unit_id, 'metadata' => $this->meta($machine), 'action_url' => route('dialysis.machines.show', $machine), 'action_label' => 'Ver máquina']);
+
         return $machine->refresh();
     }
 
@@ -52,6 +55,7 @@ class DialysisMachineService
         $machine->forceFill(['status' => DialysisMachineStatus::Retired->value, 'active' => false, 'available' => false, 'blocked' => true, 'block_reason' => 'Máquina aposentada', 'updated_by' => $actor->id])->save();
         $this->events->system($machine, 'observation', 'Máquina aposentada', $actor, $request, ['old_status' => $old, 'new_status' => 'retired']);
         $this->audit->success('dialysis_machine.retired', $machine, $this->meta($machine) + ['old_status' => $old, 'new_status' => 'retired'], $request);
+
         return $machine->refresh();
     }
 
@@ -64,13 +68,16 @@ class DialysisMachineService
                 ->where('active', true)
                 ->when($ignoreMachineId, fn ($query, int $id) => $query->whereKeyNot($id))
                 ->exists();
-            if ($existing) throw ValidationException::withMessages(['station_id' => 'A estação já possui uma máquina ativa vinculada.']);
+            if ($existing) {
+                throw ValidationException::withMessages(['station_id' => 'A estação já possui uma máquina ativa vinculada.']);
+            }
             $data['room_id'] = $station->room_id;
             $data['sector_id'] = $station->sector_id ?: $station->room?->sector_id;
         } elseif (! empty($data['room_id'])) {
             $room = DialysisRoom::query()->where('unit_id', session('current_unit_id'))->findOrFail($data['room_id']);
             $data['sector_id'] = $data['sector_id'] ?? $room->sector_id;
         }
+
         return $data;
     }
 
@@ -79,6 +86,7 @@ class DialysisMachineService
         if (($data['blocked'] ?? false) || in_array($data['status'] ?? null, ['maintenance', 'calibration', 'disinfection', 'blocked', 'inactive', 'retired'], true)) {
             $data['available'] = false;
         }
+
         return $data;
     }
 

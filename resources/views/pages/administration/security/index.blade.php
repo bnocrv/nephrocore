@@ -36,11 +36,11 @@
                 </div>
             </x-ui.card>
 
-            <x-ui.card title="Recomendações" subtitle="Governança preparada para auditoria completa.">
+            <x-ui.card title="Recomendações" subtitle="Governança para auditoria e rastreabilidade.">
                 <div class="space-y-3">
                     @foreach ($recommendations as $recommendation)
                         <div class="flex gap-3 rounded-[var(--nc-radius-sm)] bg-slate-50 p-3">
-                            <span class="mt-0.5 flex size-7 items-center justify-center rounded-full bg-teal-50 text-teal-700 ring-1 ring-teal-100">
+                            <span class="mt-0.5 flex size-7 items-center justify-center rounded-full bg-cyan-50 text-cyan-800 ring-1 ring-cyan-100">
                                 <x-ui.icon name="shield-check" size="15" />
                             </span>
                             <p class="text-sm leading-6 text-slate-600">{{ $recommendation }}</p>

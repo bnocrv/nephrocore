@@ -16,6 +16,7 @@ class InventoryBatchTraceController extends Controller
         $this->authorize('view', $batch);
         abort_unless($request->user()->hasPermission('inventory_traceability.view'), 403);
         app(AuditLogger::class)->info('inventory.batch_trace_viewed', $batch, ['batch_id' => $batch->id, 'unit_id' => $batch->unit_id], $request);
+
         return view('pages.inventory.traceability.batch', $query->fullTrace($batch));
     }
 
@@ -24,6 +25,7 @@ class InventoryBatchTraceController extends Controller
         $this->authorize('view', $batch);
         abort_unless($request->user()->hasPermission('inventory_traceability.patient_exposure'), 403);
         app(AuditLogger::class)->warning('inventory.patient_exposure_viewed', $batch, ['batch_id' => $batch->id, 'unit_id' => $batch->unit_id], $request);
+
         return view('pages.inventory.traceability.patients', ['batch' => $batch->load('item'), 'patients' => $query->exposedPatients($batch)]);
     }
 
@@ -31,6 +33,7 @@ class InventoryBatchTraceController extends Controller
     {
         $this->authorize('view', $batch);
         abort_unless($request->user()->hasPermission('inventory_traceability.patient_exposure'), 403);
+
         return view('pages.inventory.traceability.sessions', ['batch' => $batch->load('item'), 'sessions' => $query->impactedSessions($batch)]);
     }
 
@@ -38,6 +41,7 @@ class InventoryBatchTraceController extends Controller
     {
         $this->authorize('view', $batch);
         abort_unless($request->user()->hasPermission('inventory_traceability.view'), 403);
+
         return view('pages.inventory.traceability.locations', ['batch' => $batch->load('item'), 'locations' => $query->locations($batch)]);
     }
 }

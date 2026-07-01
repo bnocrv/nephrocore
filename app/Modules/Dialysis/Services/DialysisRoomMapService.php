@@ -5,7 +5,6 @@ namespace App\Modules\Dialysis\Services;
 use App\Models\User;
 use App\Modules\Dialysis\Enums\HemodialysisIncidentStatus;
 use App\Modules\Dialysis\Enums\HemodialysisSessionStatus;
-use App\Modules\Dialysis\Models\DialysisRoom;
 use App\Modules\Dialysis\Models\DialysisStation;
 use App\Modules\Dialysis\Models\HemodialysisSession;
 use App\Modules\NursingSAE\Models\NursingSAERecord;

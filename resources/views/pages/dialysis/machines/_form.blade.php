@@ -57,7 +57,7 @@
             </div>
         </x-ui.card>
 
-        <x-ui.card title="Integração futura">
+        <x-ui.card title="Integração">
             <div class="grid gap-4">
                 <label class="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="hidden" name="supports_tdms" value="0"><input type="checkbox" name="supports_tdms" value="1" @checked((bool) $v('supports_tdms'))> Preparada para TDMS</label>
                 <x-ui.input name="integration_identifier" label="Identificador de integração" :value="$v('integration_identifier')"/>

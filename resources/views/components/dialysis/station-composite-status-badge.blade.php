@@ -6,7 +6,7 @@
     $classes = [
         'available' => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
         'waiting_patient' => 'bg-blue-50 text-blue-700 ring-blue-200',
-        'in_session' => 'bg-teal-50 text-teal-700 ring-teal-200',
+        'in_session' => 'bg-cyan-50 text-cyan-800 ring-cyan-200',
         'attention' => 'bg-amber-50 text-amber-800 ring-amber-200',
         'critical' => 'bg-red-50 text-red-700 ring-red-200',
         'completed' => 'bg-slate-100 text-slate-700 ring-slate-200',

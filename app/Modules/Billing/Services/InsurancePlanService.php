@@ -15,6 +15,7 @@ class InsurancePlanService
     {
         $plan = InsurancePlan::query()->create($data + ['created_by' => $actor->id, 'updated_by' => $actor->id]);
         $this->auditLogger->success('insurance.plan_created', $plan, ['plan_id' => $plan->id, 'provider_id' => $plan->insurance_provider_id, 'unit_id' => $plan->unit_id]);
+
         return $plan;
     }
 
@@ -23,6 +24,7 @@ class InsurancePlanService
         $old = $plan->only(array_keys($data));
         $plan->fill($data + ['updated_by' => $actor->id])->save();
         $this->auditLogger->forModel($plan, 'insurance.plan_updated', $old, $plan->fresh()->only(array_keys($old)));
+
         return $plan->refresh();
     }
 
@@ -40,6 +42,7 @@ class InsurancePlanService
                 'metadata' => ['plan_id' => $plan->id, 'provider_id' => $plan->insurance_provider_id],
             ]);
         }
+
         return $plan->refresh();
     }
 }

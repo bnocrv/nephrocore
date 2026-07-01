@@ -46,6 +46,7 @@ class PatientConsumptionValidationService
             if ($batch->item_id !== $item->id || $batch->unit_id !== $unitId || $available < $quantity) {
                 throw ValidationException::withMessages(['batch_id' => 'Lote informado não possui saldo suficiente para este item e unidade.']);
             }
+
             return;
         }
 

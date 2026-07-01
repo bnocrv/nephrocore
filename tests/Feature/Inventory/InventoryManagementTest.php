@@ -18,7 +18,6 @@ use App\Modules\Inventory\Enums\InventoryItemType;
 use App\Modules\Inventory\Enums\InventoryLocationType;
 use App\Modules\Inventory\Enums\InventoryUnitOfMeasure;
 use App\Modules\Inventory\Models\InventoryBatch;
-use App\Modules\Inventory\Models\InventoryCount;
 use App\Modules\Inventory\Models\InventoryItem;
 use App\Modules\Inventory\Models\InventoryLocation;
 use App\Modules\Inventory\Services\InventoryAlertService;
@@ -39,8 +38,11 @@ class InventoryManagementTest extends TestCase
     use DatabaseTransactions;
 
     private int $unitId;
+
     private User $actor;
+
     private InventoryLocation $warehouse;
+
     private InventoryLocation $dialysisRoom;
 
     protected function setUp(): void
@@ -128,6 +130,7 @@ class InventoryManagementTest extends TestCase
     private function hdSession(): HemodialysisSession
     {
         $patient = Patient::query()->create(['unit_id' => $this->unitId, 'full_name' => 'Paciente Estoque', 'registration_number' => 'INV-'.uniqid(), 'birth_date' => now()->subYears(50), 'gender' => PatientGender::Female->value, 'status' => PatientStatus::Active->value, 'active' => true, 'lgpd_consent' => true]);
+
         return HemodialysisSession::query()->create(['unit_id' => $this->unitId, 'patient_id' => $patient->id, 'session_number' => 'HD-INV', 'session_date' => today(), 'shift' => HemodialysisSessionShift::Morning->value, 'status' => HemodialysisSessionStatus::InProgress->value, 'session_type' => HemodialysisSessionType::Routine->value]);
     }
 
@@ -137,14 +140,20 @@ class InventoryManagementTest extends TestCase
         $role = Role::query()->where('name', $roleName)->firstOrFail();
         $user->syncRoles([$role->name]);
         $user->legacyRoles()->syncWithoutDetaching([$role->id]);
+
         return $user->refresh();
     }
 
     private function unitData(string $name): array
     {
         $data = ['name' => $name, 'created_at' => now(), 'updated_at' => now()];
-        if (Schema::hasColumn('units', 'is_active')) $data['is_active'] = true;
-        if (Schema::hasColumn('units', 'active')) $data['active'] = true;
+        if (Schema::hasColumn('units', 'is_active')) {
+            $data['is_active'] = true;
+        }
+        if (Schema::hasColumn('units', 'active')) {
+            $data['active'] = true;
+        }
+
         return $data;
     }
 }

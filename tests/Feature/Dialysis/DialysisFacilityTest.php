@@ -130,13 +130,29 @@ class DialysisFacilityTest extends TestCase
     {
         $sector = DialysisSector::query()->create(['unit_id' => $this->unitId, 'name' => 'Setor A', 'code' => 'HD-A', 'sector_type' => DialysisSectorType::Treatment->value, 'active' => true]);
         $room = DialysisRoom::query()->create(array_merge(['unit_id' => $this->unitId, 'sector_id' => $sector->id, 'name' => 'Sala A', 'code' => 'SALA-A', 'room_type' => DialysisRoomType::Hemodialysis->value, 'status' => DialysisRoomStatus::Operational->value, 'active' => true], $roomOverrides));
+
         return [$sector, $room];
     }
 
-    private function sectorPayload(array $overrides = []): array { return array_merge(['name' => 'Setor A', 'code' => 'HD-A', 'sector_type' => 'treatment', 'active' => true, 'sort_order' => 1], $overrides); }
-    private function roomPayload(DialysisSector $sector, array $overrides = []): array { return array_merge(['sector_id' => $sector->id, 'name' => 'Sala A', 'code' => 'SALA-A', 'room_type' => 'hemodialysis', 'status' => 'operational', 'active' => true, 'capacity' => 0], $overrides); }
-    private function stationPayload(DialysisRoom $room, DialysisSector $sector, array $overrides = []): array { return array_merge(['room_id' => $room->id, 'sector_id' => $sector->id, 'name' => 'Poltrona 1', 'code' => 'P01', 'station_number' => 1, 'station_type' => 'chair', 'status' => 'available', 'active' => true, 'available' => true, 'has_water_point' => true], $overrides); }
-    private function stationData(DialysisRoom $room, DialysisSector $sector, array $overrides = []): array { return array_merge(['unit_id' => $this->unitId, 'room_id' => $room->id, 'sector_id' => $sector->id, 'name' => 'Poltrona 1', 'code' => 'P01', 'station_number' => 1, 'station_type' => DialysisStationType::Chair->value, 'status' => DialysisStationStatus::Available->value, 'active' => true, 'available' => true, 'has_water_point' => true], $overrides); }
+    private function sectorPayload(array $overrides = []): array
+    {
+        return array_merge(['name' => 'Setor A', 'code' => 'HD-A', 'sector_type' => 'treatment', 'active' => true, 'sort_order' => 1], $overrides);
+    }
+
+    private function roomPayload(DialysisSector $sector, array $overrides = []): array
+    {
+        return array_merge(['sector_id' => $sector->id, 'name' => 'Sala A', 'code' => 'SALA-A', 'room_type' => 'hemodialysis', 'status' => 'operational', 'active' => true, 'capacity' => 0], $overrides);
+    }
+
+    private function stationPayload(DialysisRoom $room, DialysisSector $sector, array $overrides = []): array
+    {
+        return array_merge(['room_id' => $room->id, 'sector_id' => $sector->id, 'name' => 'Poltrona 1', 'code' => 'P01', 'station_number' => 1, 'station_type' => 'chair', 'status' => 'available', 'active' => true, 'available' => true, 'has_water_point' => true], $overrides);
+    }
+
+    private function stationData(DialysisRoom $room, DialysisSector $sector, array $overrides = []): array
+    {
+        return array_merge(['unit_id' => $this->unitId, 'room_id' => $room->id, 'sector_id' => $sector->id, 'name' => 'Poltrona 1', 'code' => 'P01', 'station_number' => 1, 'station_type' => DialysisStationType::Chair->value, 'status' => DialysisStationStatus::Available->value, 'active' => true, 'available' => true, 'has_water_point' => true], $overrides);
+    }
 
     private function userWithRole(string $roleName): User
     {
@@ -144,6 +160,7 @@ class DialysisFacilityTest extends TestCase
         $role = Role::query()->where('name', $roleName)->firstOrFail();
         $user->syncRoles([$role->name]);
         $user->legacyRoles()->syncWithoutDetaching([$role->id]);
+
         return $user->refresh();
     }
 
@@ -156,6 +173,7 @@ class DialysisFacilityTest extends TestCase
         if (Schema::hasColumn('units', 'active')) {
             $data['active'] = true;
         }
+
         return $data;
     }
 }

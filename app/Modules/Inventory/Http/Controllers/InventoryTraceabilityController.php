@@ -19,8 +19,8 @@ class InventoryTraceabilityController extends Controller
         $audit->info('inventory.traceability_viewed', null, ['unit_id' => $unitId], $request);
 
         return view('pages.inventory.traceability.index', [
-            'batches' => InventoryBatch::query()->with(['item','location'])->forCurrentUnit()->latest()->limit(25)->get(),
-            'events' => InventoryBatchTraceEvent::query()->with(['batch.item','patient'])->when($unitId, fn ($q) => $q->where('unit_id', $unitId))->latest('occurred_at')->limit(30)->get(),
+            'batches' => InventoryBatch::query()->with(['item', 'location'])->forCurrentUnit()->latest()->limit(25)->get(),
+            'events' => InventoryBatchTraceEvent::query()->with(['batch.item', 'patient'])->when($unitId, fn ($q) => $q->where('unit_id', $unitId))->latest('occurred_at')->limit(30)->get(),
             'recalls' => InventoryBatchRecall::query()->withCount('recallItems')->forCurrentUnit()->open()->latest()->get(),
         ]);
     }

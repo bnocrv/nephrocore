@@ -25,7 +25,9 @@ class MedicalSoapNoteTest extends TestCase
     use DatabaseTransactions;
 
     private User $doctor;
+
     private Patient $patient;
+
     private int $unitId;
 
     protected function setUp(): void

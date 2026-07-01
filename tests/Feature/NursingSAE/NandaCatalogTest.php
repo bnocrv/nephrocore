@@ -33,6 +33,7 @@ class NandaCatalogTest extends TestCase
         $r = Role::query()->where('name', $role)->firstOrFail();
         $user->syncRoles([$r->name]);
         $user->legacyRoles()->syncWithoutDetaching([$r->id]);
+
         return $user->refresh();
     }
 }

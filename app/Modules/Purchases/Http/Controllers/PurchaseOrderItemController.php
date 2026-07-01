@@ -14,6 +14,7 @@ class PurchaseOrderItemController extends Controller
     public function store(StorePurchaseOrderItemRequest $request, PurchaseOrder $order, PurchaseOrderItemService $service): RedirectResponse
     {
         $service->add($order, $request->validated(), $request->user(), $request);
+
         return back()->with('success', 'Item adicionado.');
     }
 
@@ -21,6 +22,7 @@ class PurchaseOrderItemController extends Controller
     {
         abort_unless((int) $item->purchase_order_id === (int) $order->id, 404);
         $service->update($item, $request->validated(), $request->user(), $request);
+
         return back()->with('success', 'Item atualizado.');
     }
 }

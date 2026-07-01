@@ -14,13 +14,14 @@
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-900 antialiased">
+<body class="min-h-screen bg-[var(--nc-bg)] text-slate-900 antialiased">
     <main class="grid min-h-screen lg:grid-cols-[1.05fr_.95fr]">
-        <section class="relative hidden overflow-hidden bg-slate-950 px-10 py-12 text-white lg:flex lg:flex-col">
-            <div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(20,184,166,.22),transparent_28rem),radial-gradient(circle_at_80%_20%,rgba(37,99,235,.18),transparent_24rem)]"></div>
+        <section class="relative hidden overflow-hidden bg-[var(--nc-sidebar)] px-10 py-12 text-white lg:flex lg:flex-col">
+            <div class="absolute inset-0 bg-[linear-gradient(135deg,rgba(96,165,250,.18),transparent_42%),linear-gradient(180deg,rgba(255,255,255,.06),transparent)]"></div>
+            <div class="absolute inset-x-0 bottom-0 h-px bg-white/10"></div>
             <div class="relative flex-1">
                 <a href="{{ route('login') }}" class="flex items-center gap-3">
-                    <span class="flex size-12 items-center justify-center rounded-[var(--nc-radius-md)] bg-teal-400/15 text-teal-200 ring-1 ring-teal-300/20">
+                    <span class="flex size-12 items-center justify-center rounded-[var(--nc-radius-md)] bg-cyan-400/15 text-cyan-100 ring-1 ring-cyan-300/20">
                         <x-ui.icon name="activity" size="24" />
                     </span>
                     <span>
@@ -43,9 +44,9 @@
                         ['Inventory', 'package'],
                         ['Analytics', 'bar-chart-3'],
                     ] as [$module, $icon])
-                        <div class="rounded-[var(--nc-radius-md)] border border-white/10 bg-white/6 p-4">
+                        <div class="rounded-[var(--nc-radius-md)] border border-white/10 bg-white/6 p-4 shadow-sm">
                             <div class="flex items-center gap-3">
-                                <x-ui.icon :name="$icon" size="18" class="text-teal-200" />
+                                <x-ui.icon :name="$icon" size="18" class="text-cyan-100" />
                                 <span class="text-sm font-semibold">{{ $module }}</span>
                             </div>
                         </div>
@@ -73,7 +74,7 @@
             <div class="w-full max-w-md">
                 <div class="mb-8 lg:hidden">
                     <div class="flex items-center gap-3">
-                        <span class="flex size-11 items-center justify-center rounded-[var(--nc-radius-md)] bg-teal-50 text-teal-700">
+                        <span class="flex size-11 items-center justify-center rounded-[var(--nc-radius-md)] bg-cyan-50 text-cyan-800">
                             <x-ui.icon name="activity" size="22" />
                         </span>
                         <div>
@@ -85,7 +86,7 @@
 
                 <section class="nc-card p-7 shadow-[var(--nc-shadow-md)]">
                     <div>
-                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-teal-700">Autenticação</p>
+                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-cyan-800">Autenticação</p>
                         <h1 class="mt-2 text-2xl font-bold text-slate-950">{{ $title }}</h1>
                         <p class="mt-2 text-sm leading-6 text-slate-500">{{ $subtitle }}</p>
                     </div>

@@ -24,10 +24,14 @@ class InventorySafetySeeder extends Seeder
         $this->call(InventorySeeder::class);
         $unit = Unit::query()->first();
         $actor = User::query()->where('role', 'master')->first() ?? User::query()->first();
-        if (! $unit || ! $actor) return;
+        if (! $unit || ! $actor) {
+            return;
+        }
 
         $batches = InventoryBatch::query()->where('unit_id', $unit->id)->where('quantity_available', '>', 0)->oldest()->limit(3)->get();
-        if ($batches->count() < 2) return;
+        if ($batches->count() < 2) {
+            return;
+        }
 
         $expiring = $batches[0];
         $expiring->forceFill(['expiration_date' => today()->addDays(12), 'status' => 'available'])->save();

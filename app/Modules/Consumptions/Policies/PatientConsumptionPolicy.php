@@ -7,12 +7,35 @@ use App\Modules\Consumptions\Models\PatientConsumption;
 
 class PatientConsumptionPolicy
 {
-    public function viewAny(User $user): bool { return $user->hasPermission('patient_consumptions.view'); }
-    public function view(User $user, PatientConsumption $consumption): bool { return $this->sameUnit($consumption) && $user->hasPermission('patient_consumptions.view'); }
-    public function create(User $user): bool { return $user->hasPermission('patient_consumptions.create'); }
-    public function update(User $user, PatientConsumption $consumption): bool { return $this->sameUnit($consumption) && $user->hasPermission('patient_consumptions.update'); }
-    public function confirm(User $user, PatientConsumption $consumption): bool { return $this->sameUnit($consumption) && $user->hasPermission('patient_consumptions.confirm'); }
-    public function cancel(User $user, PatientConsumption $consumption): bool { return $this->sameUnit($consumption) && $user->hasPermission('patient_consumptions.cancel'); }
+    public function viewAny(User $user): bool
+    {
+        return $user->hasPermission('patient_consumptions.view');
+    }
+
+    public function view(User $user, PatientConsumption $consumption): bool
+    {
+        return $this->sameUnit($consumption) && $user->hasPermission('patient_consumptions.view');
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->hasPermission('patient_consumptions.create');
+    }
+
+    public function update(User $user, PatientConsumption $consumption): bool
+    {
+        return $this->sameUnit($consumption) && $user->hasPermission('patient_consumptions.update');
+    }
+
+    public function confirm(User $user, PatientConsumption $consumption): bool
+    {
+        return $this->sameUnit($consumption) && $user->hasPermission('patient_consumptions.confirm');
+    }
+
+    public function cancel(User $user, PatientConsumption $consumption): bool
+    {
+        return $this->sameUnit($consumption) && $user->hasPermission('patient_consumptions.cancel');
+    }
 
     private function sameUnit(PatientConsumption $consumption): bool
     {

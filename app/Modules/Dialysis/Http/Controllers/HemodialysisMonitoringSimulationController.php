@@ -15,6 +15,7 @@ class HemodialysisMonitoringSimulationController extends Controller
     {
         $measurement = $simulation->generate($session, $request->user(), $request, (bool) $request->boolean('critical'));
         $audit->success('hemodialysis_monitoring.simulation_generated', $measurement, ['session_id' => $session->id, 'patient_id' => $session->patient_id, 'unit_id' => $session->unit_id, 'source' => 'simulated'], $request);
+
         return back()->with('success', 'Dado simulado gerado.');
     }
 }

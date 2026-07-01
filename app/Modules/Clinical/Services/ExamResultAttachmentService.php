@@ -71,12 +71,14 @@ class ExamResultAttachmentService
 
         $this->auditLogger->success('exam_attachments.uploaded', $attachment, $this->meta($attachment), $request);
         $this->timeline->automatic($examRequest->patient, ['event_type' => 'exam_attachment', 'category' => 'medical_record', 'title' => 'Anexo de resultado enviado', 'summary' => $attachment->original_name, 'severity' => 'info', 'visibility' => 'restricted', 'metadata' => $this->meta($attachment)], $actor, $attachment, $request);
+
         return $attachment->refresh();
     }
 
     public function download(ExamResultAttachment $attachment, User $actor, ?Request $request = null): StreamedResponse
     {
         $this->auditLogger->success('exam_attachments.downloaded', $attachment, $this->meta($attachment), $request);
+
         return Storage::disk($attachment->disk)->download($attachment->path, $attachment->original_name);
     }
 

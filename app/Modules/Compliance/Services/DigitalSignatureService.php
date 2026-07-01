@@ -3,7 +3,7 @@
 namespace App\Modules\Compliance\Services;
 
 use App\Models\User;
-use App\Modules\Clinical\Models\Patient;
+use App\Modules\Administration\Services\ProfessionalCapabilityService;
 use App\Modules\Compliance\Enums\DigitalSignatureStatus;
 use App\Modules\Compliance\Enums\DigitalSignatureType;
 use App\Modules\Compliance\Enums\SignedDocumentValidationStatus;
@@ -16,7 +16,6 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use App\Modules\Administration\Services\ProfessionalCapabilityService;
 
 class DigitalSignatureService
 {
@@ -55,13 +54,16 @@ class DigitalSignatureService
             ]);
 
             $this->auditLogger->success('digital_signatures.prepared', $signatureRequest, $this->meta($signatureRequest), $request);
+
             return $signatureRequest->refresh();
         });
     }
 
     public function sign(DigitalSignatureRequest $signatureRequest, User $signer, array $options = [], ?Request $request = null): DigitalSignatureRequest
     {
-        if ($signer->healthcareProfessional) app(ProfessionalCapabilityService::class)->ensureCanSign($signer, (int) $signatureRequest->unit_id);
+        if ($signer->healthcareProfessional) {
+            app(ProfessionalCapabilityService::class)->ensureCanSign($signer, (int) $signatureRequest->unit_id);
+        }
         if ($signatureRequest->status !== DigitalSignatureStatus::Pending->value) {
             throw ValidationException::withMessages(['status' => 'Somente solicitações pendentes podem ser assinadas.']);
         }
@@ -98,6 +100,7 @@ class DigitalSignatureService
     {
         $signatureRequest->forceFill(['status' => DigitalSignatureStatus::Rejected->value, 'rejection_reason' => $reason, 'rejected_at' => now(), 'updated_by' => $actor->id])->save();
         $this->auditLogger->warning('digital_signatures.rejected', $signatureRequest, $this->meta($signatureRequest), $request);
+
         return $signatureRequest->refresh();
     }
 
@@ -105,6 +108,7 @@ class DigitalSignatureService
     {
         $signatureRequest->forceFill(['status' => DigitalSignatureStatus::Cancelled->value, 'cancellation_reason' => $reason, 'cancelled_at' => now(), 'updated_by' => $actor->id])->save();
         $this->auditLogger->warning('digital_signatures.cancelled', $signatureRequest, $this->meta($signatureRequest), $request);
+
         return $signatureRequest->refresh();
     }
 
@@ -119,6 +123,7 @@ class DigitalSignatureService
             'validation_message' => $result['message'],
         ])->save();
         $this->auditLogger->success('digital_signatures.validated', $signedDocument, ['signed_document_id' => $signedDocument->id, 'valid' => $result['valid']], $request);
+
         return $signedDocument->refresh();
     }
 
@@ -199,6 +204,7 @@ class DigitalSignatureService
     private function contextFrom(Model $signable): array
     {
         $patient = $signable->patient ?? null;
+
         return [
             'unit_id' => $signable->unit_id ?? $patient?->unit_id,
             'patient_id' => $signable->patient_id ?? $patient?->id,
@@ -208,7 +214,7 @@ class DigitalSignatureService
 
     private function manifest(DigitalSignatureRequest $signatureRequest): array
     {
-        return $signatureRequest->only(['request_number','signature_type','status','signer_id','signer_name','signer_document','document_hash','signature_hash','certificate_subject','certificate_issuer','certificate_serial','signature_provider','signature_algorithm','signed_at']) + ['generated_at' => now()->toIso8601String(), 'icp_brasil_real_signature' => false];
+        return $signatureRequest->only(['request_number', 'signature_type', 'status', 'signer_id', 'signer_name', 'signer_document', 'document_hash', 'signature_hash', 'certificate_subject', 'certificate_issuer', 'certificate_serial', 'signature_provider', 'signature_algorithm', 'signed_at']) + ['generated_at' => now()->toIso8601String(), 'icp_brasil_real_signature' => false];
     }
 
     private function meta(DigitalSignatureRequest $signatureRequest): array

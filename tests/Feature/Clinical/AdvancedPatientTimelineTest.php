@@ -14,6 +14,7 @@ use Database\Seeders\SecuritySeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AdvancedPatientTimelineTest extends TestCase
@@ -102,7 +103,7 @@ class AdvancedPatientTimelineTest extends TestCase
             ->assertStatus(422);
 
         $account = PatientPortalAccount::query()->create([
-            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'uuid' => (string) Str::uuid(),
             'patient_id' => $patient->id,
             'unit_id' => $this->unitId,
             'email' => 'portal-timeline@example.test',

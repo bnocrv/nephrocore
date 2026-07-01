@@ -12,11 +12,11 @@ class PatientConsumptionProtocolItem extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['uuid','protocol_id','inventory_item_id','default_quantity','unit_of_measure','required','metadata'];
+    protected $fillable = ['uuid', 'protocol_id', 'inventory_item_id', 'default_quantity', 'unit_of_measure', 'required', 'metadata'];
 
     protected function casts(): array
     {
-        return ['default_quantity' => 'decimal:3','required' => 'boolean','metadata' => 'array'];
+        return ['default_quantity' => 'decimal:3', 'required' => 'boolean', 'metadata' => 'array'];
     }
 
     protected static function booted(): void
@@ -24,6 +24,13 @@ class PatientConsumptionProtocolItem extends Model
         static::creating(fn (self $model) => $model->uuid ??= (string) Str::uuid());
     }
 
-    public function protocol(): BelongsTo { return $this->belongsTo(PatientConsumptionProtocol::class, 'protocol_id'); }
-    public function inventoryItem(): BelongsTo { return $this->belongsTo(InventoryItem::class, 'inventory_item_id'); }
+    public function protocol(): BelongsTo
+    {
+        return $this->belongsTo(PatientConsumptionProtocol::class, 'protocol_id');
+    }
+
+    public function inventoryItem(): BelongsTo
+    {
+        return $this->belongsTo(InventoryItem::class, 'inventory_item_id');
+    }
 }

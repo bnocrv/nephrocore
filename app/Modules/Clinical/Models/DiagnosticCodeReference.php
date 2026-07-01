@@ -16,6 +16,7 @@ class DiagnosticCodeReference extends Model
     use Auditable, SoftDeletes;
 
     protected $fillable = ['uuid', 'code_system', 'code', 'short_description', 'full_description', 'category', 'parent_code', 'active', 'metadata'];
+
     protected $appends = ['display_code', 'display_system'];
 
     protected static function booted(): void
@@ -28,8 +29,16 @@ class DiagnosticCodeReference extends Model
         return ['active' => 'boolean', 'metadata' => 'array'];
     }
 
-    public function scopeActive(Builder $query): Builder { return $query->where('active', true); }
-    public function scopeByCodeSystem(Builder $query, string $system): Builder { return $query->where('code_system', $system); }
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('active', true);
+    }
+
+    public function scopeByCodeSystem(Builder $query, string $system): Builder
+    {
+        return $query->where('code_system', $system);
+    }
+
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         return $query->when($term, fn (Builder $query) => $query->where(fn (Builder $query) => $query

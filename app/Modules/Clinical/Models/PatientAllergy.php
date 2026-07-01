@@ -44,14 +44,40 @@ class PatientAllergy extends Model
         ];
     }
 
-    public function scopeActive(Builder $query): Builder { return $query->where('active', true); }
-    public function scopeCritical(Builder $query): Builder { return $query->where('severity', AllergySeverity::Anaphylactic->value); }
-    public function scopeRequiringAlert(Builder $query): Builder { return $query->where('requires_alert', true); }
-    public function scopeSevere(Builder $query): Builder { return $query->whereIn('severity', [AllergySeverity::Severe->value, AllergySeverity::Anaphylactic->value]); }
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('active', true);
+    }
 
-    public function patient(): BelongsTo { return $this->belongsTo(Patient::class); }
-    public function createdBy(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
-    public function updatedBy(): BelongsTo { return $this->belongsTo(User::class, 'updated_by'); }
+    public function scopeCritical(Builder $query): Builder
+    {
+        return $query->where('severity', AllergySeverity::Anaphylactic->value);
+    }
+
+    public function scopeRequiringAlert(Builder $query): Builder
+    {
+        return $query->where('requires_alert', true);
+    }
+
+    public function scopeSevere(Builder $query): Builder
+    {
+        return $query->whereIn('severity', [AllergySeverity::Severe->value, AllergySeverity::Anaphylactic->value]);
+    }
+
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Patient::class);
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
 
     public function displayName(): Attribute
     {

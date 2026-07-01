@@ -95,6 +95,7 @@ class PatientContactPolicy
                 || $user->activeUnits()->where('units.id', $unitId)->exists();
         } catch (\Throwable) {
             app(AuditLogger::class)->blocked('patient_contacts.access_blocked', null, ['unit_id' => $unitId], request());
+
             return false;
         }
     }

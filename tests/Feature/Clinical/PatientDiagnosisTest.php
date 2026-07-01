@@ -27,7 +27,9 @@ class PatientDiagnosisTest extends TestCase
     use DatabaseTransactions;
 
     private User $doctor;
+
     private Patient $patient;
+
     private int $unitId;
 
     protected function setUp(): void
@@ -125,6 +127,7 @@ class PatientDiagnosisTest extends TestCase
         $user = User::factory()->create(['role' => $roleName, 'active' => true, 'is_active' => true]);
         $role = Role::query()->where('name', $roleName)->firstOrFail();
         $user->assignRole($role);
+
         return $user;
     }
 }

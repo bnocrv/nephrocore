@@ -19,13 +19,13 @@ class DialysisSessionIndicator extends Model
     use BelongsToUnit, SoftDeletes;
 
     protected $fillable = [
-        'uuid','unit_id','session_id','patient_id','prescription_id','calculated_at','calculated_by','calculated_by_user_id','data_source',
-        'ktv_daugirdas','ktv_daugirdas_status','ktv_target','ktv_urr_estimated','urr_percent','urr_status',
-        'uf_prescribed_ml','uf_achieved_ml','uf_rate_ml_h','uf_achievement_percent','uf_status',
-        'prescribed_duration_minutes','effective_duration_minutes','time_efficiency_percent',
-        'blood_flow_prescribed_ml_min','blood_flow_achieved_avg_ml_min','dialysate_flow_prescribed_ml_min','dialysate_flow_achieved_avg_ml_min',
-        'pre_bun_mg_dl','post_bun_mg_dl','pre_creatinine_mg_dl','post_creatinine_mg_dl','pre_weight_kg','post_weight_kg','dry_weight_kg',
-        'overall_adequacy_status','adequacy_score','deviations_count','warnings','calculation_notes','formula_used','data_completeness_percent',
+        'uuid', 'unit_id', 'session_id', 'patient_id', 'prescription_id', 'calculated_at', 'calculated_by', 'calculated_by_user_id', 'data_source',
+        'ktv_daugirdas', 'ktv_daugirdas_status', 'ktv_target', 'ktv_urr_estimated', 'urr_percent', 'urr_status',
+        'uf_prescribed_ml', 'uf_achieved_ml', 'uf_rate_ml_h', 'uf_achievement_percent', 'uf_status',
+        'prescribed_duration_minutes', 'effective_duration_minutes', 'time_efficiency_percent',
+        'blood_flow_prescribed_ml_min', 'blood_flow_achieved_avg_ml_min', 'dialysate_flow_prescribed_ml_min', 'dialysate_flow_achieved_avg_ml_min',
+        'pre_bun_mg_dl', 'post_bun_mg_dl', 'pre_creatinine_mg_dl', 'post_creatinine_mg_dl', 'pre_weight_kg', 'post_weight_kg', 'dry_weight_kg',
+        'overall_adequacy_status', 'adequacy_score', 'deviations_count', 'warnings', 'calculation_notes', 'formula_used', 'data_completeness_percent',
     ];
 
     protected $appends = ['display_status', 'display_trigger', 'display_uf_status'];
@@ -66,10 +66,25 @@ class DialysisSessionIndicator extends Model
         ];
     }
 
-    public function session(): BelongsTo { return $this->belongsTo(HemodialysisSession::class, 'session_id'); }
-    public function patient(): BelongsTo { return $this->belongsTo(Patient::class); }
-    public function prescription(): BelongsTo { return $this->belongsTo(DialysisPrescription::class, 'prescription_id'); }
-    public function calculatedByUser(): BelongsTo { return $this->belongsTo(User::class, 'calculated_by_user_id'); }
+    public function session(): BelongsTo
+    {
+        return $this->belongsTo(HemodialysisSession::class, 'session_id');
+    }
+
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Patient::class);
+    }
+
+    public function prescription(): BelongsTo
+    {
+        return $this->belongsTo(DialysisPrescription::class, 'prescription_id');
+    }
+
+    public function calculatedByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'calculated_by_user_id');
+    }
 
     public function displayStatus(): Attribute
     {

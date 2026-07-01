@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin\Base;
 
-use App\Http\Controllers\Controller;
 use App\Enums\ClinicalAlertType;
 use App\Enums\ClinicalEvolutionType;
 use App\Enums\PatientTreatmentPhase;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Clinical\SaveMedicalRecordRequest;
 use App\Http\Requests\Clinical\SavePatientRequest;
 use App\Http\Requests\Clinical\StoreClinicalAlertRequest;
@@ -54,7 +54,7 @@ class PatientController extends Controller
     {
         $this->authorize('create', Patient::class);
 
-        return view('patients.create', $this->formData(new Patient()));
+        return view('patients.create', $this->formData(new Patient));
     }
 
     public function store(SavePatientRequest $request, PatientService $patientService): RedirectResponse

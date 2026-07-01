@@ -2,9 +2,9 @@
 
 namespace App\Modules\Compliance\Services;
 
+use App\Models\Audit\AuditLog;
 use App\Modules\Compliance\Enums\AuditSeverity;
 use App\Modules\Compliance\Enums\AuditStatus;
-use App\Models\Audit\AuditLog;
 use App\Modules\Compliance\Support\AuditSanitizer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;

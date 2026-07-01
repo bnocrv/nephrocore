@@ -16,6 +16,7 @@ class HemodialysisSessionIncidentController extends Controller
     public function store(StoreHemodialysisIncidentRequest $request, HemodialysisSession $session, HemodialysisSessionIncidentService $service): RedirectResponse
     {
         $service->create($session, $request->validated(), $request->user(), $request);
+
         return back()->with('warning', 'Intercorrência registrada.');
     }
 
@@ -23,6 +24,7 @@ class HemodialysisSessionIncidentController extends Controller
     {
         abort_unless($incident->hemodialysis_session_id === $session->id, 404);
         $service->resolve($incident, $request->validated(), $request->user(), $request);
+
         return back()->with('success', 'Intercorrência resolvida.');
     }
 
@@ -31,6 +33,7 @@ class HemodialysisSessionIncidentController extends Controller
         abort_unless($incident->hemodialysis_session_id === $session->id, 404);
         $this->authorize('review', $incident);
         $service->requestReview($incident, $request->user(), $request);
+
         return back()->with('warning', 'Revisão médica solicitada.');
     }
 }

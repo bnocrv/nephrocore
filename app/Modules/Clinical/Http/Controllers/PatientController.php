@@ -12,10 +12,10 @@ use App\Modules\Clinical\Enums\RhFactor;
 use App\Modules\Clinical\Http\Requests\StorePatientRequest;
 use App\Modules\Clinical\Http\Requests\UpdatePatientRequest;
 use App\Modules\Clinical\Models\Patient;
+use App\Modules\Clinical\Services\ClinicalProfileSummaryService;
+use App\Modules\Clinical\Services\PatientClinicalSummaryService;
 use App\Modules\Clinical\Services\PatientSearchService;
 use App\Modules\Clinical\Services\PatientService;
-use App\Modules\Clinical\Services\PatientClinicalSummaryService;
-use App\Modules\Clinical\Services\ClinicalProfileSummaryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -40,7 +40,7 @@ class PatientController extends Controller
     {
         $this->authorize('create', Patient::class);
 
-        return view('pages.clinical.patients.create', $this->formData(new Patient()));
+        return view('pages.clinical.patients.create', $this->formData(new Patient));
     }
 
     public function store(StorePatientRequest $request, PatientService $patients): RedirectResponse

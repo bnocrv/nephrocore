@@ -51,8 +51,43 @@ class NursingSAETest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['event' => 'nursing_sae.risk_assessed']);
     }
 
-    protected function user(string $roleName): User { $u=User::factory()->create(['role'=>$roleName,'active'=>true,'is_active'=>true,'must_change_password'=>false,'password_changed_at'=>now()]); $r=Role::query()->where('name',$roleName)->firstOrFail(); $u->syncRoles([$r->name]); $u->legacyRoles()->syncWithoutDetaching([$r->id]); return $u->refresh(); }
-    protected function patient(int $unitId): Patient { return Patient::query()->create(['unit_id'=>$unitId,'full_name'=>'Paciente SAE','registration_number'=>'SAE-'.uniqid(),'birth_date'=>now()->subYears(60),'gender'=>PatientGender::Female->value,'status'=>PatientStatus::Active->value,'active'=>true,'lgpd_consent'=>true]); }
-    protected function hdSession(Patient $patient): HemodialysisSession { return HemodialysisSession::query()->create(['unit_id'=>$patient->unit_id,'patient_id'=>$patient->id,'session_number'=>'HD-SAE-'.uniqid(),'session_date'=>today(),'shift'=>HemodialysisSessionShift::Morning->value,'status'=>HemodialysisSessionStatus::InProgress->value,'session_type'=>HemodialysisSessionType::Routine->value,'started_at'=>now()->subHour()]); }
-    protected function unit(string $name): int { $data=['name'=>$name,'created_at'=>now(),'updated_at'=>now()]; if(Schema::hasColumn('units','uuid'))$data['uuid']=(string)Str::uuid(); if(Schema::hasColumn('units','code'))$data['code']='U'.random_int(1000,9999); if(Schema::hasColumn('units','document'))$data['document']=(string)random_int(10000000000000,99999999999999); if(Schema::hasColumn('units','organization_id'))$data['organization_id']=DB::table('organizations')->insertGetId(['uuid'=>(string)Str::uuid(),'legal_name'=>$name,'trade_name'=>$name,'document'=>(string)random_int(10000000000000,99999999999999),'created_at'=>now(),'updated_at'=>now()]); if(Schema::hasColumn('units','clinic_id'))$data['clinic_id']=DB::table('clinics')->insertGetId(['uuid'=>(string)Str::uuid(),'organization_id'=>$data['organization_id'],'legal_name'=>$name,'trade_name'=>$name,'document'=>(string)random_int(10000000000000,99999999999999),'created_at'=>now(),'updated_at'=>now()]); if(Schema::hasColumn('units','active'))$data['active']=true; return DB::table('units')->insertGetId($data); }
+    protected function user(string $roleName): User
+    {
+        $u = User::factory()->create(['role' => $roleName, 'active' => true, 'is_active' => true, 'must_change_password' => false, 'password_changed_at' => now()]);
+        $r = Role::query()->where('name', $roleName)->firstOrFail();
+        $u->syncRoles([$r->name]);
+        $u->legacyRoles()->syncWithoutDetaching([$r->id]);
+
+        return $u->refresh();
+    }
+
+    protected function patient(int $unitId): Patient
+    {
+        return Patient::query()->create(['unit_id' => $unitId, 'full_name' => 'Paciente SAE', 'registration_number' => 'SAE-'.uniqid(), 'birth_date' => now()->subYears(60), 'gender' => PatientGender::Female->value, 'status' => PatientStatus::Active->value, 'active' => true, 'lgpd_consent' => true]);
+    }
+
+    protected function hdSession(Patient $patient): HemodialysisSession
+    {
+        return HemodialysisSession::query()->create(['unit_id' => $patient->unit_id, 'patient_id' => $patient->id, 'session_number' => 'HD-SAE-'.uniqid(), 'session_date' => today(), 'shift' => HemodialysisSessionShift::Morning->value, 'status' => HemodialysisSessionStatus::InProgress->value, 'session_type' => HemodialysisSessionType::Routine->value, 'started_at' => now()->subHour()]);
+    }
+
+    protected function unit(string $name): int
+    {
+        $data = ['name' => $name, 'created_at' => now(), 'updated_at' => now()];
+        if (Schema::hasColumn('units', 'uuid')) {
+            $data['uuid'] = (string) Str::uuid();
+        } if (Schema::hasColumn('units', 'code')) {
+            $data['code'] = 'U'.random_int(1000, 9999);
+        } if (Schema::hasColumn('units', 'document')) {
+            $data['document'] = (string) random_int(10000000000000, 99999999999999);
+        } if (Schema::hasColumn('units', 'organization_id')) {
+            $data['organization_id'] = DB::table('organizations')->insertGetId(['uuid' => (string) Str::uuid(), 'legal_name' => $name, 'trade_name' => $name, 'document' => (string) random_int(10000000000000, 99999999999999), 'created_at' => now(), 'updated_at' => now()]);
+        } if (Schema::hasColumn('units', 'clinic_id')) {
+            $data['clinic_id'] = DB::table('clinics')->insertGetId(['uuid' => (string) Str::uuid(), 'organization_id' => $data['organization_id'], 'legal_name' => $name, 'trade_name' => $name, 'document' => (string) random_int(10000000000000, 99999999999999), 'created_at' => now(), 'updated_at' => now()]);
+        } if (Schema::hasColumn('units', 'active')) {
+            $data['active'] = true;
+        }
+
+return DB::table('units')->insertGetId($data);
+    }
 }

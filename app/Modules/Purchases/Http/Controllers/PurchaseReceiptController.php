@@ -15,18 +15,21 @@ class PurchaseReceiptController extends Controller
     public function create(PurchaseOrder $order): View
     {
         $this->authorize('create', PurchaseOrderReceipt::class);
-        return view('pages.purchases.receipts.create', ['order' => $order->load(['supplier','items.item'])]);
+
+        return view('pages.purchases.receipts.create', ['order' => $order->load(['supplier', 'items.item'])]);
     }
 
     public function store(StorePurchaseReceiptRequest $request, PurchaseOrder $order, PurchaseReceiptService $service): RedirectResponse
     {
         $receipt = $service->create($order, $request->validated(), $request->user(), $request);
+
         return redirect()->route('purchases.receipts.show', $receipt)->with('success', 'Recebimento lançado.');
     }
 
     public function show(PurchaseOrderReceipt $receipt): View
     {
         $this->authorize('view', $receipt);
-        return view('pages.purchases.receipts.show', ['receipt' => $receipt->load(['order.supplier','receiptItems.item','receiptItems.batch'])]);
+
+        return view('pages.purchases.receipts.show', ['receipt' => $receipt->load(['order.supplier', 'receiptItems.item', 'receiptItems.batch'])]);
     }
 }

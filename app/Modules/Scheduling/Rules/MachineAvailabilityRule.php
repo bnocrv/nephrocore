@@ -11,8 +11,17 @@ use Carbon\Carbon;
 class MachineAvailabilityRule extends BaseSchedulingRule
 {
     public function __construct(private readonly SchedulingAvailabilityService $availability) {}
-    public function code(): string { return 'MachineAvailabilityRule'; }
-    protected function contexts(): array { return ['hemodialysis_schedule', 'hemodialysis_session', 'machine']; }
+
+    public function code(): string
+    {
+        return 'MachineAvailabilityRule';
+    }
+
+    protected function contexts(): array
+    {
+        return ['hemodialysis_schedule', 'hemodialysis_session', 'machine'];
+    }
+
     public function evaluate(array $context): SchedulingRuleResult
     {
         $startsAt = Carbon::parse($context['starts_at']);

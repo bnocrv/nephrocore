@@ -17,7 +17,7 @@ class RolesSeeder extends Seeder
             $role = Role::query()
                 ->where('slug', $slug)
                 ->orWhere('name', $slug)
-                ->first() ?: new Role();
+                ->first() ?: new Role;
 
             $role->forceFill([
                 'name' => $slug,

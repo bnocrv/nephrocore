@@ -116,6 +116,7 @@ class PatientTimelineEventPolicy
                 || $user->activeUnits()->where('units.id', $unitId)->exists();
         } catch (\Throwable) {
             app(AuditLogger::class)->blocked('patient_timeline.access_blocked', null, ['unit_id' => $unitId], request());
+
             return false;
         }
     }

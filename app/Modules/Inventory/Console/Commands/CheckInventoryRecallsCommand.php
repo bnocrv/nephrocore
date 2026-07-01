@@ -9,6 +9,7 @@ use Illuminate\Console\Command;
 class CheckInventoryRecallsCommand extends Command
 {
     protected $signature = 'inventory:check-recalls';
+
     protected $description = 'Sincroniza alertas e bloqueios sanitários de recalls abertos.';
 
     public function handle(InventoryRecallControlService $service): int
@@ -17,10 +18,12 @@ class CheckInventoryRecallsCommand extends Command
         InventoryBatchRecall::query()->open()->with('recallItems')->chunkById(50, function ($recalls) use ($service, &$stats): void {
             foreach ($recalls as $recall) {
                 $result = $service->syncRecall($recall);
-                $stats['alerts'] += $result['alerts']; $stats['blocked'] += $result['blocked'];
+                $stats['alerts'] += $result['alerts'];
+                $stats['blocked'] += $result['blocked'];
             }
         });
         $this->info("Alertas de recall: {$stats['alerts']}; bloqueios: {$stats['blocked']}.");
+
         return self::SUCCESS;
     }
 }

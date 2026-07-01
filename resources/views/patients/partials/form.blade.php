@@ -51,7 +51,7 @@
 
 <div class="mt-4">
     <label for="observations" class="text-sm font-medium text-slate-700">Observacoes</label>
-    <textarea id="observations" name="observations" rows="4" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-100">{{ old('observations', $patient->observations) }}</textarea>
+    <textarea id="observations" name="observations" rows="4" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-cyan-700 focus:ring-2 focus:ring-cyan-100">{{ old('observations', $patient->observations) }}</textarea>
 </div>
 
 <div class="mt-6 flex justify-end gap-2">

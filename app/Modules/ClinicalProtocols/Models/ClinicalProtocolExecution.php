@@ -40,11 +40,30 @@ class ClinicalProtocolExecution extends Model
         ];
     }
 
-    public function protocol(): BelongsTo { return $this->belongsTo(ClinicalProtocol::class, 'protocol_id'); }
-    public function patient(): BelongsTo { return $this->belongsTo(Patient::class); }
-    public function session(): BelongsTo { return $this->belongsTo(HemodialysisSession::class, 'session_id'); }
-    public function approvedBy(): BelongsTo { return $this->belongsTo(User::class, 'approved_by'); }
-    public function tasks(): HasMany { return $this->hasMany(ClinicalProtocolTask::class, 'execution_id'); }
+    public function protocol(): BelongsTo
+    {
+        return $this->belongsTo(ClinicalProtocol::class, 'protocol_id');
+    }
+
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Patient::class);
+    }
+
+    public function session(): BelongsTo
+    {
+        return $this->belongsTo(HemodialysisSession::class, 'session_id');
+    }
+
+    public function approvedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(ClinicalProtocolTask::class, 'execution_id');
+    }
 
     protected function displayStatus(): Attribute
     {

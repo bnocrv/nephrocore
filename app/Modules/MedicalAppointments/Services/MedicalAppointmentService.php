@@ -3,6 +3,8 @@
 namespace App\Modules\MedicalAppointments\Services;
 
 use App\Models\User;
+use App\Modules\Administration\Models\HealthcareProfessional;
+use App\Modules\Administration\Services\ProfessionalCapabilityService;
 use App\Modules\Clinical\Enums\TimelineEventCategory;
 use App\Modules\Clinical\Enums\TimelineEventSeverity;
 use App\Modules\Clinical\Enums\TimelineEventType;
@@ -18,13 +20,11 @@ use App\Modules\MedicalAppointments\Enums\MedicalAppointmentPriority;
 use App\Modules\MedicalAppointments\Enums\MedicalAppointmentStatus;
 use App\Modules\MedicalAppointments\Enums\MedicalAppointmentType;
 use App\Modules\MedicalAppointments\Models\MedicalAppointment;
+use App\Modules\Scheduling\Enums\SchedulingContextType;
+use App\Modules\Scheduling\Services\SchedulingEngineService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use App\Modules\Administration\Models\HealthcareProfessional;
-use App\Modules\Administration\Services\ProfessionalCapabilityService;
-use App\Modules\Scheduling\Enums\SchedulingContextType;
-use App\Modules\Scheduling\Services\SchedulingEngineService;
 
 class MedicalAppointmentService
 {

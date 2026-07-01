@@ -17,7 +17,7 @@
             <div class="grid gap-3 md:grid-cols-7">
                 @foreach ($weekDays as $day)
                     <div class="min-h-40 rounded-[var(--nc-radius-sm)] border border-slate-200 bg-slate-50/70 p-3">
-                        <p class="text-xs font-bold uppercase text-teal-700">{{ $day['date']->translatedFormat('D') }}</p>
+                        <p class="text-xs font-bold uppercase text-cyan-800">{{ $day['date']->translatedFormat('D') }}</p>
                         <p class="mt-1 text-sm font-semibold text-slate-950">{{ $day['date']->format('d/m') }}</p>
                         <div class="mt-3 space-y-2">
                             @forelse ($day['occurrences'] as $occurrence)
@@ -38,7 +38,7 @@
             <x-ui.card title="Motor de regras" subtitle="Regras determinísticas ativas na unidade.">
                 <div class="space-y-3">
                     @forelse ($rules as $rule)
-                        <a href="{{ route('scheduling.rules.show', $rule) }}" class="block rounded-[var(--nc-radius-sm)] border border-slate-200 p-3 hover:border-teal-300">
+                        <a href="{{ route('scheduling.rules.show', $rule) }}" class="block rounded-[var(--nc-radius-sm)] border border-slate-200 p-3 hover:border-cyan-300">
                             <p class="text-sm font-semibold text-slate-950">{{ $rule->name }}</p>
                             <p class="mt-1 text-xs text-slate-500">{{ $rule->severity->label() }} · {{ $rule->context_type->label() }}</p>
                         </a>
@@ -52,7 +52,7 @@
             <x-ui.card title="Conflitos prioritários" subtitle="Pendências que precisam de avaliação operacional.">
                 <div class="space-y-3">
                     @forelse ($conflicts as $conflict)
-                        <a href="{{ route('scheduling.conflicts.show', $conflict) }}" class="block rounded-[var(--nc-radius-sm)] border border-slate-200 p-3 hover:border-teal-300">
+                        <a href="{{ route('scheduling.conflicts.show', $conflict) }}" class="block rounded-[var(--nc-radius-sm)] border border-slate-200 p-3 hover:border-cyan-300">
                             <p class="text-sm font-semibold text-slate-950">{{ $conflict->title }}</p>
                             <p class="mt-1 text-xs text-slate-500">{{ $conflict->patient?->display_name ?? 'Sem paciente vinculado' }} · {{ $conflict->severity->label() }}</p>
                         </a>

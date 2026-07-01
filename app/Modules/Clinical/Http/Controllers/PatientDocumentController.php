@@ -57,7 +57,7 @@ class PatientDocumentController extends Controller
     {
         $this->authorize('create', [PatientDocument::class, $patient]);
 
-        return view('pages.clinical.patients.documents.create', $this->formData($patient, new PatientDocument()));
+        return view('pages.clinical.patients.documents.create', $this->formData($patient, new PatientDocument));
     }
 
     public function store(StorePatientDocumentRequest $request, Patient $patient, PatientDocumentService $documents): RedirectResponse

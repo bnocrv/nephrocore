@@ -35,6 +35,7 @@ class HemodialysisAlertService
     {
         $alert->forceFill(['status' => MonitoringAlertStatus::Acknowledged->value, 'acknowledged_at' => now(), 'acknowledged_by' => $actor->id, 'updated_by' => $actor->id])->save();
         $this->audit->success('hemodialysis_monitoring.alert_acknowledged', $alert, $this->meta($alert), $request);
+
         return $alert->refresh();
     }
 
@@ -45,6 +46,7 @@ class HemodialysisAlertService
         if ($alert->is_critical) {
             $this->timeline->automatic($alert->patient, ['event_type' => 'dialysis_preparation', 'category' => 'medical_record', 'title' => 'Alerta crítico HD resolvido', 'summary' => $alert->title, 'severity' => 'info', 'visibility' => 'restricted', 'metadata' => $this->meta($alert)], $actor, $alert, $request);
         }
+
         return $alert->refresh();
     }
 
@@ -52,6 +54,7 @@ class HemodialysisAlertService
     {
         $alert->forceFill(['status' => MonitoringAlertStatus::Dismissed->value, 'resolved_at' => now(), 'resolved_by' => $actor->id, 'updated_by' => $actor->id])->save();
         $this->audit->success('hemodialysis_monitoring.alert_dismissed', $alert, $this->meta($alert), $request);
+
         return $alert->refresh();
     }
 

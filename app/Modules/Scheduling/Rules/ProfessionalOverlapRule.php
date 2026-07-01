@@ -11,8 +11,17 @@ use Carbon\Carbon;
 class ProfessionalOverlapRule extends BaseSchedulingRule
 {
     public function __construct(private readonly SchedulingAvailabilityService $availability) {}
-    public function code(): string { return 'ProfessionalOverlapRule'; }
-    protected function contexts(): array { return ['medical_appointment', 'professional_roster']; }
+
+    public function code(): string
+    {
+        return 'ProfessionalOverlapRule';
+    }
+
+    protected function contexts(): array
+    {
+        return ['medical_appointment', 'professional_roster'];
+    }
+
     public function evaluate(array $context): SchedulingRuleResult
     {
         $startsAt = Carbon::parse($context['starts_at']);

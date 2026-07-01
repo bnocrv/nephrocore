@@ -2,8 +2,8 @@
 
 namespace App\Http\Middleware;
 
-use App\Modules\Administration\Services\CurrentUnitService;
 use App\Modules\Administration\Models\Unit;
+use App\Modules\Administration\Services\CurrentUnitService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;

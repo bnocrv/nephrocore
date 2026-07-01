@@ -18,7 +18,7 @@ class SchedulingRule extends Model
 {
     use Auditable, BelongsToUnit, SoftDeletes;
 
-    protected $fillable = ['uuid','unit_id','name','code','description','rule_type','context_type','severity','active','blocks_scheduling','configuration','sort_order','created_by','updated_by'];
+    protected $fillable = ['uuid', 'unit_id', 'name', 'code', 'description', 'rule_type', 'context_type', 'severity', 'active', 'blocks_scheduling', 'configuration', 'sort_order', 'created_by', 'updated_by'];
 
     protected static function booted(): void
     {
@@ -43,6 +43,13 @@ class SchedulingRule extends Model
         return $query->where('active', true);
     }
 
-    public function createdBy(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
-    public function updatedBy(): BelongsTo { return $this->belongsTo(User::class, 'updated_by'); }
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
 }

@@ -1,1 +1,15 @@
-<x-layouts.app title="Mapa Operacional HD" active="dialysis"><div class="space-y-6"><header class="flex justify-between gap-3"><div><p class="text-xs font-bold uppercase text-teal-700">Mapa operacional</p><h1 class="text-2xl font-bold">Ocupação por cadeira e turno</h1></div><x-ui.button :href="route('dialysis.schedule.index')" variant="secondary">Agenda</x-ui.button></header><x-dialysis.schedule-board-grid :board="$board"/></div></x-layouts.app>
+<x-layouts.app title="Mapa Operacional HD" active="dialysis" :breadcrumbs="[['label' => 'Hemodiálise'], ['label' => 'Mapa operacional']]">
+    <div class="space-y-6">
+        <x-ui.page-intro
+            eyebrow="Mapa operacional"
+            title="Ocupação por cadeira e turno"
+            description="Visualize a distribuição das sessões previstas por posição, sala e turno."
+            icon="layout-grid"
+        >
+            <x-ui.button :href="route('dialysis.schedule.index')" variant="secondary" icon="arrow-left">Agenda</x-ui.button>
+            <x-ui.button :href="route('dialysis.schedule.capacity')" icon="bar-chart-3">Capacidade</x-ui.button>
+        </x-ui.page-intro>
+
+        <x-dialysis.schedule-board-grid :board="$board" />
+    </div>
+</x-layouts.app>

@@ -8,6 +8,7 @@ use App\Modules\Clinical\Enums\PatientStatus;
 use App\Modules\Clinical\Models\Patient;
 use App\Modules\Consumptions\Enums\PatientConsumptionContext;
 use App\Modules\Consumptions\Models\PatientConsumptionProtocol;
+use App\Modules\Consumptions\Services\PatientConsumptionItemService;
 use App\Modules\Consumptions\Services\PatientConsumptionService;
 use App\Modules\Inventory\Enums\InventoryBatchStatus;
 use App\Modules\Inventory\Enums\InventoryItemType;
@@ -28,7 +29,9 @@ class PatientConsumptionTest extends TestCase
     use DatabaseTransactions;
 
     private int $unitId;
+
     private User $actor;
+
     private Patient $patient;
 
     protected function setUp(): void
@@ -66,8 +69,8 @@ class PatientConsumptionTest extends TestCase
         $consumedItem = $consumption->refresh()->items()->first();
         $this->assertSame($older->id, $consumedItem->batch_id);
 
-        app(\App\Modules\Consumptions\Services\PatientConsumptionItemService::class)->return($consumedItem, 0.5, $this->actor);
-        app(\App\Modules\Consumptions\Services\PatientConsumptionItemService::class)->waste($consumedItem->refresh(), 0.5, 'Ampola quebrada após preparo', $this->actor);
+        app(PatientConsumptionItemService::class)->return($consumedItem, 0.5, $this->actor);
+        app(PatientConsumptionItemService::class)->waste($consumedItem->refresh(), 0.5, 'Ampola quebrada após preparo', $this->actor);
         $this->assertDatabaseHas('inventory_movements', ['movement_type' => InventoryMovementType::Return->value]);
         $this->assertDatabaseHas('inventory_movements', ['movement_type' => InventoryMovementType::Loss->value]);
 

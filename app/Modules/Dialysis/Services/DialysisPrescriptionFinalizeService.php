@@ -26,6 +26,7 @@ class DialysisPrescriptionFinalizeService
             $this->createMedicalRecordEntry($prescription, $actor);
             $this->prescriptions->audit('dialysis_prescription.finalized', $prescription, [], $request);
             $this->prescriptions->timelineEvent($prescription, 'Prescrição dialítica finalizada', 'info', $actor, $request);
+
             return $prescription->refresh();
         });
     }

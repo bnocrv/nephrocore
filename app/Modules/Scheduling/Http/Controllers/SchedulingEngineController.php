@@ -10,7 +10,11 @@ use Illuminate\View\View;
 
 class SchedulingEngineController extends Controller
 {
-    public function form(): View { return view('pages.scheduling.evaluate', ['result' => null]); }
+    public function form(): View
+    {
+        return view('pages.scheduling.evaluate', ['result' => null]);
+    }
+
     public function evaluate(EvaluateSchedulingRequest $request, SchedulingEngineService $engine): View|RedirectResponse
     {
         $data = $request->validated();

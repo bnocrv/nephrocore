@@ -25,7 +25,9 @@ class MultidisciplinaryNoteTest extends TestCase
     use DatabaseTransactions;
 
     private User $nurse;
+
     private Patient $patient;
+
     private int $unitId;
 
     protected function setUp(): void

@@ -35,10 +35,18 @@ class NursingSAEService
     {
         $record->loadCount(['diagnoses', 'carePlans'])->load(['history', 'evolutions']);
         $errors = [];
-        if (! $record->history) $errors['history'] = 'Histórico de enfermagem obrigatório para fechamento.';
-        if ($record->diagnoses_count < 1) $errors['diagnoses'] = 'Pelo menos um diagnóstico de enfermagem é obrigatório.';
-        if ($record->care_plans_count < 1) $errors['care_plans'] = 'Pelo menos um plano de cuidado é obrigatório.';
-        if (! $record->evolutions->contains('evolution_type', NursingEvolutionType::Discharge->value)) $errors['final_evolution'] = 'Evolução final/alta obrigatória para fechamento.';
+        if (! $record->history) {
+            $errors['history'] = 'Histórico de enfermagem obrigatório para fechamento.';
+        }
+        if ($record->diagnoses_count < 1) {
+            $errors['diagnoses'] = 'Pelo menos um diagnóstico de enfermagem é obrigatório.';
+        }
+        if ($record->care_plans_count < 1) {
+            $errors['care_plans'] = 'Pelo menos um plano de cuidado é obrigatório.';
+        }
+        if (! $record->evolutions->contains('evolution_type', NursingEvolutionType::Discharge->value)) {
+            $errors['final_evolution'] = 'Evolução final/alta obrigatória para fechamento.';
+        }
 
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);

@@ -20,6 +20,7 @@ class ExamResultAttachmentController extends Controller
         $this->authorize('upload', [ExamResultAttachment::class, $examRequest]);
         $item = $request->filled('exam_request_item_id') ? ExamRequestItem::query()->where('exam_request_id', $examRequest->id)->findOrFail($request->integer('exam_request_item_id')) : null;
         $service->upload($examRequest, $request->file('file'), $request->validated(), $request->user(), $request, $item);
+
         return back()->with('success', 'Anexo enviado com segurança.');
     }
 
@@ -27,9 +28,17 @@ class ExamResultAttachmentController extends Controller
     {
         $this->assertAttachment($patient, $examRequest, $attachment);
         $this->authorize('download', $attachment);
+
         return $service->download($attachment, auth()->user(), request());
     }
 
-    private function assertPatient(Patient $patient, ExamRequest $examRequest): void { abort_unless((int) $examRequest->patient_id === (int) $patient->id, 404); }
-    private function assertAttachment(Patient $patient, ExamRequest $examRequest, ExamResultAttachment $attachment): void { abort_unless((int) $attachment->patient_id === (int) $patient->id && (int) $attachment->exam_request_id === (int) $examRequest->id, 404); }
+    private function assertPatient(Patient $patient, ExamRequest $examRequest): void
+    {
+        abort_unless((int) $examRequest->patient_id === (int) $patient->id, 404);
+    }
+
+    private function assertAttachment(Patient $patient, ExamRequest $examRequest, ExamResultAttachment $attachment): void
+    {
+        abort_unless((int) $attachment->patient_id === (int) $patient->id && (int) $attachment->exam_request_id === (int) $examRequest->id, 404);
+    }
 }

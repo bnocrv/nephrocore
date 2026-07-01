@@ -8,7 +8,7 @@ class HemodialysisSessionSearchService
 {
     public function sessions(array $filters = [])
     {
-        return HemodialysisSession::query()->with(['patient','room','station','machine'])->forCurrentUnit()
+        return HemodialysisSession::query()->with(['patient', 'room', 'station', 'machine'])->forCurrentUnit()
             ->when($filters['date'] ?? null, fn ($q, $date) => $q->whereDate('session_date', $date))
             ->when($filters['shift'] ?? null, fn ($q, $shift) => $q->where('shift', $shift))
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))

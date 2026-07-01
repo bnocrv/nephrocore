@@ -35,7 +35,9 @@ class InventoryExpirationControlService
     public function alertFor(InventoryBatch $batch): InventoryExpirationAlert
     {
         $days = today()->diffInDays($batch->expiration_date, false);
-        $level = match (true) { $days < 0 => InventoryExpirationAlertLevel::Expired, $days <= 7 => InventoryExpirationAlertLevel::Critical, $days <= 30 => InventoryExpirationAlertLevel::Warning, default => InventoryExpirationAlertLevel::Info };
+        $level = match (true) {
+            $days < 0 => InventoryExpirationAlertLevel::Expired, $days <= 7 => InventoryExpirationAlertLevel::Critical, $days <= 30 => InventoryExpirationAlertLevel::Warning, default => InventoryExpirationAlertLevel::Info
+        };
 
         return InventoryExpirationAlert::query()->updateOrCreate(['unit_id' => $batch->unit_id, 'batch_id' => $batch->id, 'alert_level' => $level->value], ['item_id' => $batch->item_id, 'status' => InventoryAlertStatus::Open->value, 'expiration_date' => $batch->expiration_date, 'days_until_expiration' => $days, 'quantity_available' => $batch->quantity_available, 'first_detected_at' => now(), 'metadata' => ['batch_number' => $batch->batch_number, 'item_name' => $batch->item?->name]]);
     }

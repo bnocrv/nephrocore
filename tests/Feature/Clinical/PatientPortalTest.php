@@ -23,8 +23,11 @@ class PatientPortalTest extends TestCase
     use DatabaseTransactions;
 
     private User $admin;
+
     private User $doctor;
+
     private Patient $patient;
+
     private int $unitId;
 
     protected function setUp(): void
@@ -65,6 +68,31 @@ class PatientPortalTest extends TestCase
         $this->post(route('patient-portal.login.store'), ['email' => $account->email, 'password' => 'Password123!'])->assertRedirect(route('patient-portal.dashboard'));
         $this->assertAuthenticated('patient');
         $this->get('/')->assertRedirect(route('login'));
+    }
+
+    public function test_patient_can_reset_password_with_valid_token(): void
+    {
+        $account = $this->activeAccount();
+
+        $this->post(route('patient-portal.password.email'), ['email' => $account->email])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $resetUrl = $account->fresh()->metadata['last_password_reset_url'];
+        $token = str($resetUrl)->afterLast('/')->toString();
+
+        $this->get(route('patient-portal.password.reset', $token))->assertOk();
+        $this->post(route('patient-portal.password.update'), [
+            'token' => $token,
+            'email' => $account->email,
+            'password' => 'NewPassword123',
+            'password_confirmation' => 'NewPassword123',
+        ])->assertRedirect(route('patient-portal.login'));
+
+        $this->assertDatabaseHas('audit_logs', ['event' => 'patient_portal.password_reset_completed']);
+        $this->post(route('patient-portal.login.store'), ['email' => $account->email, 'password' => 'NewPassword123'])
+            ->assertRedirect(route('patient-portal.dashboard'));
+        $this->assertAuthenticated('patient');
     }
 
     public function test_patient_sees_only_released_documents_and_download_is_audited(): void

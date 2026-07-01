@@ -9,7 +9,10 @@ use Illuminate\Validation\Rule;
 
 class StoreNursingChecklistTemplateRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('nursing_checklist_templates.create') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('nursing_checklist_templates.create') ?? false;
+    }
 
     public function rules(): array
     {

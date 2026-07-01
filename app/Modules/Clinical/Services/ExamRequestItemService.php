@@ -38,6 +38,7 @@ class ExamRequestItemService
             'updated_by' => $actor->id,
         ]);
         $this->auditLogger->success('exam_items.created', $item, $this->meta($item), $request);
+
         return $item->refresh();
     }
 
@@ -47,6 +48,7 @@ class ExamRequestItemService
         $old = $item->only(array_keys($data));
         $item->fill($data + ['updated_by' => $actor->id])->save();
         $this->auditLogger->log(['event' => 'exam_items.updated', 'auditable' => $item, 'old_values' => $old, 'new_values' => $item->only(array_keys($data)), 'metadata' => $this->meta($item), 'request' => $request]);
+
         return $item->refresh();
     }
 
@@ -55,6 +57,7 @@ class ExamRequestItemService
         $this->ensureOpen($item->examRequest);
         $item->forceFill(['status' => ExamItemStatus::Cancelled->value, 'updated_by' => $actor->id])->save();
         $this->auditLogger->warning('exam_items.cancelled', $item, $this->meta($item), $request);
+
         return $item->refresh();
     }
 

@@ -29,8 +29,15 @@ class ClinicalProtocolTask extends Model
         return ['due_date' => 'date'];
     }
 
-    public function execution(): BelongsTo { return $this->belongsTo(ClinicalProtocolExecution::class, 'execution_id'); }
-    public function assignedTo(): BelongsTo { return $this->belongsTo(User::class, 'assigned_to'); }
+    public function execution(): BelongsTo
+    {
+        return $this->belongsTo(ClinicalProtocolExecution::class, 'execution_id');
+    }
+
+    public function assignedTo(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
 
     protected function displayStatus(): Attribute
     {

@@ -12,42 +12,114 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+[data-sidebar-state="open"] [data-sidebar-panel] {
+    translate: 0 0 !important;
+    transform: translateX(0);
+}
+
 @layer base {
+    *,
+    ::before,
+    ::after {
+        box-sizing: border-box;
+    }
+
     html {
         background: var(--nc-bg);
         color: var(--nc-text);
-        scroll-behavior: smooth;
+        scroll-behavior: auto;
+        text-rendering: optimizeLegibility;
     }
 
     body {
         min-height: 100vh;
         background:
-            radial-gradient(circle at top left, rgba(13, 148, 136, .08), transparent 32rem),
-            linear-gradient(180deg, #f8fbfd 0%, #eef4f8 100%);
+            linear-gradient(180deg, #fbfdff 0%, #f5f7fb 48%, #eef3f8 100%);
+        color: var(--nc-text);
     }
 
     ::selection {
-        background: rgba(13, 148, 136, .18);
+        background: rgba(37, 99, 235, .16);
         color: var(--nc-text-strong);
     }
 
-    input, textarea, select, button {
+    input,
+    textarea,
+    select,
+    button {
         font: inherit;
+    }
+
+    input,
+    textarea,
+    select {
+        color-scheme: light;
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+    select,
+    textarea {
+        min-height: 2.5rem;
+        border-color: var(--nc-border);
+        border-radius: var(--nc-radius-sm);
+        background-color: #fff;
+        padding-inline: .75rem;
+        font-size: .875rem;
+        line-height: 1.25rem;
+    }
+
+    textarea {
+        min-height: 6rem;
+        padding-block: .625rem;
+    }
+
+    label {
+        color: var(--nc-text);
+    }
+
+    input[type="checkbox"],
+    input[type="radio"] {
+        accent-color: var(--nc-primary);
+    }
+
+    a {
+        text-underline-offset: 3px;
+    }
+
+    table {
+        border-collapse: separate;
+        border-spacing: 0;
     }
 }
 
 @layer components {
     .nc-shell {
         background:
-            linear-gradient(135deg, rgba(255, 255, 255, .94), rgba(245, 250, 252, .94)),
+            linear-gradient(180deg, rgba(255, 255, 255, .98), rgba(245, 247, 251, .96)),
             var(--nc-bg);
     }
 
     .nc-glass {
-        border: 1px solid color-mix(in srgb, var(--nc-border) 82%, transparent);
-        background: rgba(255, 255, 255, .78);
+        border: 1px solid color-mix(in srgb, var(--nc-border) 74%, transparent);
+        background: rgba(255, 255, 255, .84);
         box-shadow: var(--nc-shadow-sm);
-        backdrop-filter: blur(18px);
+        backdrop-filter: blur(16px);
+    }
+
+    .nc-page-band {
+        border: 1px solid var(--nc-border);
+        border-radius: var(--nc-radius-lg);
+        background: linear-gradient(180deg, #fff 0%, var(--nc-surface-raised) 100%);
+        box-shadow: var(--nc-shadow-xs);
+    }
+
+    .nc-compact-list > * + * {
+        border-top: 1px solid rgb(226 232 240);
+    }
+
+    .nc-field-grid {
+        display: grid;
+        gap: .75rem;
     }
 
     .nc-focus-ring {
@@ -56,15 +128,155 @@
     }
 
     .nc-focus-ring:focus-visible {
-        box-shadow: 0 0 0 4px rgba(13, 148, 136, .18);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, .16);
         border-color: var(--nc-primary);
     }
 
+    .nc-action-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .nc-form-surface :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+    .nc-card :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+    form :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+        max-width: 100%;
+    }
+
+    .nc-card :where(label:has(input[type="checkbox"]), label:has(input[type="radio"])),
+    form :where(label:has(input[type="checkbox"]), label:has(input[type="radio"])) {
+        min-height: 2.5rem;
+        border-radius: var(--nc-radius-sm);
+    }
+
+    .nc-card :where(a, button, input, select, textarea) {
+        min-width: 0;
+    }
+
+    .nc-card :where(.grid) {
+        min-width: 0;
+    }
+
+    .nc-card :where(p, span, strong, dd, dt, h1, h2, h3, h4, a, button),
+    main :where(td, th) {
+        overflow-wrap: anywhere;
+    }
+
+    a.bg-slate-950,
+    button.bg-slate-950,
+    a.bg-slate-900,
+    button.bg-slate-900 {
+        border-color: transparent !important;
+        background-color: var(--nc-primary) !important;
+        color: #fff !important;
+        box-shadow: var(--nc-shadow-xs);
+    }
+
+    a.bg-slate-950:hover,
+    button.bg-slate-950:hover,
+    a.bg-slate-900:hover,
+    button.bg-slate-900:hover {
+        background-color: var(--nc-primary-strong) !important;
+    }
+
+    a.rounded,
+    button.rounded,
+    a.rounded-md,
+    button.rounded-md {
+        border-radius: var(--nc-radius-sm);
+    }
+
+    .rounded-lg,
+    .rounded-xl {
+        border-radius: var(--nc-radius-md);
+    }
+
+    .shadow-2xl,
+    .shadow-xl,
+    .shadow-lg {
+        box-shadow: var(--nc-shadow-md);
+    }
+
+    @media (max-width: 640px) {
+        .nc-card {
+            padding: 1rem;
+        }
+
+        .nc-card :where(.flex.justify-between, .flex.items-start, .flex.items-end) {
+            align-items: flex-start;
+        }
+
+        .nc-card :where(table) {
+            min-width: 44rem;
+        }
+
+        form[class*="grid"],
+        form[class*="flex"] {
+            align-items: stretch;
+        }
+
+        form[class*="flex"] :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea, button, a) {
+            width: 100%;
+        }
+
+        main :where(.grid-cols-2, .grid-cols-3, .grid-cols-4, .grid-cols-5, .grid-cols-6) {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+
+        main :where(.text-3xl, .text-4xl) {
+            font-size: 1.5rem;
+            line-height: 2rem;
+        }
+
+        main :where(.px-5, .p-5, .p-6, .p-7) {
+            padding: 1rem;
+        }
+    }
+
     [data-sidebar-state="open"] [data-sidebar-panel] {
+        --tw-translate-x: 0;
+        translate: 0 0;
         transform: translateX(0);
     }
 
     [data-sidebar-state="open"] [data-sidebar-backdrop] {
         display: block;
+    }
+}
+
+@layer utilities {
+    .bg-cyan-50,
+    .bg-teal-50 {
+        background-color: #eff6ff !important;
+    }
+
+    .bg-cyan-100,
+    .bg-teal-100 {
+        background-color: #dbeafe !important;
+    }
+
+    .bg-cyan-700,
+    .bg-cyan-800,
+    .bg-teal-500 {
+        background-color: var(--nc-primary) !important;
+    }
+
+    .text-cyan-700,
+    .text-cyan-800,
+    .text-teal-700,
+    .text-teal-800 {
+        color: var(--nc-primary-strong) !important;
+    }
+
+    .border-cyan-200,
+    .border-teal-200 {
+        border-color: #bfdbfe !important;
+    }
+
+    .ring-cyan-200,
+    .ring-teal-200 {
+        --tw-ring-color: #bfdbfe !important;
     }
 }

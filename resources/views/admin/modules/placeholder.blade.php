@@ -16,7 +16,7 @@
     <section class="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
         <x-ui.card>
             <div class="max-w-3xl">
-                <p class="text-sm font-semibold uppercase tracking-wide text-teal-700">Modulo operacional</p>
+                <p class="text-sm font-semibold uppercase tracking-wide text-cyan-800">Modulo operacional</p>
                 <h2 class="mt-2 text-2xl font-bold text-slate-950">{{ $title }}</h2>
                 <p class="mt-3 leading-7 text-slate-600">{{ $description }}</p>
                 <div class="mt-5 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">

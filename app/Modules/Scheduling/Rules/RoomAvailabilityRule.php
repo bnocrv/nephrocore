@@ -9,13 +9,25 @@ use App\Modules\Scheduling\Enums\SchedulingSeverity;
 
 class RoomAvailabilityRule extends BaseSchedulingRule
 {
-    public function code(): string { return 'RoomAvailabilityRule'; }
-    protected function contexts(): array { return ['hemodialysis_schedule', 'hemodialysis_session', 'room']; }
+    public function code(): string
+    {
+        return 'RoomAvailabilityRule';
+    }
+
+    protected function contexts(): array
+    {
+        return ['hemodialysis_schedule', 'hemodialysis_session', 'room'];
+    }
+
     public function evaluate(array $context): SchedulingRuleResult
     {
-        if (empty($context['room_id'])) return SchedulingRuleResult::pass();
+        if (empty($context['room_id'])) {
+            return SchedulingRuleResult::pass();
+        }
         $room = DialysisRoom::query()->find($context['room_id']);
-        if ($room && ($room->active ?? true) && ! in_array($room->status, ['blocked', 'maintenance', 'inactive'], true)) return SchedulingRuleResult::pass();
+        if ($room && ($room->active ?? true) && ! in_array($room->status, ['blocked', 'maintenance', 'inactive'], true)) {
+            return SchedulingRuleResult::pass();
+        }
 
         return SchedulingRuleResult::block([[
             'conflict_type' => SchedulingConflictType::RoomUnavailable->value,

@@ -59,8 +59,8 @@
             <x-ui.input name="emergency_contact_phone" label="Telefone de emergência" :value="$value('emergency_contact_phone')" />
             <x-ui.select name="status" label="Status">@foreach ($statuses as $status)<option value="{{ $status->value }}" @selected($value('status', 'active') === $status->value)>{{ $status->label() }}</option>@endforeach</x-ui.select>
             <x-ui.select name="unit_id" label="Unidade"><option value="">Contexto atual</option>@foreach ($units as $unit)<option value="{{ $unit->id }}" @selected((int) $value('unit_id') === $unit->id)>{{ $unit->name }}</option>@endforeach</x-ui.select>
-            <label class="flex items-center gap-3 rounded-[var(--nc-radius-sm)] border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700"><input type="hidden" name="lgpd_consent" value="0"><input type="checkbox" name="lgpd_consent" value="1" @checked($value('lgpd_consent')) class="rounded border-slate-300 text-teal-600"> Consentimento LGPD registrado</label>
-            <label class="flex items-center gap-3 rounded-[var(--nc-radius-sm)] border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700"><input type="hidden" name="active" value="0"><input type="checkbox" name="active" value="1" @checked($value('active', true)) class="rounded border-slate-300 text-teal-600"> Cadastro ativo</label>
+            <label class="flex items-center gap-3 rounded-[var(--nc-radius-sm)] border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700"><input type="hidden" name="lgpd_consent" value="0"><input type="checkbox" name="lgpd_consent" value="1" @checked($value('lgpd_consent')) class="rounded border-slate-300 text-cyan-700"> Consentimento LGPD registrado</label>
+            <label class="flex items-center gap-3 rounded-[var(--nc-radius-sm)] border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700"><input type="hidden" name="active" value="0"><input type="checkbox" name="active" value="1" @checked($value('active', true)) class="rounded border-slate-300 text-cyan-700"> Cadastro ativo</label>
         </div>
     </x-ui.card>
 </div>

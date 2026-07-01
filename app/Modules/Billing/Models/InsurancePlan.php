@@ -29,13 +29,33 @@ class InsurancePlan extends Model
         return ['requires_authorization' => 'boolean', 'requires_referral' => 'boolean', 'emergency_coverage' => 'boolean', 'dialysis_coverage' => 'boolean', 'active' => 'boolean', 'metadata' => 'array'];
     }
 
-    public function provider(): BelongsTo { return $this->belongsTo(InsuranceProvider::class, 'insurance_provider_id'); }
-    public function patientInsurances(): HasMany { return $this->hasMany(PatientInsurance::class); }
-    public function scopeActive(Builder $query): Builder { return $query->where('active', true); }
+    public function provider(): BelongsTo
+    {
+        return $this->belongsTo(InsuranceProvider::class, 'insurance_provider_id');
+    }
+
+    public function patientInsurances(): HasMany
+    {
+        return $this->hasMany(PatientInsurance::class);
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('active', true);
+    }
+
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         return $query->when($term, fn (Builder $query) => $query->where(fn ($query) => $query->where('name', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%")));
     }
-    public function categoryLabel(): string { return InsurancePlanCategory::tryFrom((string) $this->category)?->label() ?? $this->category; }
-    public function coverageLabel(): string { return CoverageType::tryFrom((string) $this->coverage_type)?->label() ?? $this->coverage_type; }
+
+    public function categoryLabel(): string
+    {
+        return InsurancePlanCategory::tryFrom((string) $this->category)?->label() ?? $this->category;
+    }
+
+    public function coverageLabel(): string
+    {
+        return CoverageType::tryFrom((string) $this->coverage_type)?->label() ?? $this->coverage_type;
+    }
 }

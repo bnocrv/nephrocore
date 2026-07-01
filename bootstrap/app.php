@@ -1,20 +1,28 @@
 <?php
 
-use App\Http\Middleware\EnsureUserHasRole;
-use App\Http\Middleware\EnsureUserHasPermission;
-use App\Http\Middleware\EnsureUserCanAccessModule;
-use App\Http\Middleware\EnsureSensitiveActionConfirmed;
-use App\Http\Middleware\EnsureUnitContext;
-use App\Modules\Compliance\Services\AuditLogger;
-use Illuminate\Auth\Access\AuthorizationException;
-use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsurePasswordIsRecentlyChanged;
 use App\Http\Middleware\EnsurePasswordWasChanged;
+use App\Http\Middleware\EnsureSensitiveActionConfirmed;
+use App\Http\Middleware\EnsureUnitContext;
+use App\Http\Middleware\EnsureUserCanAccessModule;
 use App\Http\Middleware\EnsureUserCanAccessPanel;
-use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\EnsureUserHasPermission;
+use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Modules\Clinical\Console\Commands\ImportLaboratoryResultsCommand;
+use App\Modules\Compliance\Services\AuditLogger;
+use App\Modules\Core\Console\Commands\NephroCoreSystemCheckCommand;
+use App\Modules\Core\Console\Commands\PrepareDemoEnvironmentCommand;
+use App\Modules\Core\Console\Commands\ProductionReadinessCommand;
+use App\Modules\Financial\Console\Commands\GenerateFinancialKpiSnapshotsCommand;
+use App\Modules\Inventory\Console\Commands\CheckInventoryExpirationsCommand;
+use App\Modules\Inventory\Console\Commands\CheckInventoryRecallsCommand;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -23,13 +31,28 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withCommands([
-        \App\Modules\Inventory\Console\Commands\CheckInventoryExpirationsCommand::class,
-        \App\Modules\Inventory\Console\Commands\CheckInventoryRecallsCommand::class,
-        \App\Modules\Financial\Console\Commands\GenerateFinancialKpiSnapshotsCommand::class,
-        \App\Modules\Core\Console\Commands\NephroCoreSystemCheckCommand::class,
-        \App\Modules\Core\Console\Commands\PrepareDemoEnvironmentCommand::class,
+        CheckInventoryExpirationsCommand::class,
+        CheckInventoryRecallsCommand::class,
+        GenerateFinancialKpiSnapshotsCommand::class,
+        ImportLaboratoryResultsCommand::class,
+        NephroCoreSystemCheckCommand::class,
+        PrepareDemoEnvironmentCommand::class,
+        ProductionReadinessCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO
+                | Request::HEADER_X_FORWARDED_PREFIX
+        );
+
+        $middleware->validateCsrfTokens(except: [
+            'integrations/tdms/measurements',
+        ]);
+
         $middleware->appendToGroup('web', AddSecurityHeaders::class);
         $middleware->alias([
             'active' => EnsureUserIsActive::class,

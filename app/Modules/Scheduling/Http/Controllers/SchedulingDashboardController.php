@@ -3,11 +3,11 @@
 namespace App\Modules\Scheduling\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Dialysis\Models\HemodialysisScheduleOccurrence;
 use App\Modules\Scheduling\Models\SchedulingConflict;
 use App\Modules\Scheduling\Models\SchedulingRule;
 use App\Modules\Scheduling\Models\SchedulingSuggestion;
 use App\Modules\Scheduling\Services\SchedulingSummaryService;
-use App\Modules\Dialysis\Models\HemodialysisScheduleOccurrence;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 

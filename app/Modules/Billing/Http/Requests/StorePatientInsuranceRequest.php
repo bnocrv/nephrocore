@@ -9,7 +9,11 @@ use Illuminate\Validation\Rule;
 
 class StorePatientInsuranceRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('patient_insurances.create') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('patient_insurances.create') ?? false;
+    }
+
     public function rules(): array
     {
         return [

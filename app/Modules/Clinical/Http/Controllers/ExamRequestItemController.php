@@ -18,6 +18,7 @@ class ExamRequestItemController extends Controller
         $this->assertPatient($patient, $examRequest);
         $this->authorize('update', $examRequest);
         $service->add($examRequest, $request->validated(), $request->user(), $request);
+
         return back()->with('success', 'Exame adicionado à solicitação.');
     }
 
@@ -26,9 +27,17 @@ class ExamRequestItemController extends Controller
         $this->assertItem($patient, $examRequest, $item);
         $this->authorize('update', $item);
         $service->update($item, $request->validated(), $request->user(), $request);
+
         return back()->with('success', 'Item de exame atualizado.');
     }
 
-    private function assertPatient(Patient $patient, ExamRequest $examRequest): void { abort_unless((int) $examRequest->patient_id === (int) $patient->id, 404); }
-    private function assertItem(Patient $patient, ExamRequest $examRequest, ExamRequestItem $item): void { abort_unless((int) $item->patient_id === (int) $patient->id && (int) $item->exam_request_id === (int) $examRequest->id, 404); }
+    private function assertPatient(Patient $patient, ExamRequest $examRequest): void
+    {
+        abort_unless((int) $examRequest->patient_id === (int) $patient->id, 404);
+    }
+
+    private function assertItem(Patient $patient, ExamRequest $examRequest, ExamRequestItem $item): void
+    {
+        abort_unless((int) $item->patient_id === (int) $patient->id && (int) $item->exam_request_id === (int) $examRequest->id, 404);
+    }
 }

@@ -52,6 +52,7 @@ class InventoryBatchRecallService
     {
         $recall->update($data + ['updated_by' => $actor->id]);
         $this->audit->info('inventory.recall_updated', $recall, ['recall_id' => $recall->id, 'unit_id' => $recall->unit_id], $request);
+
         return $recall->refresh();
     }
 
@@ -59,7 +60,9 @@ class InventoryBatchRecallService
     {
         $recall->update(['status' => InventoryBatchRecallStatus::Completed->value, 'closed_by' => $actor->id, 'closed_at' => now(), 'closure_notes' => $notes, 'updated_by' => $actor->id]);
         foreach ($recall->recallItems()->with('batch')->get() as $item) {
-            if ($item->batch) $this->trace->register($item->batch, InventoryBatchTraceEventType::RecallClosed, ['reference_type' => $recall->getMorphClass(), 'reference_id' => $recall->id, 'description' => $notes ?: 'Recall encerrado'], $actor);
+            if ($item->batch) {
+                $this->trace->register($item->batch, InventoryBatchTraceEventType::RecallClosed, ['reference_type' => $recall->getMorphClass(), 'reference_id' => $recall->id, 'description' => $notes ?: 'Recall encerrado'], $actor);
+            }
         }
         $this->audit->info('inventory.recall_closed', $recall, ['recall_id' => $recall->id, 'unit_id' => $recall->unit_id], $request);
         $this->notifications->notifyPermission('inventory_recalls.view', ['title' => 'Recall encerrado', 'message' => $recall->title, 'category' => 'inventory', 'severity' => 'info', 'unit_id' => $recall->unit_id, 'metadata' => ['recall_id' => $recall->id]]);

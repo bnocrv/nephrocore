@@ -1,11 +1,33 @@
 <x-layouts.app title="Compras Enterprise" active="inventory">
-    <x-slot:actions><a href="{{ route('purchases.orders.create') }}" class="rounded-[var(--nc-radius-sm)] bg-slate-950 px-3 py-2 text-sm font-semibold text-white">Novo pedido</a></x-slot:actions>
     <div class="space-y-5">
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach(['open_orders'=>'Pedidos em aberto','pending_approval'=>'Aguardando aprovação','late_orders'=>'Atrasados','pending_receipts'=>'Recebimentos pendentes','emergency_orders'=>'Emergenciais','suspended_suppliers'=>'Fornecedores suspensos','items_below_minimum'=>'Itens abaixo mínimo','monthly_purchase_value'=>'Valor comprado no mês'] as $key => $label)
-                <div class="rounded-[var(--nc-radius-md)] border border-slate-200 bg-white p-4"><p class="text-xs font-semibold uppercase text-slate-500">{{ $label }}</p><strong class="mt-2 block text-2xl text-slate-950">{{ $key === 'monthly_purchase_value' ? 'R$ '.number_format($metrics[$key] ?? 0, 2, ',', '.') : ($metrics[$key] ?? 0) }}</strong></div>
+        <x-ui.page-intro eyebrow="Suprimentos" title="Compras Enterprise" description="Acompanhe pedidos, aprovações, recebimentos pendentes e sugestões críticas de compra." icon="shopping-cart">
+            <x-ui.button :href="route('purchases.orders.create')" icon="plus">Novo pedido</x-ui.button>
+            <x-ui.button :href="route('purchases.orders.index')" variant="secondary" icon="clipboard-list">Pedidos</x-ui.button>
+        </x-ui.page-intro>
+
+        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            @foreach([
+                'open_orders' => ['label' => 'Pedidos em aberto', 'tone' => 'primary'],
+                'pending_approval' => ['label' => 'Aguardando aprovação', 'tone' => 'warning'],
+                'late_orders' => ['label' => 'Atrasados', 'tone' => 'danger'],
+                'pending_receipts' => ['label' => 'Recebimentos pendentes', 'tone' => 'primary'],
+                'emergency_orders' => ['label' => 'Emergenciais', 'tone' => 'danger'],
+                'suspended_suppliers' => ['label' => 'Fornecedores suspensos', 'tone' => 'neutral'],
+                'items_below_minimum' => ['label' => 'Itens abaixo mínimo', 'tone' => 'warning'],
+                'monthly_purchase_value' => ['label' => 'Valor comprado no mês', 'tone' => 'success'],
+            ] as $key => $meta)
+                <x-ui.stat-card :label="$meta['label']" :value="$key === 'monthly_purchase_value' ? 'R$ '.number_format($metrics[$key] ?? 0, 2, ',', '.') : ($metrics[$key] ?? 0)" :tone="$meta['tone']" />
             @endforeach
         </div>
-        <section class="rounded-[var(--nc-radius-md)] border border-slate-200 bg-slate-50 p-4"><h2 class="mb-3 text-sm font-bold text-slate-950">Sugestões críticas</h2><div class="grid gap-3 lg:grid-cols-3">@forelse($suggestions as $suggestion)<x-purchases.purchase-suggestion-card :suggestion="$suggestion" />@empty<p class="text-sm text-slate-500">Sem sugestões de compra.</p>@endforelse</div></section>
+
+        <x-ui.card title="Sugestões críticas" subtitle="Itens com maior prioridade operacional para reposição.">
+            <div class="grid gap-3 lg:grid-cols-3">
+                @forelse($suggestions as $suggestion)
+                    <x-purchases.purchase-suggestion-card :suggestion="$suggestion" />
+                @empty
+                    <x-ui.empty-state icon="package-check" title="Sem sugestões de compra" description="Não há recomendações críticas para reposição neste momento." />
+                @endforelse
+            </div>
+        </x-ui.card>
     </div>
 </x-layouts.app>

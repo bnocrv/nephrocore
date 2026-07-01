@@ -6,7 +6,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreMedicalAppointmentScheduleRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('medical_appointment_schedules.manage') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('medical_appointment_schedules.manage') ?? false;
+    }
+
     public function rules(): array
     {
         return [

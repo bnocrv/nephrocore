@@ -7,7 +7,11 @@ use Illuminate\Validation\Rule;
 
 class StoreClinicRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('clinics.create') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('clinics.create') ?? false;
+    }
+
     public function rules(): array
     {
         return [

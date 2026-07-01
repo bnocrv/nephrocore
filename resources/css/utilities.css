@@ -1,4 +1,5 @@
 @utility nc-card {
+    position: relative;
     border: 1px solid var(--nc-border);
     border-radius: var(--nc-radius-md);
     background: var(--nc-surface);

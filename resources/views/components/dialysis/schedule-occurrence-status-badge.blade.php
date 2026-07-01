@@ -1,1 +1,1 @@
-@props(['status']) @php($label=\App\Modules\Dialysis\Enums\HemodialysisOccurrenceStatus::tryFrom($status)?->label()??$status)<span class="rounded-full bg-teal-50 px-2 py-1 text-xs font-bold text-teal-700">{{ $label }}</span>
+@props(['status']) @php($label=\App\Modules\Dialysis\Enums\HemodialysisOccurrenceStatus::tryFrom($status)?->label()??$status)<span class="rounded-full bg-cyan-50 px-2 py-1 text-xs font-bold text-cyan-800">{{ $label }}</span>

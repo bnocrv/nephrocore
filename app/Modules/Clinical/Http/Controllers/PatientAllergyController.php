@@ -37,13 +37,15 @@ class PatientAllergyController extends Controller
     public function create(Patient $patient): View
     {
         $this->authorize('create', [PatientAllergy::class, $patient]);
-        return view('pages.clinical.patients.allergies.create', $this->formData($patient, new PatientAllergy()));
+
+        return view('pages.clinical.patients.allergies.create', $this->formData($patient, new PatientAllergy));
     }
 
     public function store(StorePatientAllergyRequest $request, Patient $patient, PatientAllergyService $service): RedirectResponse
     {
         $this->authorize('create', [PatientAllergy::class, $patient]);
         $allergy = $service->create($patient, $this->validated($request), $request->user(), $request);
+
         return redirect()->route('clinical.patients.allergies.show', [$patient, $allergy])->with('success', 'Alergia registrada.');
     }
 
@@ -51,6 +53,7 @@ class PatientAllergyController extends Controller
     {
         $this->assertPatient($patient, $allergy);
         $this->authorize('view', $allergy);
+
         return view('pages.clinical.patients.allergies.show', ['patient' => $patient, 'allergy' => $allergy->load('createdBy', 'updatedBy')]);
     }
 
@@ -58,6 +61,7 @@ class PatientAllergyController extends Controller
     {
         $this->assertPatient($patient, $allergy);
         $this->authorize('update', $allergy);
+
         return view('pages.clinical.patients.allergies.edit', $this->formData($patient, $allergy));
     }
 
@@ -66,6 +70,7 @@ class PatientAllergyController extends Controller
         $this->assertPatient($patient, $allergy);
         $this->authorize('update', $allergy);
         $service->update($allergy, $this->validated($request), $request->user(), $request);
+
         return redirect()->route('clinical.patients.allergies.show', [$patient, $allergy])->with('success', 'Alergia atualizada.');
     }
 
@@ -74,6 +79,7 @@ class PatientAllergyController extends Controller
         $this->assertPatient($patient, $allergy);
         $this->authorize('update', $allergy);
         $service->deactivate($allergy, $request->user(), $request);
+
         return back()->with('warning', 'Alergia inativada.');
     }
 

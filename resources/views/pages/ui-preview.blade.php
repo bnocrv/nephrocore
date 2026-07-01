@@ -20,14 +20,14 @@
         </x-ui.card>
 
         <section class="grid gap-4 lg:grid-cols-3">
-            <x-ui.stat-card label="Pacientes Ativos" value="1.284" hint="Indicador executivo simulado" icon="users" trend="+8,2%" />
+            <x-ui.stat-card label="Pacientes Ativos" value="1.284" hint="Indicador executivo" icon="users" trend="+8,2%" />
             <x-ui.stat-card label="Sessões Hoje" value="96" hint="Turnos operacionais planejados" icon="heart-pulse" tone="blue" />
-            <x-ui.stat-card label="Alertas" value="14" hint="Prioridade assistencial futura" icon="alert-triangle" tone="amber" />
+            <x-ui.stat-card label="Alertas" value="14" hint="Prioridade assistencial" icon="alert-triangle" tone="amber" />
         </section>
 
-        <x-ui.card title="Formulários" subtitle="Campos preparados para telas enterprise.">
+        <x-ui.card title="Formulários" subtitle="Campos reutilizáveis para telas operacionais.">
             <div class="grid gap-4 md:grid-cols-2">
-                <x-ui.input name="patient" label="Paciente" placeholder="Buscar por nome ou código" hint="Campo demonstrativo." />
+                <x-ui.input name="patient" label="Paciente" placeholder="Buscar por nome ou código" hint="Use busca por nome, matrícula ou código." />
                 <x-ui.select name="module" label="Módulo">
                     <option>Clinical</option>
                     <option>Dialysis</option>
@@ -60,7 +60,7 @@
         </x-ui.card>
 
         <x-ui.empty-state title="Estado vazio premium" description="Componente para telas sem registros, sem parecer uma página quebrada." icon="layers">
-            <x-ui.button variant="secondary" icon="sparkles">Ação futura</x-ui.button>
+            <x-ui.button variant="secondary" icon="sparkles">Ação secundária</x-ui.button>
         </x-ui.empty-state>
     </div>
 </x-layouts.app>

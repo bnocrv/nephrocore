@@ -38,6 +38,7 @@ class ClinicalProtocolRBACTest extends TestCase
         $role = Role::query()->where('name', $roleName)->firstOrFail();
         $user->syncRoles([$role->name]);
         $user->legacyRoles()->syncWithoutDetaching([$role->id]);
+
         return $user->refresh();
     }
 }

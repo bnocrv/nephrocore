@@ -2,8 +2,8 @@
 
 namespace App\Modules\Dialysis\Services;
 
-use App\Modules\Core\Services\NotificationService;
 use App\Modules\Compliance\Services\AuditLogger;
+use App\Modules\Core\Services\NotificationService;
 use App\Modules\Dialysis\Enums\DialysisAdequacyStatus;
 use App\Modules\Dialysis\Enums\HemodialysisIncidentSeverity;
 use App\Modules\Dialysis\Enums\HemodialysisIncidentStatus;

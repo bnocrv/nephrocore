@@ -151,7 +151,7 @@ class DialysisIndicatorService
     public function recalculate(DialysisSessionIndicator $indicator, array $overrides = []): DialysisSessionIndicator
     {
         return $this->calculateForSession($indicator->session, $indicator->only([
-            'pre_bun_mg_dl','post_bun_mg_dl','pre_creatinine_mg_dl','post_creatinine_mg_dl','pre_weight_kg','post_weight_kg','dry_weight_kg',
+            'pre_bun_mg_dl', 'post_bun_mg_dl', 'pre_creatinine_mg_dl', 'post_creatinine_mg_dl', 'pre_weight_kg', 'post_weight_kg', 'dry_weight_kg',
         ]) + $overrides + ['calculated_by' => IndicatorCalculationTrigger::ManualTrigger->value]);
     }
 
@@ -215,7 +215,7 @@ class DialysisIndicatorService
 
     private function dataCompleteness(array $inputs): float
     {
-        $required = ['pre_bun_mg_dl','post_bun_mg_dl','pre_weight_kg','post_weight_kg','uf_prescribed_ml','effective_duration_minutes','prescribed_duration_minutes','blood_flow_prescribed_ml_min','blood_flow_achieved_avg_ml_min'];
+        $required = ['pre_bun_mg_dl', 'post_bun_mg_dl', 'pre_weight_kg', 'post_weight_kg', 'uf_prescribed_ml', 'effective_duration_minutes', 'prescribed_duration_minutes', 'blood_flow_prescribed_ml_min', 'blood_flow_achieved_avg_ml_min'];
         $present = collect($required)->filter(fn (string $key): bool => filled($inputs[$key] ?? null))->count();
 
         return round(($present / count($required)) * 100, 2);

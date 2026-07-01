@@ -16,6 +16,7 @@ class SignedDocumentController extends Controller
     {
         $this->authorize('download', $signedDocument);
         app(AuditLogger::class)->success('signed_documents.downloaded', $signedDocument, ['signed_document_id' => $signedDocument->id, 'signature_request_id' => $signedDocument->digital_signature_request_id], request());
+
         return Storage::disk($signedDocument->disk)->download($signedDocument->path, $signedDocument->signed_name);
     }
 
@@ -24,6 +25,7 @@ class SignedDocumentController extends Controller
         $this->authorize('download', $signedDocument);
         abort_unless($signedDocument->manifest_path, 404);
         app(AuditLogger::class)->success('signed_documents.manifest_downloaded', $signedDocument, ['signed_document_id' => $signedDocument->id, 'signature_request_id' => $signedDocument->digital_signature_request_id], request());
+
         return Storage::disk($signedDocument->disk)->download($signedDocument->manifest_path, 'manifest-'.$signedDocument->signed_name);
     }
 
@@ -31,6 +33,7 @@ class SignedDocumentController extends Controller
     {
         $this->authorize('validate', $signedDocument);
         $service->validateSignedDocument($signedDocument, request());
+
         return back()->with('success', 'Documento assinado validado.');
     }
 }

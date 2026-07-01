@@ -31,7 +31,7 @@ class ExamResultService
         }
 
         return DB::transaction(function () use ($item, $data, $actor, $request): ExamRequestItem {
-            $old = $item->only(['result_value','result_unit','reference_range','result_text','is_abnormal','is_critical','critical_reason','status']);
+            $old = $item->only(['result_value', 'result_unit', 'reference_range', 'result_text', 'is_abnormal', 'is_critical', 'critical_reason', 'status']);
             $item->forceFill([
                 'result_value' => $data['result_value'] ?? null,
                 'result_unit' => $data['result_unit'] ?? $item->result_unit,
@@ -49,6 +49,7 @@ class ExamResultService
             $this->auditLogger->log(['event' => 'exam_results.created', 'auditable' => $item, 'old_values' => $old, 'new_values' => $item->only(array_keys($old)), 'metadata' => $this->meta($item), 'request' => $request]);
             $this->criticalAlerts->handleResult($item->refresh(), $actor, $request);
             $this->notifications->notifyPermission('exam_results.view', ['title' => 'Resultado de exame disponível', 'message' => $item->patient->display_name.' - '.$item->exam_name, 'category' => 'clinical', 'severity' => $item->is_critical ? 'critical' : ($item->is_abnormal ? 'warning' : 'info'), 'unit_id' => $item->unit_id, 'metadata' => $this->meta($item)]);
+
             return $item->refresh();
         });
     }
@@ -63,6 +64,7 @@ class ExamResultService
         $this->auditLogger->success('exam_results.reviewed', $item, $this->meta($item), $request);
         $this->criticalAlerts->timeline($item, 'Resultado de exame revisado', 'info', $actor, $request);
         $this->notifications->notifyPermission('exam_results.view', ['title' => 'Exame revisado', 'message' => $item->patient->display_name.' - '.$item->exam_name, 'category' => 'clinical', 'severity' => 'info', 'unit_id' => $item->unit_id, 'metadata' => $this->meta($item)]);
+
         return $item->refresh();
     }
 
@@ -79,6 +81,7 @@ class ExamResultService
             default => $examRequest->status,
         };
         $examRequest->forceFill(['status' => $status, 'resulted_at' => $resulted > 0 ? ($examRequest->resulted_at ?? now()) : null])->save();
+
         return $examRequest->refresh();
     }
 

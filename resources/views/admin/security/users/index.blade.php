@@ -2,19 +2,19 @@
     <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <form method="GET" class="flex w-full max-w-md gap-2">
             <input name="search" value="{{ $search }}" placeholder="Buscar por nome ou e-mail"
-                   class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100">
+                   class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-cyan-700 focus:ring-2 focus:ring-cyan-100">
             <button class="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Buscar</button>
         </form>
 
         @can('create', App\Models\User::class)
-            <a href="{{ route('admin.security.users.create') }}" class="rounded-md bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700">
+            <a href="{{ route('admin.security.users.create') }}" class="rounded-md bg-cyan-700 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-800">
                 Novo usuario
             </a>
         @endcan
     </div>
 
     @if (session('status'))
-        <div class="mb-4 rounded-md border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">{{ session('status') }}</div>
+        <div class="mb-4 rounded-md border border-cyan-200 bg-cyan-50 px-4 py-3 text-sm text-cyan-900">{{ session('status') }}</div>
     @endif
 
     <section class="overflow-hidden rounded-lg border border-slate-200 bg-white">

@@ -2,19 +2,20 @@
 
 namespace App\Modules\MedicalAppointments\Services;
 
+use App\Models\User;
+use App\Modules\Administration\Services\ProfessionalAvailabilityService;
+use App\Modules\Administration\Services\ProfessionalRosterConflictService;
 use App\Modules\MedicalAppointments\Enums\MedicalAppointmentStatus;
 use App\Modules\MedicalAppointments\Models\MedicalAppointment;
 use App\Modules\MedicalAppointments\Models\MedicalAppointmentBlock;
 use App\Modules\MedicalAppointments\Models\MedicalAppointmentSchedule;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
-use App\Models\User;
-use App\Modules\Administration\Services\ProfessionalAvailabilityService;
-use App\Modules\Administration\Services\ProfessionalRosterConflictService;
 
 class MedicalAppointmentAvailabilityService
 {
     public function __construct(private readonly ProfessionalAvailabilityService $professionals, private readonly ProfessionalRosterConflictService $rosterConflicts) {}
+
     public function availableSlots(int $unitId, int $professionalId, string|Carbon $date): Collection
     {
         $day = Carbon::parse($date)->startOfDay();
@@ -81,6 +82,7 @@ class MedicalAppointmentAvailabilityService
             ->where('scheduled_end_at', '>', $startsAt)
             ->exists();
         $profile = User::query()->find($professionalId)?->healthcareProfessional;
+
         return $appointmentConflict || ($profile && $this->rosterConflicts->hasPublishedShift($profile->id, $startsAt, $endsAt));
     }
 

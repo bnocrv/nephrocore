@@ -19,6 +19,7 @@ class PatientManagementTest extends TestCase
     use DatabaseTransactions;
 
     protected int $unitA;
+
     protected int $unitB;
 
     protected function setUp(): void

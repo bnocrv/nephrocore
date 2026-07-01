@@ -11,6 +11,7 @@ class DialysisMachineMaintenanceService
     public function summary(): array
     {
         $base = DialysisMachine::query()->forCurrentUnit();
+
         return [
             'total' => (clone $base)->active()->count(),
             'available' => (clone $base)->available()->count(),

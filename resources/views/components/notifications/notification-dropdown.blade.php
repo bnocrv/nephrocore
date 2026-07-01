@@ -11,7 +11,7 @@
                 <p class="text-sm font-bold text-slate-950">Notificações</p>
                 <p class="text-xs text-slate-500">{{ $count }} não lidas</p>
             </div>
-            <a href="{{ route('notifications.index') }}" class="text-xs font-bold text-teal-700 hover:text-teal-900">Ver todas</a>
+            <a href="{{ route('notifications.index') }}" class="text-xs font-bold text-cyan-800 hover:text-cyan-950">Ver todas</a>
         </div>
         <div class="my-2 border-t border-slate-100"></div>
         <div class="max-h-96 space-y-2 overflow-y-auto">
@@ -20,7 +20,7 @@
                 <a href="{{ route('notifications.show', $notification) }}" class="block rounded-[var(--nc-radius-sm)] border border-slate-100 p-3 hover:bg-slate-50">
                     <div class="flex items-center gap-2">
                         @if (! $notification->read_at)
-                            <span class="size-2 rounded-full bg-teal-600"></span>
+                            <span class="size-2 rounded-full bg-cyan-700"></span>
                         @endif
                         <p class="min-w-0 flex-1 truncate text-sm font-bold text-slate-900">{{ $data['title'] ?? 'Notificação' }}</p>
                         <x-notifications.notification-severity-badge :severity="$data['severity'] ?? 'info'" />

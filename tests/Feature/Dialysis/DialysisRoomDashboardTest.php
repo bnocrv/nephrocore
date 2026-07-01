@@ -117,7 +117,10 @@ class DialysisRoomDashboardTest extends TestCase
         $this->actingAs($nurse)->withSession(['current_unit_id' => $this->unitId])
             ->getJson(route('dialysis.room-dashboard.data'))
             ->assertOk();
-        $this->assertSame(1, DB::table('audit_logs')->where('event', 'dialysis_room_dashboard.live_data_accessed')->count());
+        $this->assertSame(1, DB::table('audit_logs')
+            ->where('event', 'dialysis_room_dashboard.live_data_accessed')
+            ->where('user_id', $nurse->id)
+            ->count());
 
         $this->actingAs($nurse)->withSession(['current_unit_id' => $this->unitId])
             ->getJson(route('dialysis.room-dashboard.sessions.quick-view', $session))
@@ -203,14 +206,20 @@ class DialysisRoomDashboardTest extends TestCase
         $role = Role::query()->where('name', $roleName)->firstOrFail();
         $user->syncRoles([$role->name]);
         $user->legacyRoles()->syncWithoutDetaching([$role->id]);
+
         return $user->refresh();
     }
 
     private function unitData(string $name): array
     {
         $data = ['name' => $name, 'created_at' => now(), 'updated_at' => now()];
-        if (Schema::hasColumn('units', 'is_active')) $data['is_active'] = true;
-        if (Schema::hasColumn('units', 'active')) $data['active'] = true;
+        if (Schema::hasColumn('units', 'is_active')) {
+            $data['is_active'] = true;
+        }
+        if (Schema::hasColumn('units', 'active')) {
+            $data['active'] = true;
+        }
+
         return $data;
     }
 }

@@ -222,8 +222,12 @@ class OperationalRealtimePanelTest extends TestCase
     private function unitData(string $name): array
     {
         $data = ['name' => $name, 'created_at' => now(), 'updated_at' => now()];
-        if (Schema::hasColumn('units', 'is_active')) $data['is_active'] = true;
-        if (Schema::hasColumn('units', 'active')) $data['active'] = true;
+        if (Schema::hasColumn('units', 'is_active')) {
+            $data['is_active'] = true;
+        }
+        if (Schema::hasColumn('units', 'active')) {
+            $data['active'] = true;
+        }
 
         return $data;
     }

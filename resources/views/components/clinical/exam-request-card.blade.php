@@ -1,5 +1,5 @@
 @props(['examRequest', 'patient'])
-<a href="{{ route('clinical.patients.medical-record.exams.show', [$patient, $examRequest]) }}" class="block rounded-[var(--nc-radius-sm)] border border-slate-200 bg-white p-4 hover:border-teal-300">
+<a href="{{ route('clinical.patients.medical-record.exams.show', [$patient, $examRequest]) }}" class="block rounded-[var(--nc-radius-sm)] border border-slate-200 bg-white p-4 hover:border-cyan-300">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
             <p class="text-sm font-semibold text-slate-950">{{ $examRequest->request_number }}</p>

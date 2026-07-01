@@ -10,7 +10,11 @@ use Illuminate\Validation\Rule;
 
 class StoreInsurancePlanRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('insurance_plans.create') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('insurance_plans.create') ?? false;
+    }
+
     public function rules(): array
     {
         return [

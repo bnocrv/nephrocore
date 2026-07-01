@@ -5,6 +5,7 @@
         ['label' => 'Usuarios', 'url' => route('administration.users.index')],
         ['label' => $user->full_name],
     ];
+    $initials = str($user->first_name)->substr(0, 1).str($user->last_name)->substr(0, 1);
 @endphp
 
 <x-layouts.app title="Perfil Administrativo" active="administration" :breadcrumbs="$breadcrumbs">
@@ -15,12 +16,8 @@
     <div class="grid gap-6 xl:grid-cols-[1fr_380px]">
         <x-ui.card title="Identidade corporativa" subtitle="Visao administrativa do usuario e postura de acesso.">
             <div class="flex flex-col gap-6 md:flex-row md:items-center">
-                <div class="flex size-20 items-center justify-center overflow-hidden rounded-full bg-teal-50 text-2xl font-bold text-teal-700 ring-1 ring-teal-100">
-                    @if ($user->avatar_url)
-                        <img src="{{ $user->avatar_url }}" alt="{{ $user->full_name }}" class="size-full object-cover">
-                    @else
-                        {{ str($user->first_name)->substr(0, 1) }}{{ str($user->last_name)->substr(0, 1) }}
-                    @endif
+                <div class="flex size-20 items-center justify-center rounded-full bg-[var(--nc-primary)] text-2xl font-bold text-white ring-4 ring-cyan-50">
+                    {{ $initials ?: 'NC' }}
                 </div>
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">

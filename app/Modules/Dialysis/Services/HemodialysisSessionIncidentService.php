@@ -34,6 +34,7 @@ class HemodialysisSessionIncidentService
             if ($critical || $requiresReview) {
                 $this->notifications->notifyPermission('hemodialysis_incidents.review', ['title' => $critical ? 'Intercorrência crítica em HD' : 'Revisão médica solicitada', 'message' => $session->patient->display_name.' - '.$incident->title, 'category' => 'dialysis', 'severity' => $critical ? 'critical' : 'warning', 'unit_id' => $session->unit_id, 'metadata' => $this->sessions->meta($session) + ['incident_id' => $incident->id]]);
             }
+
             return $incident->refresh();
         });
     }
@@ -42,6 +43,7 @@ class HemodialysisSessionIncidentService
     {
         $incident->forceFill(['status' => HemodialysisIncidentStatus::Resolved->value, 'resolved_at' => now(), 'outcome' => $data['outcome'] ?? $incident->outcome, 'updated_by' => $actor->id])->save();
         $this->sessions->audit('hemodialysis_incident.resolved', $incident->session, [], $request);
+
         return $incident->refresh();
     }
 
@@ -52,6 +54,7 @@ class HemodialysisSessionIncidentService
         $this->sessions->audit('hemodialysis_incident.review_requested', $incident->session, [], $request);
         $this->sessions->timelineEvent($incident->session, 'Revisão médica solicitada em sessão HD', 'warning', $actor, $request);
         $this->notifications->notifyPermission('hemodialysis_incidents.review', ['title' => 'Revisão médica solicitada', 'message' => $incident->session->patient->display_name.' - '.$incident->title, 'category' => 'dialysis', 'severity' => 'warning', 'unit_id' => $incident->unit_id, 'metadata' => $this->sessions->meta($incident->session) + ['incident_id' => $incident->id]]);
+
         return $incident->refresh();
     }
 }

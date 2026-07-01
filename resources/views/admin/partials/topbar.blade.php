@@ -13,7 +13,7 @@
             </details>
 
             <div class="min-w-0">
-                <p class="text-xs font-semibold uppercase tracking-wide text-teal-700">NephroCore</p>
+                <p class="text-xs font-semibold uppercase tracking-wide text-cyan-800">NephroCore</p>
                 <p class="truncate text-sm font-medium text-slate-500">{{ $title }}</p>
             </div>
         </div>
@@ -23,7 +23,7 @@
                 <p class="text-sm font-semibold text-slate-950">{{ auth()->user()?->full_name }}</p>
                 <p class="text-xs text-slate-500">{{ auth()->user()?->role }}</p>
             </div>
-            <div class="grid h-9 w-9 place-items-center rounded-md bg-teal-50 text-xs font-bold text-teal-700 ring-1 ring-teal-100">
+            <div class="grid h-9 w-9 place-items-center rounded-md bg-cyan-50 text-xs font-bold text-cyan-800 ring-1 ring-cyan-100">
                 {{ strtoupper(substr(auth()->user()?->first_name ?? 'U', 0, 1).substr(auth()->user()?->last_name ?? 'S', 0, 1)) }}
             </div>
             <form method="POST" action="{{ route('logout') }}">

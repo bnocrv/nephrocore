@@ -8,14 +8,23 @@ use App\Models\Base\Supplier;
 class SupplierController extends BaseRegistryResourceController
 {
     protected string $modelClass = Supplier::class;
+
     protected string $requestClass = SaveSupplierRequest::class;
+
     protected string $routeName = 'admin.base.suppliers';
+
     protected string $routeParameter = 'supplier';
+
     protected string $viewDirectory = 'suppliers';
+
     protected string $title = 'Fornecedor';
+
     protected string $pluralTitle = 'Fornecedores';
+
     protected string $auditPrefix = 'supplier';
+
     protected array $searchColumns = ['name', 'tax_id', 'contact_name', 'email'];
+
     protected array $columns = [
         'name' => 'Nome',
         'tax_id' => 'CNPJ',
@@ -23,6 +32,7 @@ class SupplierController extends BaseRegistryResourceController
         'phone' => 'Telefone',
         'is_active' => 'Status',
     ];
+
     protected array $fields = [
         ['name' => 'name', 'label' => 'Nome', 'required' => true],
         ['name' => 'tax_id', 'label' => 'CNPJ'],

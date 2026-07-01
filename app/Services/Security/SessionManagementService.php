@@ -3,10 +3,10 @@
 namespace App\Services\Security;
 
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Carbon\CarbonImmutable;
 
 class SessionManagementService
 {

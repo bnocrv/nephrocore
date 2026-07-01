@@ -98,6 +98,7 @@ class MultidisciplinaryNoteFinalizeService
         if ($note->medical_record_entry_id) {
             $entry = MedicalRecordEntry::query()->findOrFail($note->medical_record_entry_id);
             $entry->fill($payload)->save();
+
             return $entry;
         }
 

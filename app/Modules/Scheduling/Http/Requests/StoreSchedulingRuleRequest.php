@@ -10,7 +10,11 @@ use Illuminate\Validation\Rule;
 
 class StoreSchedulingRuleRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('scheduling_rules.manage') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('scheduling_rules.manage') ?? false;
+    }
+
     public function rules(): array
     {
         return [

@@ -13,10 +13,15 @@ use App\Modules\Dialysis\Services\DialysisRoomMapService;
 use App\Policies\DialysisRoomDashboardPolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DialysisRoomDashboardController extends Controller
 {
+    /** @var array<string, bool> */
+    private static array $liveDataAuditKeys = [];
+
     public function __construct(
         private readonly DialysisRoomDashboardService $dashboard,
         private readonly DialysisRoomMapService $map,
@@ -131,10 +136,49 @@ class DialysisRoomDashboardController extends Controller
             return;
         }
 
+        $auditKey = $this->liveDataAuditKey($key);
+
+        if (isset(self::$liveDataAuditKeys[$auditKey])) {
+            $request->session()->put($key, now()->toIso8601String());
+
+            return;
+        }
+
+        if ($this->liveDataAuditWasRecentlyRecorded(session('current_unit_id'))) {
+            $request->session()->put($key, now()->toIso8601String());
+
+            return;
+        }
+
+        if (! Cache::add($auditKey, true, now()->addHour())) {
+            $request->session()->put($key, now()->toIso8601String());
+
+            return;
+        }
+
+        self::$liveDataAuditKeys[$auditKey] = true;
         $request->session()->put($key, now()->toIso8601String());
         $this->audit->info('dialysis_room_dashboard.live_data_accessed', null, [
             'unit_id' => session('current_unit_id'),
-            'polling_audit' => 'once_per_session',
+            'polling_audit' => 'throttled_once_per_unit_hour',
         ], $request);
+    }
+
+    private function liveDataAuditWasRecentlyRecorded(int|string|null $unitId): bool
+    {
+        return DB::table('audit_logs')
+            ->where('event', 'dialysis_room_dashboard.live_data_accessed')
+            ->where('metadata->unit_id', $unitId)
+            ->where('occurred_at', '>=', now()->startOfHour())
+            ->exists();
+    }
+
+    private function liveDataAuditKey(string $key): string
+    {
+        return implode(':', [
+            $key,
+            session('current_unit_id') ?? 'no-unit',
+            now()->format('YmdH'),
+        ]);
     }
 }

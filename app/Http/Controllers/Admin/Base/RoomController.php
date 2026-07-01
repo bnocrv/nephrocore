@@ -9,15 +9,25 @@ use App\Models\Base\Unit;
 class RoomController extends BaseRegistryResourceController
 {
     protected string $modelClass = Room::class;
+
     protected string $requestClass = SaveRoomRequest::class;
+
     protected string $routeName = 'admin.base.rooms';
+
     protected string $routeParameter = 'room';
+
     protected string $viewDirectory = 'rooms';
+
     protected string $title = 'Sala';
+
     protected string $pluralTitle = 'Salas';
+
     protected string $auditPrefix = 'room';
+
     protected array $relations = ['unit'];
+
     protected array $searchColumns = ['name', 'type'];
+
     protected array $columns = [
         'unit.name' => 'Unidade',
         'name' => 'Sala',
@@ -25,6 +35,7 @@ class RoomController extends BaseRegistryResourceController
         'type' => 'Tipo',
         'is_active' => 'Status',
     ];
+
     protected array $fields = [
         ['name' => 'unit_id', 'label' => 'Unidade', 'type' => 'select', 'options' => 'units', 'required' => true],
         ['name' => 'name', 'label' => 'Nome/numero', 'required' => true],

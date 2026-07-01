@@ -27,6 +27,7 @@ class ExamCatalogService
     {
         $item = ExamCatalogItem::query()->create($data + ['created_by' => $actor?->id, 'updated_by' => $actor?->id]);
         $this->auditLogger->success('exam_catalog.created', $item, ['exam_catalog_item_id' => $item->id], $request);
+
         return $item->refresh();
     }
 
@@ -35,6 +36,7 @@ class ExamCatalogService
         $old = $item->only(array_keys($data));
         $item->fill($data + ['updated_by' => $actor?->id])->save();
         $this->auditLogger->log(['event' => 'exam_catalog.updated', 'auditable' => $item, 'old_values' => $old, 'new_values' => $item->only(array_keys($data)), 'metadata' => ['exam_catalog_item_id' => $item->id], 'request' => $request]);
+
         return $item->refresh();
     }
 
@@ -44,6 +46,7 @@ class ExamCatalogService
         foreach ($items as $item) {
             ExamCatalogItem::query()->updateOrCreate(['name' => $item['name']], $item + ['active' => true]);
         }
+
         return count($items);
     }
 }

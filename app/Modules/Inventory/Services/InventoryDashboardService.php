@@ -2,8 +2,8 @@
 
 namespace App\Modules\Inventory\Services;
 
-use App\Modules\Inventory\Enums\InventoryMovementType;
 use App\Modules\Inventory\Enums\InventoryBatchStatus;
+use App\Modules\Inventory\Enums\InventoryMovementType;
 use App\Modules\Inventory\Enums\InventoryTransferStatus;
 use App\Modules\Inventory\Models\InventoryBatch;
 use App\Modules\Inventory\Models\InventoryBatchRecall;

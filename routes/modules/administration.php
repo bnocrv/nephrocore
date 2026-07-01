@@ -1,21 +1,21 @@
 <?php
 
-use App\Modules\Administration\Http\Controllers\PermissionMatrixController;
-use App\Modules\Administration\Http\Controllers\SecurityOverviewController;
-use App\Modules\Administration\Http\Controllers\SessionAdministrationController;
-use App\Modules\Administration\Http\Controllers\UserManagementController;
 use App\Modules\Administration\Http\Controllers\HealthcareProfessionalController;
-use App\Modules\Administration\Http\Controllers\ProfessionalSearchController;
-use App\Modules\Administration\Http\Controllers\ProfessionalSpecialtyController;
-use App\Modules\Administration\Http\Controllers\ProfessionalTeamController;
-use App\Modules\Administration\Http\Controllers\ProfessionalUnitAssignmentController;
+use App\Modules\Administration\Http\Controllers\PermissionMatrixController;
 use App\Modules\Administration\Http\Controllers\ProfessionalRosterController;
 use App\Modules\Administration\Http\Controllers\ProfessionalRosterDashboardController;
 use App\Modules\Administration\Http\Controllers\ProfessionalRosterShiftController;
+use App\Modules\Administration\Http\Controllers\ProfessionalSearchController;
 use App\Modules\Administration\Http\Controllers\ProfessionalShiftAttendanceController;
 use App\Modules\Administration\Http\Controllers\ProfessionalShiftSwapController;
 use App\Modules\Administration\Http\Controllers\ProfessionalShiftTypeController;
+use App\Modules\Administration\Http\Controllers\ProfessionalSpecialtyController;
+use App\Modules\Administration\Http\Controllers\ProfessionalTeamController;
+use App\Modules\Administration\Http\Controllers\ProfessionalUnitAssignmentController;
 use App\Modules\Administration\Http\Controllers\ProfessionalWorkloadController;
+use App\Modules\Administration\Http\Controllers\SecurityOverviewController;
+use App\Modules\Administration\Http\Controllers\SessionAdministrationController;
+use App\Modules\Administration\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
 // Administration routes will group enterprise settings, users, units, access governance, and operational registries.
@@ -81,7 +81,7 @@ Route::get('security', SecurityOverviewController::class)
     ->name('security.index');
 
 Route::get('professionals/search', ProfessionalSearchController::class)->name('professionals.search');
-Route::resource('professionals', HealthcareProfessionalController::class)->only(['index','create','store','show','edit','update']);
+Route::resource('professionals', HealthcareProfessionalController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
 Route::post('professionals/{professional}/specialties', [ProfessionalSpecialtyController::class, 'store'])->name('professionals.specialties.store');
 Route::put('professionals/{professional}/specialties/{specialty}', [ProfessionalSpecialtyController::class, 'update'])->name('professionals.specialties.update');
 Route::post('professionals/{professional}/assignments', [ProfessionalUnitAssignmentController::class, 'store'])->name('professionals.assignments.store');
@@ -90,7 +90,7 @@ Route::get('professional-teams', [ProfessionalTeamController::class, 'index'])->
 Route::post('professional-teams', [ProfessionalTeamController::class, 'store'])->name('professional-teams.store');
 Route::put('professional-teams/{teamMember}', [ProfessionalTeamController::class, 'update'])->name('professional-teams.update');
 Route::get('rosters-dashboard', ProfessionalRosterDashboardController::class)->name('rosters.dashboard');
-Route::resource('rosters', ProfessionalRosterController::class)->only(['index','create','store','show','edit','update']);
+Route::resource('rosters', ProfessionalRosterController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
 Route::patch('rosters/{roster}/submit-approval', [ProfessionalRosterController::class, 'submit'])->name('rosters.submit-approval');
 Route::patch('rosters/{roster}/approve', [ProfessionalRosterController::class, 'approve'])->name('rosters.approve');
 Route::patch('rosters/{roster}/publish', [ProfessionalRosterController::class, 'publish'])->name('rosters.publish');

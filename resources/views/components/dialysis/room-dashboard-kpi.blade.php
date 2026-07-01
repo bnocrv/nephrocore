@@ -13,10 +13,10 @@
     ];
 @endphp
 
-<article class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm" data-room-dashboard-kpi="{{ $keyName }}">
+<article class="nc-card p-4" data-room-dashboard-kpi="{{ $keyName }}">
     <div class="flex items-center justify-between gap-3">
         <p class="text-xs font-bold uppercase tracking-normal text-slate-500">{{ $kpi['label'] ?? $keyName }}</p>
-        <span class="flex size-9 items-center justify-center rounded-md bg-slate-50 text-slate-700">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[var(--nc-radius-sm)] bg-blue-50 text-blue-700">
             <x-ui.icon :name="$icons[$keyName] ?? 'activity'" size="17" />
         </span>
     </div>

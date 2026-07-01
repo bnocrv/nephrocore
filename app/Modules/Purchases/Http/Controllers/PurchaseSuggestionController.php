@@ -12,6 +12,7 @@ class PurchaseSuggestionController extends Controller
     public function __invoke(Request $request, PurchaseSuggestionService $service): View
     {
         abort_unless($request->user()->hasPermission('purchase_suggestions.view'), 403);
+
         return view('pages.purchases.suggestions.index', ['suggestions' => $service->suggestions(session('current_unit_id'))]);
     }
 }

@@ -6,7 +6,10 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StartNursingChecklistRunRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('nursing_checklists.run') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('nursing_checklists.run') ?? false;
+    }
 
     public function rules(): array
     {

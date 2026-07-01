@@ -121,11 +121,12 @@ class PatientContactService
 
     private function normalizeResponsibilities(array $data): array
     {
-        foreach (['is_primary','is_emergency_contact','is_legal_responsible','is_financial_responsible','is_caregiver','is_authorized_companion','can_receive_clinical_info','can_receive_financial_info','can_pickup_documents','can_authorize_procedures'] as $field) {
+        foreach (['is_primary', 'is_emergency_contact', 'is_legal_responsible', 'is_financial_responsible', 'is_caregiver', 'is_authorized_companion', 'can_receive_clinical_info', 'can_receive_financial_info', 'can_pickup_documents', 'can_authorize_procedures'] as $field) {
             $data[$field] = (bool) ($data[$field] ?? false);
         }
         $data['contact_allowed'] = array_key_exists('contact_allowed', $data) ? (bool) $data['contact_allowed'] : true;
         $data['active'] = array_key_exists('active', $data) ? (bool) $data['active'] : true;
+
         return $data;
     }
 

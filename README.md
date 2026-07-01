@@ -1,800 +1,465 @@
 # NephroCore
 
-ERP médico enterprise para nefrologia, hemodiálise e gestão integrada de clínicas renais.
+Sistema enterprise para nefrologia, hemodiálise e gestão integrada de clínicas renais.
 
-Este documento descreve o estado atual do sistema na primeira entrega, o que já foi construído, como a solução está organizada tecnicamente e qual é o plano para a segunda etapa, prevista para concluir o produto no próximo mês.
+O NephroCore é uma plataforma web modular para operação clínica, assistencial, administrativa, financeira e regulatória de unidades de nefrologia. O projeto foi desenhado para centralizar a rotina de uma clínica renal em um núcleo único: prontuário, sala de hemodiálise, enfermagem, estoque, farmácia, faturamento, auditoria, permissões, portal do paciente e indicadores operacionais.
 
-O objetivo estratégico é construir um sistema tão bom quanto ou melhor que o NephroSys, referência nacional em gestão clínica e administrativa para unidades de diálise, com foco em prontuário, sala de diálise, SAE, faturamento, rastreabilidade, segurança, acesso remoto, assinatura digital e integração operacional.
+## Visão Geral
 
-## Resumo executivo
+O produto combina operação diária e governança clínica em uma aplicação Laravel moderna, com arquitetura por domínios e cobertura automatizada de testes. A proposta não é ser apenas um cadastro de pacientes: o NephroCore funciona como uma base operacional completa para equipes médicas, enfermagem, faturamento, administração, auditoria e gestão.
 
-O NephroCore é uma plataforma web modular para operação completa de uma clínica de nefrologia/hemodiálise. A primeira entrega já cobre os principais fluxos clínicos, assistenciais, administrativos, financeiros e de governança.
+Principais frentes atendidas:
 
-Em termos simples: o sistema não é apenas um cadastro de pacientes. Ele já possui base para funcionar como núcleo operacional de uma unidade renal, conectando atendimento, prontuário, sessões de hemodiálise, enfermagem, estoque, farmácia, faturamento, auditoria, relatórios e permissões de acesso.
+- Gestão de pacientes e prontuário eletrônico.
+- Operação de hemodiálise e monitoramento da sala.
+- SAE, NANDA, NIC, NOC e checklists de enfermagem.
+- Prescrições, exames, documentos, diagnósticos e timeline clínica.
+- Farmácia clínica, dispensação e rastreabilidade de estoque.
+- Faturamento SUS, convênios, TISS e financeiro estratégico.
+- Auditoria, RBAC, multiunidade, assinatura digital e logs corporativos.
+- Portal do paciente com acesso separado do painel interno.
+- Dashboards operacionais, indicadores e validação enterprise.
 
-Em termos técnicos: o projeto é uma aplicação Laravel 13 com arquitetura modular por domínio, autenticação enterprise, RBAC, multiunidade, auditoria centralizada, policies, Form Requests, services de regra de negócio, dashboards operacionais, storage privado, filas, notificações, seeders de demonstração e suíte automatizada de testes.
+## Estado Atual
 
-## Estado atual da primeira entrega
-
-Data de validação local deste README: 31/05/2026.
-
-O sistema está em ambiente local, com `APP_NAME=NephroCore`, `APP_ENV=local`, timezone `America/Sao_Paulo`, locale `pt_BR`, banco MySQL, cache/fila/sessão preparados em banco de dados e storage público linkado.
-
-Verificações executadas:
+Validação local mais recente: 01/07/2026.
 
 | Verificação | Resultado |
 | --- | --- |
-| `php artisan about` | Aplicação reconhecida como NephroCore, Laravel 13.9.0, PHP 8.5.4 |
-| `php artisan route:list --except-vendor` | 1191 rotas registradas |
-| `npm run build` | Build Vite concluído com sucesso |
-| `php artisan nephrocore:system-check` | Banco, cache, storage privado, fila e tabelas centrais OK |
-| `composer audit` | Nenhum advisory de vulnerabilidade encontrado |
-| `php artisan test` | 209 testes passando, 1061 assertions |
+| `npm run build` | OK |
+| `php artisan test` | 210 testes passando, 1070 assertions |
+| `php artisan nephrocore:system-check` | OK |
+| `php artisan route:list --except-vendor` | 1192 rotas |
+| Smoke test HTTP autenticado | Telas e endpoints principais OK |
+| `git diff --check` | OK |
 
-Resultado do `system-check`:
+Diagnóstico interno validado:
 
-| Item | Situação |
+| Área | Status |
 | --- | --- |
-| Database | ok |
-| Cache | ok |
-| Private storage | ok |
-| Queue | prepared |
-| Usuários ativos | 12 |
-| Sessões ativas | 1 |
+| Banco de dados | OK |
+| Cache | OK |
+| Storage privado | OK |
+| Fila | Preparada |
+| Usuários ativos | 13 |
 | Jobs falhos | 0 |
 
-Tabelas centrais verificadas pelo diagnóstico interno:
+## Stack
 
-- `users`
-- `audit_logs`
-- `units`
-- `patients`
-- `hemodialysis_sessions`
-- `inventory_items`
-- `pharmacy_dispensations`
-- `financial_transactions`
-- `sus_billings`
-- `insurance_billing_batches`
-- `financial_report_runs`
+| Camada | Tecnologia |
+| --- | --- |
+| Backend | PHP 8.3+, Laravel 13 |
+| Banco | MySQL |
+| Frontend | Blade, Vite, JavaScript modular, CSS próprio |
+| Permissões | Spatie Laravel Permission + policies próprias |
+| Autenticação | Laravel auth com camadas enterprise |
+| Qualidade | PHPUnit, Laravel Pint, comandos de diagnóstico |
+| Filas/cache/sessões | Drivers configuráveis, preparados para banco |
 
-## O que já foi feito
+## Arquitetura
 
-### 1. Núcleo enterprise
+O sistema segue uma organização modular por domínio dentro de `app/Modules`. Cada módulo concentra controllers, requests, services, models, policies, enums, jobs, actions ou DTOs conforme a necessidade do domínio.
 
-O sistema já possui uma base corporativa para operação real:
+Estrutura principal:
 
-- Autenticação de usuários internos.
-- Controle de usuários ativos/inativos.
-- Perfis operacionais por função.
-- Controle de permissões por RBAC.
+```text
+app/
+  Modules/
+    Administration/
+    Analytics/
+    Billing/
+    Clinical/
+    ClinicalProtocols/
+    Compliance/
+    Consumptions/
+    Core/
+    Dialysis/
+    Financial/
+    InsuranceBilling/
+    Inventory/
+    MedicalAppointments/
+    NursingChecklists/
+    NursingSAE/
+    Pharmacy/
+    Purchases/
+    Scheduling/
+    Sus/
+resources/
+  views/
+  js/
+  css/
+routes/
+  modules/
+tests/
+  Feature/
+  Unit/
+```
+
+Diretrizes técnicas usadas no projeto:
+
+- Controllers coordenam fluxo HTTP.
+- Form Requests validam entrada.
+- Services concentram regras de negócio.
+- Policies e RBAC controlam autorização.
+- Models representam persistência e relacionamentos.
+- Jobs isolam processamento assíncrono.
+- Enums padronizam estados e classificações.
+- Views Blade usam componentes reutilizáveis.
+- JavaScript é modularizado por contexto de tela.
+
+## Módulos
+
+### Core e Administração
+
+- Autenticação interna.
+- Usuários, papéis e permissões.
 - Proteção de usuário master.
-- Auditoria de login, logout, alterações e acessos negados.
-- Multiunidade, permitindo separar dados por unidade clínica.
+- Multiunidade.
+- Configurações operacionais.
+- Auditoria de ações críticas.
 - Notificações internas.
-- Preferências de notificação.
-- Painel administrativo.
-- Health check público em `/health`.
-- Diagnóstico autenticado em `/system/health`.
-- Métricas protegidas em `/system/metrics`.
+- Diagnóstico do sistema.
+- Health checks protegidos.
 
-RBAC significa Role-Based Access Control. Na prática, cada usuário recebe papéis e permissões, e o sistema decide o que ele pode ver ou executar. Isso reduz risco operacional e ajuda em conformidade, porque médico, enfermagem, faturamento, auditoria e administração não precisam ter o mesmo nível de acesso.
-
-### 2. Segurança e conformidade
-
-A primeira entrega já inclui mecanismos importantes de governança:
-
-- Middleware de usuário ativo.
-- Middleware de acesso ao painel.
-- Middleware de senha alterada.
-- Middleware de confirmação para ações sensíveis.
-- Middleware de contexto de unidade.
-- Policies para autorização por recurso.
-- Form Requests para validação de entrada.
-- Storage privado para documentos sensíveis.
-- Auditoria com valores antigos e novos quando aplicável.
-- Proteção para não expor senha em trilhas de auditoria.
-- Assinatura digital de documentos clínicos.
-- Bloqueio de edição de registros assinados/finalizados.
-
-Em linguagem clara: o sistema foi desenhado para registrar quem fez o quê, quando fez, em qual unidade, e com qual permissão. Esse tipo de trilha é essencial em software de saúde.
-
-### 3. Pacientes e prontuário
-
-O módulo clínico já cobre uma parte ampla do prontuário eletrônico:
+### Clínico
 
 - Cadastro e gestão de pacientes.
-- Prontuário médico.
-- Linha do tempo clínica.
-- Eventos manuais e automáticos.
-- Timeline avançada com filtros, agrupamentos e revisão.
+- Prontuário eletrônico.
+- Timeline clínica.
 - Notas SOAP.
 - Evoluções multidisciplinares.
-- Prescrições médicas.
-- Exames, solicitações, resultados e anexos.
-- Diagnósticos do paciente.
+- Diagnósticos.
 - Condições clínicas.
-- Alergias e alertas clínicos.
-- Contatos do paciente.
-- Documentos do paciente.
-- Controle de documentos sensíveis.
-- Portal do paciente.
-
-SOAP é um modelo de registro clínico dividido em Subjetivo, Objetivo, Avaliação e Plano. Ele organiza a consulta e facilita continuidade assistencial.
-
-A timeline clínica centraliza eventos relevantes do paciente para que a equipe não precise procurar informações espalhadas. Isso é especialmente importante em nefrologia, onde o cuidado envolve consultas, exames, sessões, intercorrências, prescrições, documentos e condutas de múltiplos profissionais.
-
-### 4. Portal do paciente
-
-O projeto já possui um painel separado para pacientes:
-
-- Login próprio do paciente.
-- Convite de acesso por token.
-- Perfil do paciente.
-- Preferências.
-- Documentos liberados.
-- Download auditado.
-- Timeline liberada ao paciente.
-- Informações de convênio/seguro.
+- Alergias.
+- Fatores de risco.
 - Contatos.
-- Notificações.
-- Bloqueio de conta desativada.
-- Separação entre painel interno e portal do paciente.
+- Documentos e versões.
+- Solicitação, resultado e revisão de exames.
+- Prescrição médica e itens de prescrição.
 
-Esse ponto aproxima o produto de uma experiência moderna de acesso remoto, além de preparar terreno para recursos de teleatendimento, comunicação assistencial e transparência com o paciente.
+### Portal do Paciente
 
-### 5. Hemodiálise e operação da sala
+- Login separado do painel interno.
+- Convite por token.
+- Recuperação de senha.
+- Perfil.
+- Contatos.
+- Convênios.
+- Documentos liberados.
+- Timeline liberada.
+- Preferências e notificações.
+- Auditoria de downloads e acessos sensíveis.
 
-O sistema já tem módulos fortes para hemodiálise:
+### Hemodiálise
 
-- Estrutura física de diálise.
-- Setores.
-- Salas.
-- Estações.
-- Máquinas.
-- Vínculo de máquina com estação.
-- Bloqueio, manutenção, movimentação e aposentadoria de máquinas.
-- Mapa operacional.
-- Agenda operacional de hemodiálise.
-- Templates de agenda.
-- Bloqueios de agenda.
-- Ocorrências.
-- Confirmação, cancelamento e reagendamento.
-- Geração de sessão a partir da agenda.
+- Setores, salas e estações.
+- Máquinas e eventos de máquina.
+- Mapa físico-operacional.
+- Agenda operacional.
+- Templates, bloqueios e ocorrências.
 - Sessões de hemodiálise.
-- Início e encerramento de sessão.
-- Aplicação de prescrição à sessão.
-- Override de prescrição com justificativa.
+- Início, encerramento e cancelamento.
+- Aplicação e override de prescrição.
 - Medições durante sessão.
-- Incidentes.
-- Solicitação de revisão.
-- Monitoramento.
-- Alertas assistenciais.
+- Incidentes e revisão.
+- Monitoramento em tempo quase real.
+- Board de monitoramento.
+- Dashboard da sala HD.
 - Indicadores de adequação.
-- Tendências por paciente.
-- Painel da sala de diálise.
-- Quick view por sessão/estação.
 
-O painel de sala de diálise é um dos pontos mais estratégicos do produto, porque traduz dados clínicos e operacionais em uma visão de acompanhamento em tempo quase real. Esse tipo de recurso é central para competir com sistemas especializados em nefrologia.
-
-### 6. Indicadores de diálise
-
-A primeira entrega inclui calculadoras e indicadores:
-
-- URR.
-- Kt/V por Daugirdas.
-- Ultrafiltração.
-- Score de adequação.
-- Alertas para inadequação severa.
-- Persistência de indicadores.
-- Relatórios e exportação de adequação.
-- Tendências clínicas por paciente.
-
-URR e Kt/V são indicadores usados para avaliar a adequação da hemodiálise. O sistema já traz esse raciocínio para dentro do fluxo operacional, em vez de tratar os cálculos como planilhas externas.
-
-### 7. Enfermagem, SAE, NANDA, NIC e NOC
-
-O NephroCore já possui base avançada para enfermagem:
+### Enfermagem
 
 - SAE.
 - Histórico de enfermagem.
 - Diagnósticos de enfermagem.
-- Riscos.
 - Plano de cuidados.
 - Evoluções.
 - Prescrições de enfermagem.
-- Catálogo NANDA.
-- Sugestões NANDA baseadas em contexto clínico.
-- Catálogo NIC.
-- Sugestões NIC vinculadas a diagnósticos.
-- Prescrição NIC.
-- NOC como base de resultados.
-- Checklists de enfermagem.
+- NANDA.
+- NIC.
+- NOC.
 - Checklists por sessão.
-- Itens obrigatórios.
-- Bloqueio de conclusão quando exigências não são cumpridas.
-- Assinatura/registro de conclusão.
-- Geração de alerta a partir de falha crítica.
+- Bloqueio de fechamento quando há obrigatoriedade pendente.
 
-SAE significa Sistematização da Assistência de Enfermagem. NANDA, NIC e NOC são classificações utilizadas para estruturar diagnóstico, intervenção e resultado de enfermagem. Esse conjunto é importante porque aproxima o sistema de uma operação assistencial padronizada, auditável e tecnicamente defensável.
+### Estoque, Consumo e Farmácia
 
-### 8. Protocolos clínicos
-
-O módulo de protocolos clínicos já tem:
-
-- Cadastro de protocolos.
-- Categorias clínicas.
-- Motor de execução.
-- Recomendações.
-- Tarefas geradas por protocolo.
-- Aprovação médica.
-- Rejeição com auditoria.
-- RBAC específico.
-- Regras e serviços separados.
-
-O motor de protocolos permite transformar conhecimento clínico em fluxo operacional. Em vez de depender apenas de memória ou comunicação informal, o sistema pode sugerir condutas, tarefas e revisões conforme contexto do paciente.
-
-### 9. Agenda médica e conflitos
-
-A primeira entrega inclui agenda assistencial:
-
-- Agenda médica.
-- Disponibilidade.
-- Bloqueios.
-- Calendário.
-- Criação de atendimento.
-- Check-in.
-- Confirmação.
-- Início.
-- Finalização.
-- No-show.
-- Cancelamento.
-- Reagendamento.
-- Encaixe urgente.
-- Validação de conflitos.
-- Regras de agendamento.
-- Sugestões de agenda.
-
-O sistema já tem um embrião de motor de agenda, não apenas uma tabela de horários. Isso permite evoluir para otimização de ocupação, prevenção de conflitos e sugestões inteligentes.
-
-### 10. Profissionais, escalas e administração
-
-O módulo administrativo cobre:
-
-- Organizações.
-- Unidades.
-- Profissionais de saúde.
-- Especialidades.
-- Vínculo profissional-unidade.
-- Times profissionais.
-- Tipos de turno.
-- Escalas.
-- Troca de plantão.
-- Presença/ausência.
-- Carga de trabalho.
-- Painéis de escala.
-- Regras para impedir alocação indevida.
-- Controle por multiunidade.
-
-Isso é importante porque uma clínica de diálise não depende apenas do médico. A operação exige coordenação entre enfermagem, técnicos, administração, faturamento, estoque e auditoria.
-
-### 11. Estoque, rastreabilidade e recall
-
-O módulo de inventário já está bastante completo:
-
-- Itens de estoque.
-- Lotes.
-- Validade.
-- Entrada e saída.
-- Ajustes.
-- Transferências.
-- Contagens.
-- FEFO.
-- Bloqueio de lote vencido.
-- Impedimento de estoque negativo.
+- Itens, lotes e movimentos.
+- Entradas, saídas, ajustes e transferências.
 - Rastreabilidade por lote.
-- Consumo vinculado à sessão/paciente.
-- Alertas de validade.
-- Recall.
-- Quarentena.
-- Descarte.
-- Impacto de recall por paciente e sessão.
-- Relatórios de rastreabilidade.
-- Dashboard de estoque.
+- FEFO.
+- Bloqueio de lote vencido, quarentenado ou em recall.
+- Consumo vinculado a paciente e sessão.
+- Farmácia clínica.
+- Revisão farmacêutica.
+- Intervenções.
+- Dispensação por lote.
+- Devolução e descarte.
 
-FEFO significa First Expire, First Out. Em saúde, esse controle é essencial porque materiais e medicamentos com validade menor devem sair primeiro, reduzindo desperdício e risco assistencial.
+### Faturamento, SUS, Convênios e Financeiro
 
-O recurso de recall é especialmente relevante: quando um lote precisa ser bloqueado ou investigado, o sistema consegue rastrear onde ele foi usado, quais pacientes foram impactados e quais sessões consumiram o item.
-
-### 12. Farmácia clínica
-
-O módulo de farmácia inclui:
-
-- Painel de farmácia.
-- Dispensações.
-- Separação.
-- Entrega.
-- Devolução.
-- Perda/desperdício.
-- Revisões farmacêuticas.
-- Aprovação/rejeição de revisão.
-- Intervenções farmacêuticas.
-- Reconciliação medicamentosa.
-- Integração com consumo e estoque.
-
-Esse módulo conecta medicamento, paciente, prescrição, estoque e auditoria. É uma parte importante para reduzir erro de medicação e melhorar rastreabilidade.
-
-### 13. Consumo por paciente e sessão
-
-O sistema já registra consumo assistencial:
-
-- Consumo por paciente.
-- Consumo por sessão.
-- Protocolos de consumo.
-- Confirmação de consumo.
-- Retorno.
-- Perda.
-- Validação FEFO.
-- Bloqueio por lote inválido.
-- Integração com movimentação de estoque.
-- Registro em timeline.
-- Auditoria.
-- Dashboard.
-
-Essa camada transforma estoque em custo assistencial rastreável. Para clínicas de diálise, isso é relevante porque sessões consomem insumos padronizados e também itens variáveis por paciente, intercorrência e prescrição.
-
-### 14. Compras
-
-O módulo de compras cobre:
-
-- Solicitações/pedidos.
-- Itens de pedido.
-- Aprovação.
-- Cancelamento.
-- Fechamento.
-- Recebimento.
-- Sugestões de compra.
-- Qualificação de fornecedores.
-- Integração com estoque.
-
-Esse fluxo fecha o ciclo operacional entre consumo, nível de estoque, necessidade de reposição, compra e recebimento.
-
-### 15. Financeiro
-
-O sistema já contempla gestão financeira:
-
-- Contas a pagar.
-- Contas a receber.
-- Transações financeiras.
+- Faturamento SUS.
+- APAC, BPA, competências e glosas.
+- Convênios, planos e vínculo do paciente.
+- TISS e lotes de faturamento.
+- Guias, recursos e exportações.
+- Contas financeiras.
 - Fluxo de caixa.
-- Saldo.
 - DRE.
-- Fechamento financeiro.
-- Snapshots de fechamento.
+- KPIs.
 - Relatórios estratégicos.
-- Templates de relatório.
-- Geração de relatório.
-- Download controlado.
-- Auditoria.
-- Dashboard financeiro.
-- Controle por unidade.
+- Fechamento mensal.
 
-DRE significa Demonstração do Resultado do Exercício. No contexto do sistema, o objetivo é oferecer visão gerencial de receitas, despesas e resultado, ajudando a clínica a tomar decisões administrativas.
+### Compliance e Governança
 
-### 16. Faturamento SUS
+- Auditoria centralizada.
+- Assinatura digital.
+- Bloqueio de edição em documentos assinados.
+- Storage privado para documentos sensíveis.
+- Registro de acessos negados.
+- Proteção contra exposição de senhas em logs.
+- Políticas por recurso.
+- Confirmação de senha para ações sensíveis.
 
-O módulo SUS já possui:
+## Segurança
 
-- Competências.
-- APAC.
-- Itens de APAC.
-- BPA.
-- Faturamentos.
-- Validação.
-- Exportação.
-- Glosas.
-- Resolução de glosas.
-- Dashboard SUS.
-- Auditoria.
-- Controle por permissão.
+O NephroCore foi construído com foco em software de saúde, onde rastreabilidade, segregação de acesso e integridade de dados são requisitos centrais.
 
-APAC e BPA são componentes importantes do faturamento ambulatorial no SUS. A presença desses módulos indica que o sistema já está preparado para tratar regras específicas do faturamento público.
+Camadas presentes:
 
-### 17. Convênios, TISS e glosas
+- Autenticação para painel interno.
+- Autenticação separada para portal do paciente.
+- RBAC por papéis e permissões.
+- Policies por recurso.
+- Middleware de usuário ativo.
+- Middleware de acesso ao painel.
+- Middleware de contexto de unidade.
+- Middleware para senha alterada.
+- Confirmação para ações sensíveis.
+- Auditoria de eventos relevantes.
+- Storage privado.
+- Validação via Form Requests.
+- Escape de saída em views e JS dinâmico.
+- Separação entre dados internos e dados visíveis ao paciente.
 
-O sistema já cobre faturamento privado:
+## UX e UI
 
-- Operadoras.
-- Planos.
-- Convênios do paciente.
-- Elegibilidade/cobertura.
-- Guias.
-- Itens de guia.
-- Validação de autorização.
-- Lotes.
-- Envio/submissão.
-- Exportação XML.
-- Versões TISS.
-- Glosas.
-- Recurso de glosa.
-- Resposta de recurso.
-- Dashboard.
-- Auditoria.
+A interface usa Blade, componentes reutilizáveis, CSS próprio e JavaScript modular. A experiência busca ser direta, operacional e profissional: menos efeito visual gratuito, mais clareza para trabalho repetido em ambiente clínico.
 
-TISS é o padrão de Troca de Informações na Saúde Suplementar. Na segunda etapa, este ponto deve passar por homologação externa e aderência mais rigorosa às versões exigidas por operadoras e ANS.
+Princípios de interface:
 
-### 18. Dashboards, relatórios e observabilidade
+- Hierarquia visual clara.
+- Tabelas e cards consistentes.
+- Estados vazios úteis.
+- Feedbacks de sucesso e erro.
+- Botões e ações padronizados.
+- Dashboards com leitura rápida.
+- Navegação por permissões.
+- Telas densas, mas organizadas.
+- Componentes reutilizáveis para manter consistência.
 
-O NephroCore já possui múltiplos painéis:
+## Instalação Local
 
-- Dashboard enterprise por perfil.
-- Dashboard clínico.
-- Dashboard de sala de diálise.
-- Dashboard de monitoramento.
-- Dashboard de estoque.
-- Dashboard de farmácia.
-- Dashboard financeiro.
-- Dashboard SUS.
-- Dashboard TISS/convênios.
-- Dashboard de profissionais/escalas.
-- Dashboard de notificações.
-- Relatórios estratégicos.
-- Health check e métricas técnicas.
+Requisitos:
 
-O objetivo desses dashboards é entregar visão operacional e gerencial sem depender de extrações manuais. Isso é um diferencial competitivo importante para gestores clínicos e administrativos.
-
-## Comparação estratégica com NephroSys
-
-O NephroSys se posiciona como sistema de gestão clínica e administrativa para unidades de diálise, com controle desde cadastro/prontuário até faturamento e estoque, rastreabilidade da informação, acesso remoto, telemedicina, assinatura digital, SAE e integração TDMS.
-
-O NephroCore já caminha na mesma direção e, em alguns pontos arquiteturais, já nasce com uma base moderna:
-
-| Área | NephroCore na primeira entrega |
-| --- | --- |
-| Prontuário | Paciente, timeline, SOAP, documentos, prescrições, exames, diagnósticos e condições clínicas |
-| Sala de diálise | Sessões, máquinas, estações, agenda operacional, monitoramento, painel e indicadores |
-| Enfermagem | SAE, NANDA, NIC, NOC e checklists |
-| Faturamento | SUS, convênios, TISS, guias, lotes, glosas e dashboards |
-| Estoque | Lote, validade, FEFO, rastreabilidade, consumo por sessão e recall |
-| Segurança | RBAC, multiunidade, auditoria, policies, middlewares e storage privado |
-| Telemedicina/assinatura | Assinatura digital e portal do paciente como base para evolução |
-| Gestão | Dashboards, relatórios, financeiro, compras, escalas e administração |
-| Integração TDMS | Ainda planejada para etapa futura |
-
-O objetivo não é copiar a experiência de outro produto. O objetivo é entregar uma plataforma própria, moderna, auditável e adaptada à realidade operacional de clínicas renais, usando o NephroSys como referência de abrangência de mercado.
-
-## Arquitetura técnica
-
-### Stack principal
-
-- PHP 8.5+.
-- Laravel 13.
-- MySQL 8+.
-- Blade.
-- Tailwind CSS.
-- Vite.
-- JavaScript modular.
-- Spatie Laravel Permission.
-- PHPUnit 12.
-- Laravel Breeze como base de autenticação.
-- Sessões, cache e filas preparados para database ou Redis.
-
-### Organização do código
-
-| Caminho | Função |
-| --- | --- |
-| `app/Modules` | Domínios principais do sistema |
-| `app/Models` | Models legados/base compartilhada |
-| `app/Policies` | Regras de autorização |
-| `app/Http/Middleware` | Proteções transversais de request |
-| `app/Services` | Serviços compartilhados |
-| `app/Shared` | Suporte comum, DTOs, enums e helpers |
-| `routes/modules` | Rotas separadas por domínio |
-| `resources/views` | Telas Blade |
-| `resources/js` | JavaScript da interface |
-| `resources/css` | Estilos globais, variáveis e utilitários |
-| `database/migrations` | Estrutura do banco |
-| `database/seeders` | Dados iniciais e cenários de demonstração |
-| `tests` | Testes unitários e funcionais |
-| `docs` | Documentação complementar por módulo |
-
-### Números do projeto
-
-| Métrica | Valor local observado |
-| --- | --- |
-| Arquivos em `app/Modules` | 1151 |
-| Migrations | 63 |
-| Arquivos de teste | 64 |
-| Documentos em `docs` | 67 |
-| Rotas registradas | 1191 |
-
-Esses números mostram que a primeira entrega já é extensa e modularizada. O principal desafio da segunda etapa será consolidar qualidade, acabamento, homologação e integrações, e não começar a arquitetura do zero.
-
-### Padrões adotados
-
-- Controllers finos, deixando regra de negócio em services.
-- Form Requests para validação.
-- Policies para autorização.
-- Enums para estados e categorias.
-- DTOs para transporte estruturado de dados em módulos mais complexos.
-- Jobs para processamento assíncrono.
-- Observers para efeitos automáticos de domínio.
-- Seeders para cenários coerentes.
-- Testes funcionais cobrindo fluxos de ponta a ponta.
-- Migrations versionadas por domínio.
-
-## Instalação local
-
-Pré-requisitos:
-
-- PHP 8.5 ou superior.
-- Composer 2.
-- Node.js compatível com Vite 7.
-- NPM.
-- MySQL 8 ou compatível.
-- Extensões PHP usuais do Laravel.
+- PHP 8.3 ou superior.
+- Composer.
+- Node.js e npm.
+- MySQL.
+- Extensões PHP comuns para Laravel.
 
 Passos:
 
 ```bash
 composer install
-npm ci
+npm install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate
-php artisan db:seed --class=EnterpriseFinalSeeder --force
 npm run build
-php artisan nephrocore:system-check
-```
-
-Para preparar uma demonstração comercial:
-
-```bash
-php artisan nephrocore:demo-prepare
-php artisan nephrocore:system-check
-```
-
-O comando de demonstração prepara usuários e dados institucionais coerentes para apresentação. Ao final, ele mostra os perfis de acesso disponíveis no terminal.
-
-## Execução em desenvolvimento
-
-Servidor Laravel:
-
-```bash
 php artisan serve
 ```
 
-Vite em modo desenvolvimento:
+Configure o `.env` com as credenciais do banco:
 
-```bash
-npm run dev
+```env
+APP_NAME=NephroCore
+APP_ENV=local
+APP_DEBUG=false
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nephrocore
+DB_USERNAME=nephrocore
+DB_PASSWORD=nephrocore
 ```
 
-Fila:
+## Ambiente de Demonstração
+
+O projeto possui comando próprio para preparar um cenário de demonstração:
 
 ```bash
-php artisan queue:work --tries=3
+php artisan nephrocore:demo-prepare
 ```
 
-Scheduler:
+Credenciais demonstrativas documentadas:
 
-```bash
-php artisan schedule:work
-```
+| Perfil | E-mail |
+| --- | --- |
+| Administrador | `admin.demo@nephrocore.local` |
+| Médico | `medico.demo@nephrocore.local` |
+| Enfermagem | `enfermagem.demo@nephrocore.local` |
+| Faturamento | `faturamento.demo@nephrocore.local` |
+| Auditoria | `auditoria.demo@nephrocore.local` |
 
-Comando integrado definido no Composer:
-
-```bash
-composer run dev
-```
-
-Esse comando sobe servidor, fila, logs e Vite em paralelo.
-
-## Validação e qualidade
-
-Comandos recomendados antes de demonstração, entrega ou deploy:
-
-```bash
-php artisan optimize:clear
-php artisan nephrocore:system-check
-php artisan test
-npm run build
-composer audit
-```
-
-Validações opcionais:
-
-```bash
-./vendor/bin/pint
-php artisan route:list --except-vendor
-php artisan about
-```
-
-O teste automatizado é uma parte importante do projeto. Ele cobre fluxos de administração, autenticação, pacientes, portal, prontuário, diálise, SAE, faturamento, estoque, farmácia, financeiro, compras, permissões e dashboards.
-
-## Melhorias aplicadas nesta revisão
-
-Durante o pente fino desta etapa, foram feitos ajustes pequenos e seguros:
-
-- Correção de rótulos do enum `ClinicalAlertType` para português acentuado: `Exame crítico`, `Falta em sessão`, `Infecção` e `Medicação`.
-- Correção de texto de seed/demo para `Exame crítico aguardando revisão médica`.
-
-Essas alterações não mudam regra de negócio. Elas melhoram a apresentação da interface e deixam os textos clínicos consistentes com outros módulos que já usam acentuação.
-
-## Pontos fortes da primeira entrega
-
-- Cobertura funcional muito ampla para uma primeira fase.
-- Arquitetura modular em domínios.
-- Forte preocupação com RBAC, auditoria e multiunidade.
-- Boa base para rastreabilidade clínica, operacional e financeira.
-- Presença de testes automatizados para fluxos críticos.
-- Módulos de hemodiálise, SAE, estoque e faturamento já avançados.
-- Portal do paciente já iniciado.
-- Diagnóstico interno do sistema via comando e rotas de health.
-- Documentação complementar extensa em `docs`.
-
-## Pontos de atenção antes de produção
-
-Alguns pontos ainda precisam ser tratados ou homologados antes de considerar o sistema 100% finalizado:
-
-- Configurar produção com `APP_ENV=production` e `APP_DEBUG=false`.
-- Habilitar HTTPS e cookies seguros.
-- Revisar segredos e variáveis sensíveis fora do repositório.
-- Testar backup e restauração do banco.
-- Definir worker supervisionado para filas.
-- Definir cron real para scheduler.
-- Rodar `php artisan optimize` em produção.
-- Homologar faturamento TISS com operadoras reais.
-- Homologar SUS conforme cenário real da clínica.
-- Revisar LGPD, termos de acesso e política de retenção.
-- Validar assinatura digital conforme exigências jurídicas do uso real.
-- Concluir integrações externas planejadas.
-- Criar pipeline CI/CD.
-- Adicionar análise estática e cobertura de testes se necessário.
-- Revisar performance com volume real de pacientes, sessões e documentos.
-
-## Segunda etapa: plano para finalizar 100%
-
-A segunda etapa deve transformar a base funcional em produto final pronto para operação real, apresentação comercial robusta e possível implantação em produção.
-
-### 1. Acabamento funcional
-
-- Revisar fluxos de ponta a ponta com usuários reais.
-- Ajustar mensagens de erro, textos e microcopy.
-- Padronizar estados, badges e ações em telas.
-- Completar telas que ainda estejam mais técnicas do que comerciais.
-- Melhorar experiência em dashboards.
-- Refinar filtros, paginação e exportações.
-- Garantir que os principais fluxos possam ser demonstrados sem intervenção técnica.
-
-### 2. Homologação clínica
-
-- Revisar prontuário, SOAP, prescrições, exames e diagnósticos com profissionais de saúde.
-- Validar indicadores de hemodiálise e limites de alerta.
-- Revisar protocolos clínicos.
-- Validar SAE, NANDA, NIC e NOC com enfermagem.
-- Revisar checklists de sessão.
-- Confirmar bloqueios clínicos necessários.
-- Documentar responsabilidades de cada perfil profissional.
-
-### 3. Homologação de faturamento
-
-- Revisar APAC, BPA, competências e glosas SUS.
-- Validar geração e exportação conforme exigências reais.
-- Homologar TISS com operadoras.
-- Revisar XML, lotes, guias, autorizações e recursos de glosa.
-- Tratar particularidades de convênios locais.
-- Validar relatórios de receita e perdas por glosa.
-
-### 4. Integrações
-
-- Planejar integração com laboratórios para importação de exames.
-- Planejar integração com equipamentos/sistemas de diálise, incluindo caminho para TDMS ou alternativa equivalente.
-- Definir integração com assinatura digital conforme padrão desejado.
-- Avaliar envio de e-mail transacional.
-- Avaliar SMS/WhatsApp para comunicação operacional, se fizer sentido.
-- Planejar APIs externas com autenticação segura.
-
-### 5. Produção, DevOps e observabilidade
-
-- Criar pipeline CI/CD.
-- Executar testes automaticamente a cada alteração.
-- Adicionar análise estática.
-- Configurar ambiente de staging.
-- Configurar logs estruturados.
-- Configurar alertas externos.
-- Avaliar Redis e Horizon para filas.
-- Configurar backup automatizado.
-- Testar restauração de backup.
-- Monitorar `/health`.
-- Proteger `/system/health` e `/system/metrics`.
-- Documentar runbook de incidentes.
-
-### 6. Performance e escala
-
-- Testar listagens com volume realista.
-- Revisar índices de banco.
-- Medir queries lentas.
-- Garantir eager loading onde necessário.
-- Avaliar cache para dashboards.
-- Otimizar relatórios pesados.
-- Separar jobs demorados para fila.
-- Avaliar storage externo para documentos.
-
-### 7. Segurança e LGPD
-
-- Revisar papéis e permissões.
-- Revisar logs de auditoria.
-- Definir política de retenção de dados.
-- Garantir mínimo privilégio por perfil.
-- Validar acesso multiunidade.
-- Revisar exposição de dados sensíveis.
-- Criar termos e políticas do portal do paciente.
-- Validar trilhas de acesso a documentos.
-- Executar revisão de segurança antes do deploy.
-
-### 8. Demonstração comercial
-
-- Preparar cenário de demonstração com dados realistas.
-- Criar roteiro por perfil: gestor, médico, enfermagem, faturamento, estoque, auditoria e paciente.
-- Adicionar screenshots em `docs/screenshots`.
-- Preparar apresentação curta com diferenciais.
-- Comparar módulos com dores reais de clínicas de diálise.
-- Mostrar rastreabilidade de ponta a ponta: paciente, sessão, lote, consumo, faturamento e auditoria.
-
-## Roadmap resumido
-
-| Etapa | Status | Observação |
-| --- | --- | --- |
-| Base Laravel enterprise | Concluída | Laravel 13, autenticação, RBAC, multiunidade |
-| Núcleo clínico | Concluído na primeira entrega | Pacientes, prontuário, SOAP, exames, prescrições, documentos |
-| Hemodiálise | Concluído na primeira entrega | Sessões, sala, agenda, máquinas, indicadores e monitoramento |
-| SAE/enfermagem | Concluído na primeira entrega | SAE, NANDA, NIC, NOC e checklists |
-| Estoque/rastreabilidade | Concluído na primeira entrega | Lotes, FEFO, recall, consumo por sessão |
-| Farmácia | Concluído na primeira entrega | Dispensação, revisão e intervenção |
-| Financeiro | Concluído na primeira entrega | Caixa, DRE, relatórios e dashboards |
-| SUS/TISS | Funcional, pendente homologação externa | Precisa validar regras reais e integrações |
-| Portal do paciente | Base entregue | Pode evoluir para experiência mais completa |
-| Assinatura digital | Base entregue | Precisa validação jurídica/ICP quando aplicável |
-| TDMS/equipamentos | Planejado | Integração fica para etapa futura |
-| Produção/DevOps | Parcial | Precisa CI/CD, staging, monitoramento e hardening |
-| Produto final | Próximo mês | Foco em acabamento, homologação, segurança e performance |
-
-## Documentação complementar
-
-O diretório `docs` possui documentação por tema. Leituras principais:
-
-- `docs/FINAL_ARCHITECTURE.md`
-- `docs/PRODUCTION_CHECKLIST.md`
-- `docs/PRESENTATION_GUIDE.md`
-- `docs/SECURITY.md`
-- `docs/RBAC.md`
-- `docs/MULTIUNIT.md`
-- `docs/DASHBOARD.md`
-- `docs/DIALYSIS_ROOM_DASHBOARD.md`
-- `docs/HEMODIALYSIS_SESSIONS.md`
-- `docs/DIALYSIS_INDICATORS.md`
-- `docs/NURSING_SAE.md`
-- `docs/SUS_BILLING.md`
-- `docs/INSURANCE_TISS_BILLING.md`
-- `docs/INVENTORY_TRACEABILITY.md`
-- `docs/FINANCIAL_REPORTS.md`
-
-## Como explicar o projeto para o ChatGPT Plus
-
-Use este resumo como prompt inicial se quiser continuar a evolução em outro chat:
+Senha padrão da demonstração:
 
 ```text
-Estou construindo o NephroCore, um ERP médico enterprise para nefrologia e hemodiálise, inspirado na abrangência de mercado do NephroSys, mas com arquitetura moderna em Laravel 13.
-
-A primeira entrega já possui módulos de pacientes, prontuário, SOAP, timeline clínica, documentos, portal do paciente, prescrições, exames, diagnósticos, condições clínicas, hemodiálise, sala de diálise, máquinas, estações, agenda operacional, monitoramento, indicadores URR/Kt/V/UF, SAE, NANDA, NIC, NOC, checklists, protocolos clínicos, profissionais, escalas, estoque, lotes, FEFO, rastreabilidade, recall, farmácia clínica, consumo por sessão, compras, financeiro, SUS, TISS/convênios, glosas, auditoria, RBAC, multiunidade, notificações, dashboards, health check e métricas.
-
-Tecnicamente o sistema usa Laravel 13, PHP 8.5+, MySQL, Blade, Tailwind, Vite, Spatie Permission, arquitetura modular em app/Modules, policies, Form Requests, services, DTOs, jobs, observers, migrations, seeders e testes automatizados.
-
-O objetivo da segunda etapa é finalizar o produto no próximo mês, com foco em acabamento de UX, homologação clínica, homologação SUS/TISS, segurança/LGPD, performance, integrações externas, ambiente de produção, CI/CD, observabilidade, documentação comercial e roteiro de demonstração.
+DemoNephroCore123!
 ```
 
-## Status final desta entrega
+Para o usuário master local, use as variáveis:
 
-A primeira entrega está tecnicamente robusta para demonstração e evolução controlada. O sistema já possui muita funcionalidade real implementada e validada por testes, mas ainda deve ser tratado como uma versão de primeira entrega, não como produção final homologada.
+```env
+MASTER_USER_EMAIL=master@nephrocore.local
+MASTER_USER_PASSWORD=ChangeMe123!
+```
 
-O próximo passo do projeto é consolidar a segunda etapa: acabamento, homologação, integrações, segurança de produção, performance e validação com usuários reais.
+## Comandos Úteis
+
+```bash
+# Build de produção dos assets
+npm run build
+
+# Servidor local
+php artisan serve
+
+# Testes automatizados
+php artisan test
+
+# Formatação PHP
+php vendor/bin/pint
+
+# Diagnóstico interno
+php artisan nephrocore:system-check
+
+# Diagnóstico em JSON
+php artisan nephrocore:system-check --json
+
+# Preparar demo
+php artisan nephrocore:demo-prepare
+```
+
+## Validação Recomendada
+
+Antes de demonstração, entrega ou deploy controlado:
+
+```bash
+npm run build
+php artisan test
+php artisan nephrocore:system-check
+php artisan route:list --except-vendor
+```
+
+Smoke test funcional recomendado:
+
+- Login interno.
+- Dashboard principal.
+- Pacientes.
+- Prontuário de paciente.
+- Board de monitoramento HD.
+- Dashboard da sala HD.
+- Agenda operacional HD.
+- Estoque.
+- Financeiro.
+- Painel operacional em tempo real.
+- Portal do paciente.
+
+## Rotas Operacionais Relevantes
+
+| Área | Caminho |
+| --- | --- |
+| Login interno | `/login` |
+| Dashboard | `/admin/dashboard` |
+| Pacientes | `/admin/patients` |
+| Monitoramento HD | `/admin/dialysis/monitoring/board` |
+| Sala HD | `/admin/dialysis/room-dashboard` |
+| Agenda HD | `/admin/dialysis/schedule` |
+| Estoque | `/admin/inventory/dashboard` |
+| Financeiro | `/financial/dashboard` |
+| Painel operacional | `/operations/realtime-panel` |
+| Portal do paciente | `/portal/login` |
+| Health público | `/health` |
+
+## Qualidade
+
+O projeto possui suíte automatizada cobrindo os principais fluxos críticos:
+
+- Autenticação.
+- RBAC.
+- Administração.
+- Pacientes.
+- Portal do paciente.
+- Prontuário.
+- Documentos.
+- Exames.
+- Prescrições.
+- Hemodiálise.
+- Monitoramento.
+- Estoque.
+- Rastreabilidade.
+- Farmácia.
+- Faturamento.
+- SUS.
+- Financeiro.
+- Auditoria.
+- Assinatura digital.
+- Enfermagem.
+- Protocolos clínicos.
+- Painéis operacionais.
+
+Resultado local validado:
+
+```text
+Tests: 210 passed (1070 assertions)
+```
+
+## Manutenção
+
+Boas práticas para evoluir o sistema:
+
+- Não alterar schema sem migration revisada.
+- Não inserir regra de negócio em Blade.
+- Não duplicar validações em controller.
+- Não bypassar policies/RBAC.
+- Não expor documentos sensíveis em disco público.
+- Não registrar senhas, tokens ou payloads sensíveis em auditoria.
+- Preferir services para regras reutilizáveis.
+- Preferir Form Requests para validação.
+- Preferir componentes Blade para UI repetida.
+- Rodar testes antes de publicar alterações.
+
+## Roadmap Técnico
+
+Prioridades naturais para próximas etapas:
+
+- Homologação clínica com usuários reais.
+- Revisão visual por navegador em desktop e mobile.
+- Observabilidade de produção.
+- Pipeline CI/CD.
+- Hardening LGPD.
+- Backup e restore testados.
+- Supervisão de filas.
+- Monitoramento de jobs falhos.
+- Ambiente de staging.
+- Documentação de operação.
+- Guia comercial de demonstração.
+- Revisão de performance com dados volumosos.
+- Integrações externas conforme necessidade de operação.
+
+## Licença e Uso
+
+Este repositório representa um sistema especializado para operação de saúde. Antes de uso em produção, valide infraestrutura, segurança, conformidade legal, LGPD, backups, logs, auditoria, responsabilidades clínicas e homologação dos fluxos assistenciais.
+
+NephroCore: núcleo operacional para clínicas renais que precisam de organização, rastreabilidade e governança de verdade.

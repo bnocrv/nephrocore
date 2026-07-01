@@ -4,7 +4,7 @@
     </x-slot:actions>
 
     <section class="grid gap-5 xl:grid-cols-4">
-        <x-ui.stat-card label="Paciente" :value="$session->patient?->display_name ?? '-'" hint="Paciente em atendimento." tone="teal" />
+        <x-ui.stat-card label="Paciente" :value="$session->patient?->display_name ?? '-'" hint="Paciente em atendimento." tone="primary" />
         <x-ui.stat-card label="Status" :value="str($session->status)->replace('_', ' ')->title()" hint="Estado assistencial da sessao." tone="blue" />
         <x-ui.stat-card label="Peso pre/pos" :value="($session->pre_weight ?? '-').' / '.($session->post_weight ?? '-')" hint="Controle de ultrafiltracao." tone="amber" />
         <x-ui.stat-card label="Intercorrencias" :value="$session->incidents->count()" hint="Eventos registrados." tone="red" />

@@ -1,10 +1,64 @@
 <?php
-use App\Modules\Financial\Http\Controllers\{FinancialAccountController,FinancialCashFlowController,FinancialCategoryController,FinancialClosingController,FinancialComparativeAnalysisController,FinancialCostAnalysisController,FinancialCostCenterController,FinancialDashboardController,FinancialDreController,FinancialGlossAnalysisController,FinancialKpiController,FinancialReportController,FinancialReportRunController,FinancialReportTemplateController,FinancialRevenueAnalysisController,FinancialStrategicDashboardController,FinancialTransactionController};use Illuminate\Support\Facades\Route;
-Route::prefix('financial')->name('financial.')->group(function():void{Route::get('/',FinancialDashboardController::class)->name('index');Route::get('dashboard',FinancialDashboardController::class)->name('dashboard');Route::get('transactions',[FinancialTransactionController::class,'index'])->name('transactions.index');Route::get('transactions/create',[FinancialTransactionController::class,'create'])->name('transactions.create');Route::post('transactions',[FinancialTransactionController::class,'store'])->name('transactions.store');Route::get('transactions/{transaction}',[FinancialTransactionController::class,'show'])->name('transactions.show');Route::get('transactions/{transaction}/edit',[FinancialTransactionController::class,'edit'])->name('transactions.edit');Route::put('transactions/{transaction}',[FinancialTransactionController::class,'update'])->name('transactions.update');Route::patch('transactions/{transaction}/pay',[FinancialTransactionController::class,'pay'])->name('transactions.pay');Route::patch('transactions/{transaction}/receive',[FinancialTransactionController::class,'receive'])->name('transactions.receive');Route::patch('transactions/{transaction}/cancel',[FinancialTransactionController::class,'cancel'])->name('transactions.cancel');Route::get('accounts',[FinancialAccountController::class,'index'])->name('accounts.index');Route::get('accounts/create',[FinancialAccountController::class,'create'])->name('accounts.create');Route::post('accounts',[FinancialAccountController::class,'store'])->name('accounts.store');Route::get('cost-centers',[FinancialCostCenterController::class,'index'])->name('cost-centers.index');Route::get('categories',[FinancialCategoryController::class,'index'])->name('categories.index');Route::get('cash-flow',[FinancialCashFlowController::class,'index'])->name('cash-flow.index');Route::get('dre',[FinancialDreController::class,'index'])->name('dre.index');Route::post('dre/generate',[FinancialDreController::class,'generate'])->name('dre.generate');Route::post('closing/monthly',[FinancialClosingController::class,'monthly'])->name('closing.monthly');});
-Route::prefix('financial')->name('financial.')->group(function():void{
-Route::get('reports',[FinancialReportController::class,'index'])->name('reports.index');Route::get('reports/run',[FinancialReportController::class,'run'])->name('reports.run');Route::post('reports/run',[FinancialReportRunController::class,'store'])->name('reports.run.store');
-Route::get('reports/templates',[FinancialReportTemplateController::class,'index'])->name('reports.templates.index');Route::get('reports/templates/create',[FinancialReportTemplateController::class,'create'])->name('reports.templates.create');Route::post('reports/templates',[FinancialReportTemplateController::class,'store'])->name('reports.templates.store');Route::get('reports/templates/{template}',[FinancialReportTemplateController::class,'show'])->name('reports.templates.show');Route::get('reports/templates/{template}/edit',[FinancialReportTemplateController::class,'edit'])->name('reports.templates.edit');Route::put('reports/templates/{template}',[FinancialReportTemplateController::class,'update'])->name('reports.templates.update');
-Route::get('reports/runs',[FinancialReportRunController::class,'index'])->name('reports.runs.index');Route::get('reports/runs/{run}',[FinancialReportRunController::class,'show'])->name('reports.runs.show');Route::get('reports/runs/{run}/download',[FinancialReportRunController::class,'download'])->name('reports.runs.download');
-Route::get('strategic-dashboard',FinancialStrategicDashboardController::class)->name('strategic-dashboard');Route::get('kpis',[FinancialKpiController::class,'index'])->name('kpis.index');Route::post('kpis/generate-snapshot',[FinancialKpiController::class,'generate'])->name('kpis.generate');
-Route::get('analysis/costs',FinancialCostAnalysisController::class)->name('analysis.costs');Route::get('analysis/revenues',FinancialRevenueAnalysisController::class)->name('analysis.revenues');Route::get('analysis/glosses',FinancialGlossAnalysisController::class)->name('analysis.glosses');Route::get('analysis/comparative',FinancialComparativeAnalysisController::class)->name('analysis.comparative');
+
+use App\Modules\Financial\Http\Controllers\FinancialAccountController;
+use App\Modules\Financial\Http\Controllers\FinancialCashFlowController;
+use App\Modules\Financial\Http\Controllers\FinancialCategoryController;
+use App\Modules\Financial\Http\Controllers\FinancialClosingController;
+use App\Modules\Financial\Http\Controllers\FinancialComparativeAnalysisController;
+use App\Modules\Financial\Http\Controllers\FinancialCostAnalysisController;
+use App\Modules\Financial\Http\Controllers\FinancialCostCenterController;
+use App\Modules\Financial\Http\Controllers\FinancialDashboardController;
+use App\Modules\Financial\Http\Controllers\FinancialDreController;
+use App\Modules\Financial\Http\Controllers\FinancialGlossAnalysisController;
+use App\Modules\Financial\Http\Controllers\FinancialKpiController;
+use App\Modules\Financial\Http\Controllers\FinancialReportController;
+use App\Modules\Financial\Http\Controllers\FinancialReportRunController;
+use App\Modules\Financial\Http\Controllers\FinancialReportTemplateController;
+use App\Modules\Financial\Http\Controllers\FinancialRevenueAnalysisController;
+use App\Modules\Financial\Http\Controllers\FinancialStrategicDashboardController;
+use App\Modules\Financial\Http\Controllers\FinancialTransactionController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('financial')->name('financial.')->group(function (): void {
+    Route::get('/', FinancialDashboardController::class)->name('index');
+    Route::get('dashboard', FinancialDashboardController::class)->name('dashboard');
+    Route::get('transactions', [FinancialTransactionController::class, 'index'])->name('transactions.index');
+    Route::get('transactions/create', [FinancialTransactionController::class, 'create'])->name('transactions.create');
+    Route::post('transactions', [FinancialTransactionController::class, 'store'])->name('transactions.store');
+    Route::get('transactions/{transaction}', [FinancialTransactionController::class, 'show'])->name('transactions.show');
+    Route::get('transactions/{transaction}/edit', [FinancialTransactionController::class, 'edit'])->name('transactions.edit');
+    Route::put('transactions/{transaction}', [FinancialTransactionController::class, 'update'])->name('transactions.update');
+    Route::patch('transactions/{transaction}/pay', [FinancialTransactionController::class, 'pay'])->name('transactions.pay');
+    Route::patch('transactions/{transaction}/receive', [FinancialTransactionController::class, 'receive'])->name('transactions.receive');
+    Route::patch('transactions/{transaction}/cancel', [FinancialTransactionController::class, 'cancel'])->name('transactions.cancel');
+    Route::get('accounts', [FinancialAccountController::class, 'index'])->name('accounts.index');
+    Route::get('accounts/create', [FinancialAccountController::class, 'create'])->name('accounts.create');
+    Route::post('accounts', [FinancialAccountController::class, 'store'])->name('accounts.store');
+    Route::get('cost-centers', [FinancialCostCenterController::class, 'index'])->name('cost-centers.index');
+    Route::get('categories', [FinancialCategoryController::class, 'index'])->name('categories.index');
+    Route::get('cash-flow', [FinancialCashFlowController::class, 'index'])->name('cash-flow.index');
+    Route::get('dre', [FinancialDreController::class, 'index'])->name('dre.index');
+    Route::post('dre/generate', [FinancialDreController::class, 'generate'])->name('dre.generate');
+    Route::post('closing/monthly', [FinancialClosingController::class, 'monthly'])->name('closing.monthly');
+});
+Route::prefix('financial')->name('financial.')->group(function (): void {
+    Route::get('reports', [FinancialReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/run', [FinancialReportController::class, 'run'])->name('reports.run');
+    Route::post('reports/run', [FinancialReportRunController::class, 'store'])->name('reports.run.store');
+    Route::get('reports/templates', [FinancialReportTemplateController::class, 'index'])->name('reports.templates.index');
+    Route::get('reports/templates/create', [FinancialReportTemplateController::class, 'create'])->name('reports.templates.create');
+    Route::post('reports/templates', [FinancialReportTemplateController::class, 'store'])->name('reports.templates.store');
+    Route::get('reports/templates/{template}', [FinancialReportTemplateController::class, 'show'])->name('reports.templates.show');
+    Route::get('reports/templates/{template}/edit', [FinancialReportTemplateController::class, 'edit'])->name('reports.templates.edit');
+    Route::put('reports/templates/{template}', [FinancialReportTemplateController::class, 'update'])->name('reports.templates.update');
+    Route::get('reports/runs', [FinancialReportRunController::class, 'index'])->name('reports.runs.index');
+    Route::get('reports/runs/{run}', [FinancialReportRunController::class, 'show'])->name('reports.runs.show');
+    Route::get('reports/runs/{run}/download', [FinancialReportRunController::class, 'download'])->name('reports.runs.download');
+    Route::get('strategic-dashboard', FinancialStrategicDashboardController::class)->name('strategic-dashboard');
+    Route::get('kpis', [FinancialKpiController::class, 'index'])->name('kpis.index');
+    Route::post('kpis/generate-snapshot', [FinancialKpiController::class, 'generate'])->name('kpis.generate');
+    Route::get('analysis/costs', FinancialCostAnalysisController::class)->name('analysis.costs');
+    Route::get('analysis/revenues', FinancialRevenueAnalysisController::class)->name('analysis.revenues');
+    Route::get('analysis/glosses',FinancialGlossAnalysisController::class)->name('analysis.glosses');
+    Route::get('analysis/comparative',FinancialComparativeAnalysisController::class)->name('analysis.comparative');
 });

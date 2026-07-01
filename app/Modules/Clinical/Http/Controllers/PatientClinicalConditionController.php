@@ -47,7 +47,7 @@ class PatientClinicalConditionController extends Controller
     {
         $this->authorize('create', [PatientClinicalCondition::class, $patient]);
 
-        return view('pages.clinical.patients.conditions.create', $this->formData($patient, new PatientClinicalCondition()));
+        return view('pages.clinical.patients.conditions.create', $this->formData($patient, new PatientClinicalCondition));
     }
 
     public function store(StorePatientClinicalConditionRequest $request, Patient $patient, PatientClinicalConditionService $service): RedirectResponse

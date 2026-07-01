@@ -28,11 +28,38 @@ class PatientInsurance extends Model
         return ['valid_from' => 'date', 'valid_until' => 'date', 'is_primary' => 'boolean', 'active' => 'boolean', 'metadata' => 'array'];
     }
 
-    public function patient(): BelongsTo { return $this->belongsTo(Patient::class); }
-    public function provider(): BelongsTo { return $this->belongsTo(InsuranceProvider::class, 'insurance_provider_id'); }
-    public function plan(): BelongsTo { return $this->belongsTo(InsurancePlan::class, 'insurance_plan_id'); }
-    public function scopeActive(Builder $query): Builder { return $query->where('active', true)->where('status', PatientInsuranceStatus::Active->value); }
-    public function scopeExpiring(Builder $query, int $days = 30): Builder { return $query->whereNotNull('valid_until')->whereBetween('valid_until', [now(), now()->addDays($days)]); }
-    public function statusLabel(): string { return PatientInsuranceStatus::tryFrom((string) $this->status)?->label() ?? $this->status; }
-    public function getIsExpiredAttribute(): bool { return $this->valid_until?->isPast() ?? false; }
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Patient::class);
+    }
+
+    public function provider(): BelongsTo
+    {
+        return $this->belongsTo(InsuranceProvider::class, 'insurance_provider_id');
+    }
+
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(InsurancePlan::class, 'insurance_plan_id');
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('active', true)->where('status', PatientInsuranceStatus::Active->value);
+    }
+
+    public function scopeExpiring(Builder $query, int $days = 30): Builder
+    {
+        return $query->whereNotNull('valid_until')->whereBetween('valid_until', [now(), now()->addDays($days)]);
+    }
+
+    public function statusLabel(): string
+    {
+        return PatientInsuranceStatus::tryFrom((string) $this->status)?->label() ?? $this->status;
+    }
+
+    public function getIsExpiredAttribute(): bool
+    {
+        return $this->valid_until?->isPast() ?? false;
+    }
 }

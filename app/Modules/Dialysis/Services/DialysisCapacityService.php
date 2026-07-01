@@ -38,6 +38,7 @@ class DialysisCapacityService
     public function refreshRoomCapacity(DialysisRoom $room): DialysisRoom
     {
         $room->forceFill(['capacity' => $room->stations()->active()->count()])->save();
+
         return $room->refresh();
     }
 

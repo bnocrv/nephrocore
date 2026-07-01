@@ -17,7 +17,7 @@ class PermissionsSeeder extends Seeder
             $permission = Permission::query()
                 ->where('slug', $definition['name'])
                 ->orWhere('name', $definition['name'])
-                ->first() ?: new Permission();
+                ->first() ?: new Permission;
 
             $permission->forceFill([
                 'name' => $definition['name'],

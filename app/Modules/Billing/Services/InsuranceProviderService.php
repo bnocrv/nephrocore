@@ -14,6 +14,7 @@ class InsuranceProviderService
     {
         $provider = InsuranceProvider::query()->create($data + ['created_by' => $actor->id, 'updated_by' => $actor->id]);
         $this->auditLogger->success('insurance.provider_created', $provider, ['provider_id' => $provider->id, 'unit_id' => $provider->unit_id]);
+
         return $provider;
     }
 
@@ -22,6 +23,7 @@ class InsuranceProviderService
         $old = $provider->only(array_keys($data));
         $provider->fill($data + ['updated_by' => $actor->id])->save();
         $this->auditLogger->forModel($provider, 'insurance.provider_updated', $old, $provider->fresh()->only(array_keys($old)));
+
         return $provider->refresh();
     }
 
@@ -29,6 +31,7 @@ class InsuranceProviderService
     {
         $provider->forceFill(['active' => $active, 'updated_by' => $actor->id])->save();
         $this->auditLogger->success($active ? 'insurance.provider_activated' : 'insurance.provider_deactivated', $provider, ['provider_id' => $provider->id]);
+
         return $provider->refresh();
     }
 }

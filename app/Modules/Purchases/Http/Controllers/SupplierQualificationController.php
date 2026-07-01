@@ -18,12 +18,14 @@ class SupplierQualificationController extends Controller
     public function show(Request $request, InventorySupplier $supplier): View
     {
         $this->authorize('viewAny', PurchaseSupplierQualification::class);
+
         return view('pages.purchases.suppliers.qualification', ['supplier' => $supplier->load('qualifications'), 'statuses' => SupplierQualificationStatus::cases(), 'risks' => SupplierRiskLevel::cases()]);
     }
 
     public function store(StoreSupplierQualificationRequest $request, InventorySupplier $supplier, SupplierQualificationService $service): RedirectResponse
     {
         $service->qualify($supplier, $request->validated(), $request->user(), $request);
+
         return back()->with('success', 'Qualificação registrada.');
     }
 }

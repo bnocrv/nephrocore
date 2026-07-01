@@ -35,7 +35,9 @@ class InventoryMovementService
                     throw ValidationException::withMessages(['batch_id' => 'Lote descartado não pode voltar ao estoque.']);
                 }
                 $batch->increment('quantity_available', (float) $data['quantity']);
-                if (isset($data['unit_cost'])) $batch->forceFill(['unit_cost' => $data['unit_cost']])->save();
+                if (isset($data['unit_cost'])) {
+                    $batch->forceFill(['unit_cost' => $data['unit_cost']])->save();
+                }
                 $this->stock->refreshBatchStatus($batch);
             }
 
@@ -55,6 +57,7 @@ class InventoryMovementService
             if ($batch) {
                 $this->assertConsumableBatch($batch, (bool) ($data['override_expired'] ?? false), $type === InventoryMovementType::Disposal);
                 $this->decrementBatch($batch, (float) $data['quantity']);
+
                 return $this->createMovement($item, $batch, $data, $type, $actor, $request);
             }
 
@@ -150,7 +153,9 @@ class InventoryMovementService
 
     private function assertActive(InventoryItem $item): void
     {
-        if (! $item->active) throw ValidationException::withMessages(['item_id' => 'Item inativo não recebe movimentação.']);
+        if (! $item->active) {
+            throw ValidationException::withMessages(['item_id' => 'Item inativo não recebe movimentação.']);
+        }
     }
 
     private function assertConsumableBatch(InventoryBatch $batch, bool $overrideExpired, bool $allowDisposal = false): void

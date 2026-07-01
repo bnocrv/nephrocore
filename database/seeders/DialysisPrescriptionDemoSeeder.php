@@ -67,6 +67,7 @@ class DialysisPrescriptionDemoSeeder extends Seeder
     {
         $active = Schema::hasColumn('units', 'active') ? 'active' : (Schema::hasColumn('units', 'is_active') ? 'is_active' : null);
         $query = Unit::query();
+
         return $active ? $query->where($active, true)->first() : $query->first();
     }
 }

@@ -1,1 +1,43 @@
-<x-layouts.app title="Dispensação {{ $dispensation->dispensation_number }}" active="pharmacy"><div class="space-y-3"><section class="rounded bg-white p-4"><x-pharmacy.dispensation-status-badge :status="$dispensation->status" /><p class="mt-2 text-sm text-slate-600">{{ $dispensation->patient?->display_name }}</p></section><div class="grid gap-3">@foreach($dispensation->items as $item)<x-pharmacy.dispensation-item-card :item="$item" />@endforeach</div><div class="flex gap-2"><form method="POST" action="{{ route('pharmacy.dispensations.separate',$dispensation) }}">@csrf @method('PATCH')<button class="rounded bg-blue-700 px-3 py-2 text-sm text-white">Separar</button></form><form method="POST" action="{{ route('pharmacy.dispensations.dispense',$dispensation) }}">@csrf @method('PATCH')<button class="rounded bg-emerald-700 px-3 py-2 text-sm text-white">Dispensar</button></form><form method="POST" action="{{ route('pharmacy.dispensations.deliver',$dispensation) }}">@csrf @method('PATCH')<button class="rounded bg-slate-950 px-3 py-2 text-sm text-white">Entregar</button></form></div></div></x-layouts.app>
+<x-layouts.app title="Dispensação {{ $dispensation->dispensation_number }}" active="pharmacy">
+    <div class="space-y-5">
+        <x-ui.page-intro eyebrow="Dispensação" title="Dispensação {{ $dispensation->dispensation_number }}" description="{{ $dispensation->patient?->display_name ?? 'Paciente não informado' }}" icon="pill">
+            <x-pharmacy.dispensation-status-badge :status="$dispensation->status" />
+        </x-ui.page-intro>
+
+        <x-ui.card>
+            <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-950">Fluxo da dispensação</h2>
+                    <p class="mt-1 text-sm text-slate-500">Atualize a etapa sem sair da tela de conferência.</p>
+                </div>
+                <div class="nc-action-row">
+                    <form method="POST" action="{{ route('pharmacy.dispensations.separate', $dispensation) }}">
+                        @csrf
+                        @method('PATCH')
+                        <x-ui.button size="sm" variant="secondary" icon="package-check">Separar</x-ui.button>
+                    </form>
+                    <form method="POST" action="{{ route('pharmacy.dispensations.dispense', $dispensation) }}">
+                        @csrf
+                        @method('PATCH')
+                        <x-ui.button size="sm" icon="check">Dispensar</x-ui.button>
+                    </form>
+                    <form method="POST" action="{{ route('pharmacy.dispensations.deliver', $dispensation) }}">
+                        @csrf
+                        @method('PATCH')
+                        <x-ui.button size="sm" variant="dark" icon="send">Entregar</x-ui.button>
+                    </form>
+                </div>
+            </div>
+        </x-ui.card>
+
+        <div class="grid gap-3">
+            @forelse($dispensation->items as $item)
+                <x-pharmacy.dispensation-item-card :item="$item" />
+            @empty
+                <x-ui.card>
+                    <x-ui.empty-state icon="package-open" title="Sem itens" description="Nenhum item foi associado a esta dispensação." />
+                </x-ui.card>
+            @endforelse
+        </div>
+    </div>
+</x-layouts.app>

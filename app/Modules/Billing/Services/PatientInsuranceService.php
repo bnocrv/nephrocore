@@ -40,6 +40,7 @@ class PatientInsuranceService
             'action_url' => route('billing.patient-insurances.show', $insurance),
             'action_label' => 'Ver vínculo',
         ]);
+
         return $insurance->refresh();
     }
 
@@ -60,6 +61,7 @@ class PatientInsuranceService
             'visibility' => 'normal',
             'metadata' => $this->meta($insurance) + ['changed_fields' => array_keys($old)],
         ], $actor, $insurance->refresh());
+
         return $insurance->refresh();
     }
 
@@ -80,6 +82,7 @@ class PatientInsuranceService
                 'metadata' => $this->meta($insurance),
             ], $actor, $insurance);
         }
+
         return $insurance->refresh();
     }
 
@@ -87,6 +90,7 @@ class PatientInsuranceService
     {
         $insurance->forceFill(['active' => $active, 'status' => $active ? 'active' : 'inactive', 'is_primary' => $active ? $insurance->is_primary : false, 'updated_by' => $actor->id])->save();
         $this->auditLogger->success($active ? 'insurance.patient_link_activated' : 'insurance.patient_link_deactivated', $insurance, $this->meta($insurance));
+
         return $insurance->refresh();
     }
 

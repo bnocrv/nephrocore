@@ -13,15 +13,22 @@ use Illuminate\View\View;
 
 class MedicalAppointmentScheduleController extends Controller
 {
-    public function index(MedicalAppointmentSearchService $search): View { return view('pages.clinical.appointment-schedules.index', ['schedules' => $search->schedules(), 'professionals' => User::query()->active()->orderBy('first_name')->orderBy('last_name')->get()]); }
+    public function index(MedicalAppointmentSearchService $search): View
+    {
+        return view('pages.clinical.appointment-schedules.index', ['schedules' => $search->schedules(), 'professionals' => User::query()->active()->orderBy('first_name')->orderBy('last_name')->get()]);
+    }
+
     public function store(StoreMedicalAppointmentScheduleRequest $request, MedicalAppointmentScheduleService $service): RedirectResponse
     {
         $service->create($request->validated() + ['unit_id' => $request->validated('unit_id') ?: session('current_unit_id')], $request->user());
+
         return back()->with('success', 'Agenda profissional criada.');
     }
+
     public function update(StoreMedicalAppointmentScheduleRequest $request, MedicalAppointmentSchedule $schedule, MedicalAppointmentScheduleService $service): RedirectResponse
     {
         $service->update($schedule, $request->validated(), $request->user());
+
         return back()->with('success', 'Agenda atualizada.');
     }
 }

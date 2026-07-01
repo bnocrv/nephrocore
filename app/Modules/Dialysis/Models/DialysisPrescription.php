@@ -21,8 +21,9 @@ class DialysisPrescription extends Model
 {
     use Auditable, BelongsToUnit, SoftDeletes;
 
-    protected $fillable = ['uuid','unit_id','patient_id','medical_record_id','vascular_access_id','prescription_number','title','status','version','is_current','prescribed_at','valid_from','valid_until','reviewed_at','session_duration_minutes','sessions_per_week','dry_weight','target_ultrafiltration','blood_flow_rate','dialysate_flow_rate','dialyzer','dialyzer_surface_area','dialyzer_membrane','bloodline_type','sodium','potassium','calcium','bicarbonate','magnesium','glucose','dialysate_temperature','conductivity','anticoagulation_type','heparin_initial_dose','heparin_maintenance_dose','heparin_stop_before_end_minutes','anticoagulation_notes','nursing_instructions','medical_instructions','restrictions','clinical_alerts','requires_medical_review','finalized_at','finalized_by','cancelled_at','cancelled_by','cancellation_reason','metadata','created_by','updated_by'];
-    protected $appends = ['display_status','prescription_summary','bath_summary','anticoagulation_summary','is_valid_today'];
+    protected $fillable = ['uuid', 'unit_id', 'patient_id', 'medical_record_id', 'vascular_access_id', 'prescription_number', 'title', 'status', 'version', 'is_current', 'prescribed_at', 'valid_from', 'valid_until', 'reviewed_at', 'session_duration_minutes', 'sessions_per_week', 'dry_weight', 'target_ultrafiltration', 'blood_flow_rate', 'dialysate_flow_rate', 'dialyzer', 'dialyzer_surface_area', 'dialyzer_membrane', 'bloodline_type', 'sodium', 'potassium', 'calcium', 'bicarbonate', 'magnesium', 'glucose', 'dialysate_temperature', 'conductivity', 'anticoagulation_type', 'heparin_initial_dose', 'heparin_maintenance_dose', 'heparin_stop_before_end_minutes', 'anticoagulation_notes', 'nursing_instructions', 'medical_instructions', 'restrictions', 'clinical_alerts', 'requires_medical_review', 'finalized_at', 'finalized_by', 'cancelled_at', 'cancelled_by', 'cancellation_reason', 'metadata', 'created_by', 'updated_by'];
+
+    protected $appends = ['display_status', 'prescription_summary', 'bath_summary', 'anticoagulation_summary', 'is_valid_today'];
 
     protected static function booted(): void
     {
@@ -57,19 +58,65 @@ class DialysisPrescription extends Model
         ];
     }
 
-    public function patient(): BelongsTo { return $this->belongsTo(Patient::class); }
-    public function medicalRecord(): BelongsTo { return $this->belongsTo(ElectronicMedicalRecord::class, 'medical_record_id'); }
-    public function sessionApplications(): HasMany { return $this->hasMany(HemodialysisSessionPrescription::class); }
-    public function finalizedBy(): BelongsTo { return $this->belongsTo(User::class, 'finalized_by'); }
-    public function cancelledBy(): BelongsTo { return $this->belongsTo(User::class, 'cancelled_by'); }
-    public function createdBy(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
-    public function updatedBy(): BelongsTo { return $this->belongsTo(User::class, 'updated_by'); }
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Patient::class);
+    }
 
-    public function scopeCurrent(Builder $query): Builder { return $query->where('is_current', true); }
-    public function scopeActive(Builder $query): Builder { return $query->where('status', DialysisPrescriptionStatus::Active->value); }
-    public function scopeDraft(Builder $query): Builder { return $query->where('status', DialysisPrescriptionStatus::Draft->value); }
-    public function scopeExpired(Builder $query): Builder { return $query->whereNotNull('valid_until')->whereDate('valid_until', '<', today()); }
-    public function scopeRequiringReview(Builder $query): Builder { return $query->where('requires_medical_review', true); }
+    public function medicalRecord(): BelongsTo
+    {
+        return $this->belongsTo(ElectronicMedicalRecord::class, 'medical_record_id');
+    }
+
+    public function sessionApplications(): HasMany
+    {
+        return $this->hasMany(HemodialysisSessionPrescription::class);
+    }
+
+    public function finalizedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'finalized_by');
+    }
+
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function scopeCurrent(Builder $query): Builder
+    {
+        return $query->where('is_current', true);
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('status', DialysisPrescriptionStatus::Active->value);
+    }
+
+    public function scopeDraft(Builder $query): Builder
+    {
+        return $query->where('status', DialysisPrescriptionStatus::Draft->value);
+    }
+
+    public function scopeExpired(Builder $query): Builder
+    {
+        return $query->whereNotNull('valid_until')->whereDate('valid_until', '<', today());
+    }
+
+    public function scopeRequiringReview(Builder $query): Builder
+    {
+        return $query->where('requires_medical_review', true);
+    }
 
     public function displayStatus(): Attribute
     {
@@ -98,6 +145,6 @@ class DialysisPrescription extends Model
 
     public function snapshot(): array
     {
-        return $this->only(['prescription_number','version','session_duration_minutes','sessions_per_week','dry_weight','target_ultrafiltration','blood_flow_rate','dialysate_flow_rate','dialyzer','dialyzer_surface_area','dialyzer_membrane','bloodline_type','sodium','potassium','calcium','bicarbonate','magnesium','glucose','dialysate_temperature','conductivity','anticoagulation_type','heparin_initial_dose','heparin_maintenance_dose','heparin_stop_before_end_minutes','anticoagulation_notes','nursing_instructions','medical_instructions','restrictions','clinical_alerts']);
+        return $this->only(['prescription_number', 'version', 'session_duration_minutes', 'sessions_per_week', 'dry_weight', 'target_ultrafiltration', 'blood_flow_rate', 'dialysate_flow_rate', 'dialyzer', 'dialyzer_surface_area', 'dialyzer_membrane', 'bloodline_type', 'sodium', 'potassium', 'calcium', 'bicarbonate', 'magnesium', 'glucose', 'dialysate_temperature', 'conductivity', 'anticoagulation_type', 'heparin_initial_dose', 'heparin_maintenance_dose', 'heparin_stop_before_end_minutes', 'anticoagulation_notes', 'nursing_instructions', 'medical_instructions', 'restrictions', 'clinical_alerts']);
     }
 }

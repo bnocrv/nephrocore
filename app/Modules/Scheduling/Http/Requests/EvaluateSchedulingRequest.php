@@ -8,7 +8,11 @@ use Illuminate\Validation\Rule;
 
 class EvaluateSchedulingRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('scheduling_engine.evaluate') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('scheduling_engine.evaluate') ?? false;
+    }
+
     public function rules(): array
     {
         return [

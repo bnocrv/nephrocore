@@ -3,12 +3,13 @@
 namespace Tests\Feature\NursingSAE;
 
 use App\Modules\NursingSAE\Models\NursingSAERecord;
+use Database\Seeders\SecuritySeeder;
 
 class NursingSAERBACTest extends NursingSAETest
 {
     public function test_rbac_and_multiunit_are_respected(): void
     {
-        $this->seed(\Database\Seeders\SecuritySeeder::class);
+        $this->seed(SecuritySeeder::class);
         $unitId = $this->unit('SAE RBAC');
         $otherUnit = $this->unit('SAE Outra');
         $nurse = $this->user('nurse');

@@ -23,30 +23,35 @@ class PurchaseOrderController extends Controller
     public function index(Request $request, PurchaseSearchService $search): View
     {
         $this->authorize('viewAny', PurchaseOrder::class);
+
         return view('pages.purchases.orders.index', ['orders' => $search->orders($request->all()), 'statuses' => PurchaseOrderStatus::cases()]);
     }
 
     public function create(): View
     {
         $this->authorize('create', PurchaseOrder::class);
+
         return view('pages.purchases.orders.create', $this->form());
     }
 
     public function store(StorePurchaseOrderRequest $request, PurchaseOrderService $service): RedirectResponse
     {
         $order = $service->create($request->validated(), $request->user(), $request);
+
         return redirect()->route('purchases.orders.show', $order)->with('success', 'Pedido de compra criado.');
     }
 
     public function show(PurchaseOrder $order): View
     {
         $this->authorize('view', $order);
-        return view('pages.purchases.orders.show', ['order' => $order->load(['supplier','items.item','receipts.receiptItems.item'])]);
+
+        return view('pages.purchases.orders.show', ['order' => $order->load(['supplier', 'items.item', 'receipts.receiptItems.item'])]);
     }
 
     public function edit(PurchaseOrder $order): View
     {
         $this->authorize('update', $order);
+
         return view('pages.purchases.orders.edit', $this->form() + ['order' => $order->load('items.item')]);
     }
 
@@ -54,6 +59,7 @@ class PurchaseOrderController extends Controller
     {
         $this->authorize('update', $order);
         $service->update($order, $request->validated(), $request->user(), $request);
+
         return redirect()->route('purchases.orders.show', $order)->with('success', 'Pedido atualizado.');
     }
 
@@ -61,6 +67,7 @@ class PurchaseOrderController extends Controller
     {
         abort_unless($request->user()->hasPermission('purchase_orders.submit_approval'), 403);
         $service->submit($order, $request->user(), $request);
+
         return back()->with('success', 'Pedido enviado para aprovação.');
     }
 
@@ -68,6 +75,7 @@ class PurchaseOrderController extends Controller
     {
         abort_unless($request->user()->hasPermission('purchase_orders.approve'), 403);
         $service->approve($order, $request->user(), $request);
+
         return back()->with('success', 'Pedido aprovado.');
     }
 
@@ -75,6 +83,7 @@ class PurchaseOrderController extends Controller
     {
         abort_unless($request->user()->hasPermission('purchase_orders.cancel'), 403);
         $service->cancel($order, $request->user(), $request->string('reason')->toString(), $request);
+
         return back()->with('success', 'Pedido cancelado.');
     }
 
@@ -82,6 +91,7 @@ class PurchaseOrderController extends Controller
     {
         abort_unless($request->user()->hasPermission('purchase_orders.close'), 403);
         $service->close($order, $request->user(), $request);
+
         return back()->with('success', 'Pedido encerrado.');
     }
 

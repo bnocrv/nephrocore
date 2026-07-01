@@ -21,13 +21,12 @@ use App\Modules\Inventory\Enums\InventoryTraceReportType;
 use App\Modules\Inventory\Enums\InventoryUnitOfMeasure;
 use App\Modules\Inventory\Models\InventoryBatch;
 use App\Modules\Inventory\Models\InventoryBatchRecall;
-use App\Modules\Inventory\Models\InventoryBatchTraceEvent;
 use App\Modules\Inventory\Models\InventoryItem;
 use App\Modules\Inventory\Models\InventoryLocation;
 use App\Modules\Inventory\Services\InventoryBatchQuarantineService;
 use App\Modules\Inventory\Services\InventoryBatchRecallService;
-use App\Modules\Inventory\Services\InventoryBatchTraceReportService;
 use App\Modules\Inventory\Services\InventoryBatchTraceQueryService;
+use App\Modules\Inventory\Services\InventoryBatchTraceReportService;
 use App\Modules\Inventory\Services\InventoryConsumptionService;
 use App\Modules\Inventory\Services\InventoryMovementService;
 use Database\Seeders\SecuritySeeder;
@@ -42,9 +41,13 @@ class InventoryBatchTraceabilityTest extends TestCase
     use DatabaseTransactions;
 
     private int $unitId;
+
     private User $actor;
+
     private InventoryLocation $location;
+
     private InventoryItem $item;
+
     private InventoryBatch $batch;
 
     protected function setUp(): void
@@ -124,6 +127,7 @@ class InventoryBatchTraceabilityTest extends TestCase
     private function hdSession(): HemodialysisSession
     {
         $patient = Patient::query()->create(['unit_id' => $this->unitId, 'full_name' => 'Paciente Rastro', 'registration_number' => 'TRACE-'.uniqid(), 'birth_date' => now()->subYears(55), 'gender' => PatientGender::Female->value, 'status' => PatientStatus::Active->value, 'active' => true, 'lgpd_consent' => true]);
+
         return HemodialysisSession::query()->create(['unit_id' => $this->unitId, 'patient_id' => $patient->id, 'session_number' => 'HD-TRACE-'.uniqid(), 'session_date' => today(), 'shift' => HemodialysisSessionShift::Morning->value, 'status' => HemodialysisSessionStatus::InProgress->value, 'session_type' => HemodialysisSessionType::Routine->value]);
     }
 
@@ -133,14 +137,20 @@ class InventoryBatchTraceabilityTest extends TestCase
         $role = Role::query()->where('name', $roleName)->firstOrFail();
         $user->syncRoles([$role->name]);
         $user->legacyRoles()->syncWithoutDetaching([$role->id]);
+
         return $user->refresh();
     }
 
     private function unitData(string $name): array
     {
         $data = ['name' => $name, 'created_at' => now(), 'updated_at' => now()];
-        if (Schema::hasColumn('units', 'is_active')) $data['is_active'] = true;
-        if (Schema::hasColumn('units', 'active')) $data['active'] = true;
+        if (Schema::hasColumn('units', 'is_active')) {
+            $data['is_active'] = true;
+        }
+        if (Schema::hasColumn('units', 'active')) {
+            $data['active'] = true;
+        }
+
         return $data;
     }
 }

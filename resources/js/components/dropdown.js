@@ -7,7 +7,8 @@ export function setupDropdowns() {
             return;
         }
 
-        trigger.addEventListener('click', () => {
+        trigger.addEventListener('click', (event) => {
+            event.preventDefault();
             const expanded = trigger.getAttribute('aria-expanded') === 'true';
             trigger.setAttribute('aria-expanded', String(!expanded));
             panel.toggleAttribute('hidden', expanded);

@@ -18,6 +18,7 @@ use Database\Seeders\SecuritySeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ClinicalProtocolEngineTest extends TestCase
@@ -77,12 +78,25 @@ class ClinicalProtocolEngineTest extends TestCase
     private function unitData(string $name): array
     {
         $data = ['name' => $name, 'created_at' => now(), 'updated_at' => now()];
-        if (Schema::hasColumn('units', 'uuid')) $data['uuid'] = (string) \Illuminate\Support\Str::uuid();
-        if (Schema::hasColumn('units', 'code')) $data['code'] = 'U'.random_int(1000, 9999);
-        if (Schema::hasColumn('units', 'document')) $data['document'] = (string) random_int(10000000000000, 99999999999999);
-        if (Schema::hasColumn('units', 'organization_id')) $data['organization_id'] = DB::table('organizations')->insertGetId(['uuid' => (string) \Illuminate\Support\Str::uuid(), 'legal_name' => $name, 'trade_name' => $name, 'document' => (string) random_int(10000000000000, 99999999999999), 'created_at' => now(), 'updated_at' => now()]);
-        if (Schema::hasColumn('units', 'clinic_id')) $data['clinic_id'] = DB::table('clinics')->insertGetId(['uuid' => (string) \Illuminate\Support\Str::uuid(), 'organization_id' => $data['organization_id'], 'legal_name' => $name, 'trade_name' => $name, 'document' => (string) random_int(10000000000000, 99999999999999), 'created_at' => now(), 'updated_at' => now()]);
-        if (Schema::hasColumn('units', 'active')) $data['active'] = true;
+        if (Schema::hasColumn('units', 'uuid')) {
+            $data['uuid'] = (string) Str::uuid();
+        }
+        if (Schema::hasColumn('units', 'code')) {
+            $data['code'] = 'U'.random_int(1000, 9999);
+        }
+        if (Schema::hasColumn('units', 'document')) {
+            $data['document'] = (string) random_int(10000000000000, 99999999999999);
+        }
+        if (Schema::hasColumn('units', 'organization_id')) {
+            $data['organization_id'] = DB::table('organizations')->insertGetId(['uuid' => (string) Str::uuid(), 'legal_name' => $name, 'trade_name' => $name, 'document' => (string) random_int(10000000000000, 99999999999999), 'created_at' => now(), 'updated_at' => now()]);
+        }
+        if (Schema::hasColumn('units', 'clinic_id')) {
+            $data['clinic_id'] = DB::table('clinics')->insertGetId(['uuid' => (string) Str::uuid(), 'organization_id' => $data['organization_id'], 'legal_name' => $name, 'trade_name' => $name, 'document' => (string) random_int(10000000000000, 99999999999999), 'created_at' => now(), 'updated_at' => now()]);
+        }
+        if (Schema::hasColumn('units', 'active')) {
+            $data['active'] = true;
+        }
+
         return $data;
     }
 }

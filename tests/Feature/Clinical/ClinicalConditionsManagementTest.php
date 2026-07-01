@@ -28,6 +28,7 @@ class ClinicalConditionsManagementTest extends TestCase
     use DatabaseTransactions;
 
     private User $doctor;
+
     private Patient $patient;
 
     protected function setUp(): void

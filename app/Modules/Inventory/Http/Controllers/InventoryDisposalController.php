@@ -14,6 +14,7 @@ class InventoryDisposalController extends Controller
     public function dispose(DisposeInventoryBatchRequest $request, InventoryBatch $batch, InventoryDisposalService $service): RedirectResponse
     {
         $service->dispose($batch, (float) $request->validated('quantity'), InventoryDisposalReason::from($request->validated('disposal_reason')), $request->user(), $request, $request->validated());
+
         return back()->with('success', 'Descarte registrado com movimento e rastreabilidade.');
     }
 }

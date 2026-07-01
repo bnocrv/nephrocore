@@ -34,7 +34,9 @@ class NursingChecklistTest extends TestCase
     use DatabaseTransactions;
 
     private User $nurse;
+
     private int $unitId;
+
     private Patient $patient;
 
     protected function setUp(): void
@@ -168,12 +170,24 @@ class NursingChecklistTest extends TestCase
     private function unitData(string $name): array
     {
         $data = ['name' => $name, 'created_at' => now(), 'updated_at' => now()];
-        if (Schema::hasColumn('units', 'uuid')) $data['uuid'] = (string) Str::uuid();
-        if (Schema::hasColumn('units', 'code')) $data['code'] = 'NCL'.random_int(100, 999);
-        if (Schema::hasColumn('units', 'legal_name')) $data['legal_name'] = $name;
-        if (Schema::hasColumn('units', 'tax_id')) $data['tax_id'] = (string) random_int(10000000000000, 99999999999999);
-        if (Schema::hasColumn('units', 'active')) $data['active'] = true;
-        if (Schema::hasColumn('units', 'is_active')) $data['is_active'] = true;
+        if (Schema::hasColumn('units', 'uuid')) {
+            $data['uuid'] = (string) Str::uuid();
+        }
+        if (Schema::hasColumn('units', 'code')) {
+            $data['code'] = 'NCL'.random_int(100, 999);
+        }
+        if (Schema::hasColumn('units', 'legal_name')) {
+            $data['legal_name'] = $name;
+        }
+        if (Schema::hasColumn('units', 'tax_id')) {
+            $data['tax_id'] = (string) random_int(10000000000000, 99999999999999);
+        }
+        if (Schema::hasColumn('units', 'active')) {
+            $data['active'] = true;
+        }
+        if (Schema::hasColumn('units', 'is_active')) {
+            $data['is_active'] = true;
+        }
 
         return $data;
     }

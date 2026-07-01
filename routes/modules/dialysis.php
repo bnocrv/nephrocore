@@ -1,13 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\Dialysis\DialysisScheduleController;
-use App\Modules\Dialysis\Http\Controllers\DialysisPrescriptionController;
 use App\Modules\Dialysis\Http\Controllers\AdequacyReportController;
-use App\Modules\Dialysis\Http\Controllers\DialysisIndicatorController;
 use App\Modules\Dialysis\Http\Controllers\DialysisFacilityController;
+use App\Modules\Dialysis\Http\Controllers\DialysisIndicatorController;
 use App\Modules\Dialysis\Http\Controllers\DialysisMachineController;
 use App\Modules\Dialysis\Http\Controllers\DialysisMachineEventController;
 use App\Modules\Dialysis\Http\Controllers\DialysisMachineMaintenanceController;
+use App\Modules\Dialysis\Http\Controllers\DialysisPrescriptionController;
 use App\Modules\Dialysis\Http\Controllers\DialysisRoomController;
 use App\Modules\Dialysis\Http\Controllers\DialysisRoomDashboardController;
 use App\Modules\Dialysis\Http\Controllers\DialysisSectorController;
@@ -17,19 +17,19 @@ use App\Modules\Dialysis\Http\Controllers\HemodialysisMonitoringAlertController;
 use App\Modules\Dialysis\Http\Controllers\HemodialysisMonitoringBoardController;
 use App\Modules\Dialysis\Http\Controllers\HemodialysisMonitoringController;
 use App\Modules\Dialysis\Http\Controllers\HemodialysisMonitoringSimulationController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleBlockController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleBoardController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleCapacityController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleOccurrenceController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleTemplateController;
 use App\Modules\Dialysis\Http\Controllers\HemodialysisSessionController;
 use App\Modules\Dialysis\Http\Controllers\HemodialysisSessionIncidentController;
 use App\Modules\Dialysis\Http\Controllers\HemodialysisSessionMeasurementController;
+use App\Modules\Dialysis\Http\Controllers\HemodialysisShiftController;
 use App\Modules\Dialysis\Http\Controllers\PatientAdequacyController;
 use App\Modules\Dialysis\Http\Controllers\SessionPrescriptionApplicationController;
 use App\Modules\Inventory\Http\Controllers\InventorySessionConsumptionController;
-use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleController;
-use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleBoardController;
-use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleCapacityController;
-use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleOccurrenceController;
-use App\Modules\Dialysis\Http\Controllers\HemodialysisShiftController;
-use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleTemplateController;
-use App\Modules\Dialysis\Http\Controllers\HemodialysisScheduleBlockController;
 use App\Modules\NursingChecklists\Http\Controllers\DialysisSessionChecklistController;
 use Illuminate\Support\Facades\Route;
 
@@ -75,8 +75,8 @@ Route::prefix('dialysis')->name('dialysis.')->middleware('module.access:dialysis
     Route::post('schedule/occurrences/{occurrence}/generate-session', [HemodialysisScheduleOccurrenceController::class, 'generateSession'])->middleware('permission:hemodialysis_schedule.generate_session')->name('schedule.occurrences.generate-session');
     Route::post('schedule/occurrences/{occurrence}/cancel', [HemodialysisScheduleOccurrenceController::class, 'cancel'])->middleware('permission:hemodialysis_schedule.cancel')->name('schedule.occurrences.cancel');
     Route::post('schedule/occurrences/{occurrence}/reschedule', [HemodialysisScheduleOccurrenceController::class, 'reschedule'])->middleware('permission:hemodialysis_schedule.reschedule')->name('schedule.occurrences.reschedule');
-    Route::resource('shifts', HemodialysisShiftController::class)->only(['index','create','store','edit','update'])->middleware('permission:hemodialysis_shifts.view');
-    Route::resource('schedule-templates', HemodialysisScheduleTemplateController::class)->parameters(['schedule-templates' => 'template'])->only(['index','create','store','show','edit','update'])->middleware('permission:hemodialysis_schedule.view');
+    Route::resource('shifts', HemodialysisShiftController::class)->only(['index', 'create', 'store', 'edit', 'update'])->middleware('permission:hemodialysis_shifts.view');
+    Route::resource('schedule-templates', HemodialysisScheduleTemplateController::class)->parameters(['schedule-templates' => 'template'])->only(['index', 'create', 'store', 'show', 'edit', 'update'])->middleware('permission:hemodialysis_schedule.view');
     Route::get('schedule-blocks', [HemodialysisScheduleBlockController::class, 'index'])->middleware('permission:hemodialysis_schedule_blocks.view')->name('schedule-blocks.index');
     Route::post('schedule-blocks', [HemodialysisScheduleBlockController::class, 'store'])->middleware('permission:hemodialysis_schedule_blocks.manage')->name('schedule-blocks.store');
     Route::put('schedule-blocks/{block}', [HemodialysisScheduleBlockController::class, 'update'])->middleware('permission:hemodialysis_schedule_blocks.manage')->name('schedule-blocks.update');

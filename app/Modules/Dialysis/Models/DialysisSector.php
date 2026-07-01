@@ -17,6 +17,7 @@ class DialysisSector extends Model
     use Auditable, BelongsToUnit, SoftDeletes;
 
     protected $fillable = ['uuid', 'unit_id', 'name', 'code', 'description', 'sector_type', 'active', 'sort_order', 'metadata', 'created_by', 'updated_by'];
+
     protected $appends = ['display_type'];
 
     protected static function booted(): void
@@ -29,11 +30,30 @@ class DialysisSector extends Model
         return ['active' => 'boolean', 'metadata' => 'array'];
     }
 
-    public function rooms(): HasMany { return $this->hasMany(DialysisRoom::class, 'sector_id'); }
-    public function stations(): HasMany { return $this->hasMany(DialysisStation::class, 'sector_id'); }
-    public function scopeActive(Builder $query): Builder { return $query->where('active', true); }
-    public function scopeBySector(Builder $query, int $sectorId): Builder { return $query->whereKey($sectorId); }
-    public function scopeOperational(Builder $query): Builder { return $query->active(); }
+    public function rooms(): HasMany
+    {
+        return $this->hasMany(DialysisRoom::class, 'sector_id');
+    }
+
+    public function stations(): HasMany
+    {
+        return $this->hasMany(DialysisStation::class, 'sector_id');
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('active', true);
+    }
+
+    public function scopeBySector(Builder $query, int $sectorId): Builder
+    {
+        return $query->whereKey($sectorId);
+    }
+
+    public function scopeOperational(Builder $query): Builder
+    {
+        return $query->active();
+    }
 
     public function displayType(): Attribute
     {

@@ -21,6 +21,7 @@ class HemodialysisSessionStartService
         if (! in_array($session->status, [HemodialysisSessionStatus::Scheduled->value, HemodialysisSessionStatus::Waiting->value], true)) {
             throw ValidationException::withMessages(['status' => 'Apenas sessões agendadas ou aguardando podem ser iniciadas.']);
         }
+
         return DB::transaction(function () use ($session, $data, $actor, $request): HemodialysisSession {
             $session->loadMissing(['patient', 'station', 'machine']);
             $this->validation->patient($session->patient);
@@ -32,6 +33,7 @@ class HemodialysisSessionStartService
             $session->forceFill($data + ['status' => HemodialysisSessionStatus::InProgress->value, 'started_at' => $data['started_at'] ?? now(), 'started_by' => $actor->id, 'updated_by' => $actor->id])->save();
             $this->sessions->audit('hemodialysis_session.started', $session, [], $request);
             $this->sessions->timelineEvent($session, 'Sessão HD iniciada', 'info', $actor, $request);
+
             return $session->refresh();
         });
     }

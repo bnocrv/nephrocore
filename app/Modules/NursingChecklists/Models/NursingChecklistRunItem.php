@@ -14,8 +14,9 @@ class NursingChecklistRunItem extends Model
 {
     use Auditable;
 
-    protected $fillable = ['uuid','checklist_run_id','template_item_id','value','checked','status','notes','completed_at','completed_by','metadata'];
-    protected $appends = ['display_status','is_critical_failure','is_required_pending'];
+    protected $fillable = ['uuid', 'checklist_run_id', 'template_item_id', 'value', 'checked', 'status', 'notes', 'completed_at', 'completed_by', 'metadata'];
+
+    protected $appends = ['display_status', 'is_critical_failure', 'is_required_pending'];
 
     protected static function booted(): void
     {
@@ -27,9 +28,20 @@ class NursingChecklistRunItem extends Model
         return ['checked' => 'boolean', 'completed_at' => 'datetime', 'metadata' => 'array'];
     }
 
-    public function checklistRun(): BelongsTo { return $this->belongsTo(NursingChecklistRun::class, 'checklist_run_id'); }
-    public function templateItem(): BelongsTo { return $this->belongsTo(NursingChecklistTemplateItem::class, 'template_item_id'); }
-    public function completedBy(): BelongsTo { return $this->belongsTo(User::class, 'completed_by'); }
+    public function checklistRun(): BelongsTo
+    {
+        return $this->belongsTo(NursingChecklistRun::class, 'checklist_run_id');
+    }
+
+    public function templateItem(): BelongsTo
+    {
+        return $this->belongsTo(NursingChecklistTemplateItem::class, 'template_item_id');
+    }
+
+    public function completedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'completed_by');
+    }
 
     public function displayStatus(): Attribute
     {

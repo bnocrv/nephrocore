@@ -7,10 +7,10 @@
 
         <div class="flex items-center justify-between gap-4">
             <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-600">
-                <input name="remember" type="checkbox" value="1" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500">
+                <input name="remember" type="checkbox" value="1" class="rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                 Manter conectado
             </label>
-            <a href="{{ route('password.request') }}" class="text-sm font-semibold text-teal-700 hover:text-teal-800">Recuperar senha</a>
+            <a href="{{ route('password.request') }}" class="text-sm font-semibold text-blue-700 hover:text-blue-900">Recuperar senha</a>
         </div>
 
         <x-ui.button class="w-full" icon="shield-check">Entrar com segurança</x-ui.button>

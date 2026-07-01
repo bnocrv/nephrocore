@@ -29,7 +29,7 @@ class DialysisRoomKpiService
         $criticalEvents = HemodialysisSessionIncident::query()->forCurrentUnit()->whereIn('status', [HemodialysisIncidentStatus::Open->value, HemodialysisIncidentStatus::Monitoring->value, HemodialysisIncidentStatus::Referred->value])->whereHas('session', fn ($q) => $q->whereDate('session_date', $date)->when($roomId, fn ($q) => $q->where('room_id', $roomId))->when($shift, fn ($q) => $q->where('shift', $shift)));
 
         return [
-            'occupancy' => ['label' => 'Ocupação atual', 'value' => $totalStations > 0 ? round(($inProgress / $totalStations) * 100) . '%' : '0%', 'raw' => $totalStations > 0 ? round(($inProgress / $totalStations) * 100, 1) : 0],
+            'occupancy' => ['label' => 'Ocupação atual', 'value' => $totalStations > 0 ? round(($inProgress / $totalStations) * 100).'%' : '0%', 'raw' => $totalStations > 0 ? round(($inProgress / $totalStations) * 100, 1) : 0],
             'sessions_in_progress' => ['label' => 'Sessões em andamento', 'value' => $inProgress, 'raw' => $inProgress],
             'free_stations' => ['label' => 'Cadeiras livres', 'value' => max(0, $totalStations - $inProgress), 'raw' => max(0, $totalStations - $inProgress)],
             'machines_in_use' => ['label' => 'Máquinas em uso', 'value' => DialysisMachine::query()->forCurrentUnit()->when($roomId, fn ($q) => $q->where('room_id', $roomId))->where('status', DialysisMachineStatus::InUse->value)->count(), 'raw' => null],

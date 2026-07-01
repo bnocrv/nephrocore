@@ -8,7 +8,11 @@ use Illuminate\Validation\Rule;
 
 class StoreMedicalAppointmentBlockRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('medical_appointment_blocks.manage') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('medical_appointment_blocks.manage') ?? false;
+    }
+
     public function rules(): array
     {
         return [

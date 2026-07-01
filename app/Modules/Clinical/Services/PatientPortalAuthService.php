@@ -6,6 +6,9 @@ use App\Modules\Clinical\Models\PatientPortalAccount;
 use App\Modules\Compliance\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
 
 class PatientPortalAuthService
@@ -36,6 +39,71 @@ class PatientPortalAuthService
         Auth::guard('patient')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+    }
+
+    public function sendResetLink(string $email, Request $request): void
+    {
+        $account = PatientPortalAccount::query()
+            ->where('email', $email)
+            ->where('active', true)
+            ->first();
+
+        if (! $account) {
+            $this->auditLogger->info('patient_portal.password_reset_requested_unknown', null, [
+                'email_hash' => hash('sha256', mb_strtolower($email)),
+            ], $request);
+
+            return;
+        }
+
+        $token = Password::broker('patients_portal')->createToken($account);
+        $account->forceFill([
+            'metadata' => array_merge($account->metadata ?? [], [
+                'last_password_reset_url' => route('patient-portal.password.reset', $token, false),
+                'last_password_reset_requested_at' => now()->toIso8601String(),
+            ]),
+        ])->save();
+
+        $this->auditLogger->info('patient_portal.password_reset_requested', $account, $this->meta($account), $request);
+    }
+
+    public function resetPassword(array $data, Request $request): PatientPortalAccount
+    {
+        $account = PatientPortalAccount::query()
+            ->where('email', $data['email'])
+            ->where('active', true)
+            ->first();
+
+        if (! $account || ! Password::broker('patients_portal')->tokenExists($account, $data['token'])) {
+            $this->auditLogger->blocked('patient_portal.password_reset_invalid', $account, [
+                'email_hash' => hash('sha256', mb_strtolower((string) ($data['email'] ?? ''))),
+            ], $request);
+
+            throw ValidationException::withMessages(['email' => 'Token inválido, expirado ou conta inativa.']);
+        }
+
+        $account->forceFill([
+            'password' => Hash::make($data['password']),
+            'password_changed_at' => now(),
+            'metadata' => array_diff_key($account->metadata ?? [], array_flip([
+                'last_password_reset_url',
+                'last_password_reset_requested_at',
+            ])),
+        ])->save();
+
+        Password::broker('patients_portal')->deleteToken($account);
+        $this->auditLogger->success('patient_portal.password_reset_completed', $account, $this->meta($account), $request);
+
+        return $account->refresh();
+    }
+
+    public function resetPasswordRules(): array
+    {
+        return [
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'confirmed', PasswordRule::min(10)->letters()->mixedCase()->numbers()],
+        ];
     }
 
     private function meta(PatientPortalAccount $account): array

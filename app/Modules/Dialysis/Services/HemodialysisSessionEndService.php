@@ -23,6 +23,7 @@ class HemodialysisSessionEndService
         if ($session->status !== HemodialysisSessionStatus::InProgress->value) {
             throw ValidationException::withMessages(['status' => 'Apenas sessões em andamento podem ser encerradas.']);
         }
+
         return DB::transaction(function () use ($session, $data, $actor, $request): HemodialysisSession {
             $this->checklists->requireCompletedForEnd($session);
             $postWeight = $data['post_weight'] ?? $session->post_weight;
@@ -38,6 +39,7 @@ class HemodialysisSessionEndService
             if ($session->has_critical_event) {
                 $this->notifications->notifyPermission('hemodialysis_sessions.view', ['title' => 'Sessão HD encerrada com evento crítico', 'message' => $session->patient->display_name, 'category' => 'dialysis', 'severity' => 'critical', 'unit_id' => $session->unit_id, 'metadata' => $this->sessions->meta($session)]);
             }
+
             return $session->refresh();
         });
     }

@@ -20,7 +20,7 @@
         </div>
 
         <div class="grid gap-4 lg:grid-cols-3">
-            <x-ui.card title="UF Rate"><x-dialysis.uf-rate-safety-indicator :rate="$indicator?->uf_rate_ml_h" :post-weight="$indicator?->post_weight_kg"/><p class="mt-3 text-sm text-slate-600">Limite preparado: 13 ml/h/kg.</p></x-ui.card>
+            <x-ui.card title="UF Rate"><x-dialysis.uf-rate-safety-indicator :rate="$indicator?->uf_rate_ml_h" :post-weight="$indicator?->post_weight_kg"/><p class="mt-3 text-sm text-slate-600">Limite de referência: 13 ml/h/kg.</p></x-ui.card>
             <x-ui.card title="Tempo efetivo"><p class="text-2xl font-semibold text-slate-950">{{ $indicator?->effective_duration_minutes ?? '—' }} min</p><p class="mt-1 text-sm text-slate-500">{{ $indicator?->time_efficiency_percent ? $indicator->time_efficiency_percent.'%' : 'Eficiência pendente' }}</p></x-ui.card>
             <x-ui.card title="Fluxo sanguíneo"><p class="text-2xl font-semibold text-slate-950">{{ $indicator?->blood_flow_achieved_avg_ml_min ?? '—' }}</p><p class="mt-1 text-sm text-slate-500">Prescrito {{ $indicator?->blood_flow_prescribed_ml_min ?? '—' }} ml/min</p></x-ui.card>
         </div>

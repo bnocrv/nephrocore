@@ -78,6 +78,7 @@ class PatientDocumentPolicy
                 || $user->activeUnits()->where('units.id', $unitId)->exists();
         } catch (\Throwable) {
             app(AuditLogger::class)->blocked('patient_documents.access_blocked', null, ['unit_id' => $unitId], request());
+
             return false;
         }
     }

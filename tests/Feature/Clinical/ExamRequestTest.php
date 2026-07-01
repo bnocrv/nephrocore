@@ -8,7 +8,6 @@ use App\Modules\Clinical\Enums\ExamAttachmentType;
 use App\Modules\Clinical\Enums\ExamCategory;
 use App\Modules\Clinical\Enums\ExamRequestPriority;
 use App\Modules\Clinical\Models\ExamCatalogItem;
-use App\Modules\Clinical\Models\ExamRequestItem;
 use App\Modules\Clinical\Models\Patient;
 use App\Modules\Clinical\Services\ExamRequestItemService;
 use App\Modules\Clinical\Services\ExamRequestService;
@@ -30,7 +29,9 @@ class ExamRequestTest extends TestCase
     use DatabaseTransactions;
 
     private User $doctor;
+
     private Patient $patient;
+
     private int $unitId;
 
     protected function setUp(): void
@@ -104,6 +105,7 @@ class ExamRequestTest extends TestCase
         $user = User::factory()->create(['role' => $roleName, 'active' => true, 'is_active' => true]);
         $role = Role::query()->where('name', $roleName)->firstOrFail();
         $user->assignRole($role);
+
         return $user;
     }
 }

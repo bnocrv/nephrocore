@@ -70,8 +70,12 @@ class MedicalSoapNotePolicy
 
     private function sameUnit(User $user, mixed $unitId): bool
     {
-        if ($user->isMaster() || ! $unitId) return true;
-        if (! session('current_unit_id')) return $this->belongsToUnit($user, $unitId);
+        if ($user->isMaster() || ! $unitId) {
+            return true;
+        }
+        if (! session('current_unit_id')) {
+            return $this->belongsToUnit($user, $unitId);
+        }
 
         return (int) session('current_unit_id') === (int) $unitId || $this->belongsToUnit($user, $unitId);
     }

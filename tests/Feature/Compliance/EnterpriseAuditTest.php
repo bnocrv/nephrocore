@@ -5,11 +5,11 @@ namespace Tests\Feature\Compliance;
 use App\Models\Security\Role;
 use App\Models\User;
 use App\Modules\Compliance\Models\AuditLog;
+use App\Services\Security\MasterProtectionService;
 use App\Services\Security\UserAdministrationService;
 use Database\Seeders\MasterUserSeeder;
 use Database\Seeders\SecuritySeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -59,7 +59,7 @@ class EnterpriseAuditTest extends TestCase
         $master = User::query()->where('email', config('nephrocore.master.email'))->firstOrFail();
 
         try {
-            app(\App\Services\Security\MasterProtectionService::class)->assertCanDeactivate($master, $master);
+            app(MasterProtectionService::class)->assertCanDeactivate($master, $master);
         } catch (\Throwable) {
             //
         }

@@ -21,6 +21,6 @@ class AuditLogService
             'request' => $request,
             'status' => str_contains($action, 'blocked') ? 'blocked' : (str_contains($action, 'failed') ? 'failed' : 'success'),
             'severity' => str_contains($action, 'blocked') || str_contains($action, 'failed') ? 'warning' : 'info',
-        ]) ?? new AuditLog();
+        ]) ?? new AuditLog;
     }
 }

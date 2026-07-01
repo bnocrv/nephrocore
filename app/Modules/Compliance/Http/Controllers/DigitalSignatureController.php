@@ -30,12 +30,13 @@ class DigitalSignatureController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('pages.compliance.digital-signatures.index', ['signatureRequests' => $signatureRequests, 'statuses' => DigitalSignatureStatus::cases(), 'types' => DigitalSignatureType::cases(), 'filters' => $request->only(['status','signature_type'])]);
+        return view('pages.compliance.digital-signatures.index', ['signatureRequests' => $signatureRequests, 'statuses' => DigitalSignatureStatus::cases(), 'types' => DigitalSignatureType::cases(), 'filters' => $request->only(['status', 'signature_type'])]);
     }
 
     public function create(): View
     {
         $this->authorize('create', DigitalSignatureRequest::class);
+
         return view('pages.compliance.digital-signatures.create', ['types' => DigitalSignatureType::cases()]);
     }
 
@@ -44,12 +45,14 @@ class DigitalSignatureController extends Controller
         $this->authorize('create', DigitalSignatureRequest::class);
         $signable = $resolver->resolve($request->validated('signable_type'), $request->validated('signable_id'));
         $signatureRequest = $service->prepare($signable, $request->validated(), $request->user(), $request);
+
         return redirect()->route('compliance.digital-signatures.show', $signatureRequest)->with('success', 'Solicitação de assinatura preparada.');
     }
 
     public function show(DigitalSignatureRequest $digitalSignature): View
     {
         $this->authorize('view', $digitalSignature);
+
         return view('pages.compliance.digital-signatures.show', ['signatureRequest' => $digitalSignature->load('patient', 'medicalRecord', 'signer', 'requestedBy', 'signedDocuments')]);
     }
 
@@ -57,6 +60,7 @@ class DigitalSignatureController extends Controller
     {
         $this->authorize('sign', $digitalSignature);
         $service->sign($digitalSignature, $request->user(), $request->validated(), $request);
+
         return back()->with('success', 'Registro assinado e manifesto gerado.');
     }
 
@@ -64,6 +68,7 @@ class DigitalSignatureController extends Controller
     {
         $this->authorize('reject', $digitalSignature);
         $service->reject($digitalSignature, $request->validated('reason'), $request->user(), $request);
+
         return back()->with('warning', 'Solicitação de assinatura rejeitada.');
     }
 
@@ -71,6 +76,7 @@ class DigitalSignatureController extends Controller
     {
         $this->authorize('cancel', $digitalSignature);
         $service->cancel($digitalSignature, $request->validated('reason'), $request->user(), $request);
+
         return back()->with('warning', 'Solicitação de assinatura cancelada.');
     }
 }

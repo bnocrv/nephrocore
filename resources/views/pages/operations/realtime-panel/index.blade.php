@@ -1,13 +1,13 @@
 <x-layouts.app title="Painel operacional em tempo real" active="operations" :breadcrumbs="[['label' => 'Operação'], ['label' => 'Painel real-time']]">
     <x-slot:actions>
         <x-operations.live-refresh-indicator :updated-at="$payload['last_updated_at']" />
-        <button type="button" class="inline-flex items-center gap-2 rounded-[var(--nc-radius-sm)] bg-slate-950 px-3 py-2 text-sm font-semibold text-white" data-refresh-now>
+        <button type="button" class="inline-flex h-10 items-center gap-2 rounded-[var(--nc-radius-sm)] bg-[var(--nc-primary)] px-3 py-2 text-sm font-semibold text-white shadow-[var(--nc-shadow-xs)] hover:bg-[var(--nc-primary-strong)]" data-refresh-now>
             <x-ui.icon name="refresh-cw" size="16" /> Atualizar
         </button>
     </x-slot:actions>
 
     <div data-operations-panel data-url="{{ route('operations.realtime-panel.data') }}" data-refresh-seconds="{{ $payload['settings']['refresh_seconds'] ?? 30 }}" class="space-y-5">
-        <div class="flex flex-col gap-3 rounded-[var(--nc-radius-md)] border border-slate-200 bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="nc-card flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
                 <p class="text-sm font-semibold text-slate-500">{{ $payload['unit']['name'] }}</p>
                 <p class="mt-1 text-base text-slate-700">{{ $payload['status']['description'] }}</p>

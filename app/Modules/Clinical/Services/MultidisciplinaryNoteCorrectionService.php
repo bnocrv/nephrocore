@@ -31,8 +31,8 @@ class MultidisciplinaryNoteCorrectionService
 
         return DB::transaction(function () use ($original, $data, $actor, $request): MultidisciplinaryNote {
             $payload = array_merge($original->only([
-                'episode_id','discipline','title','confidentiality_level','subjective_summary','objective_findings','assessment','plan',
-                'professional_notes','structured_data','is_important','requires_follow_up','follow_up_at','follow_up_reason','metadata',
+                'episode_id', 'discipline', 'title', 'confidentiality_level', 'subjective_summary', 'objective_findings', 'assessment', 'plan',
+                'professional_notes', 'structured_data', 'is_important', 'requires_follow_up', 'follow_up_at', 'follow_up_reason', 'metadata',
             ]), $data);
 
             $correction = $this->noteService->createDraft($original->patient, $payload, $actor, $request);

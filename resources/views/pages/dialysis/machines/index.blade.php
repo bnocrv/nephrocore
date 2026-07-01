@@ -1,7 +1,7 @@
 <x-layouts.app title="Máquinas HD" active="dialysis">
     <div class="space-y-6">
         <header class="flex flex-wrap items-end justify-between gap-3">
-            <div><p class="text-xs font-semibold uppercase text-slate-500">Controle técnico-operacional</p><h1 class="mt-1 text-2xl font-semibold text-slate-950">Máquinas de hemodiálise</h1><p class="mt-1 text-sm text-slate-500">Status, manutenção, calibração, localização e preparo para TDMS futuro.</p></div>
+            <div><p class="text-xs font-semibold uppercase text-slate-500">Controle técnico-operacional</p><h1 class="mt-1 text-2xl font-semibold text-slate-950">Máquinas de hemodiálise</h1><p class="mt-1 text-sm text-slate-500">Status, manutenção, calibração, localização e suporte de integração.</p></div>
             <div class="flex gap-2"><x-ui.button :href="route('dialysis.machines.maintenance')" variant="secondary" icon="wrench">Manutenção</x-ui.button><x-ui.button :href="route('dialysis.machines.create')" icon="plus">Nova máquina</x-ui.button></div>
         </header>
         <div class="grid gap-4 md:grid-cols-3 xl:grid-cols-6">

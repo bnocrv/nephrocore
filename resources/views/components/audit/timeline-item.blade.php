@@ -1,7 +1,7 @@
 @props(['log'])
 
 <div class="flex gap-3 rounded-[var(--nc-radius-sm)] border border-slate-200 bg-white p-4">
-    <span class="mt-1 flex size-9 items-center justify-center rounded-full bg-teal-50 text-teal-700 ring-1 ring-teal-100">
+    <span class="mt-1 flex size-9 items-center justify-center rounded-full bg-cyan-50 text-cyan-800 ring-1 ring-cyan-100">
         <x-ui.icon name="activity" size="16" />
     </span>
     <div class="min-w-0 flex-1">

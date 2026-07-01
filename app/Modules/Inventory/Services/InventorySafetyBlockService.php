@@ -42,7 +42,9 @@ class InventorySafetyBlockService
 
     public function release(InventoryBatch $batch, User $actor, string $reason, ?Request $request = null): InventoryBatch
     {
-        if (blank($reason)) throw ValidationException::withMessages(['reason' => 'Liberação de lote exige justificativa.']);
+        if (blank($reason)) {
+            throw ValidationException::withMessages(['reason' => 'Liberação de lote exige justificativa.']);
+        }
 
         return DB::transaction(function () use ($batch, $actor, $reason, $request): InventoryBatch {
             InventorySafetyBlock::query()->where('batch_id', $batch->id)->where('status', InventorySafetyBlockStatus::Active->value)->update(['status' => InventorySafetyBlockStatus::Released->value, 'released_at' => now(), 'released_by' => $actor->id, 'release_reason' => $reason]);
@@ -50,6 +52,7 @@ class InventorySafetyBlockService
             $batch->forceFill(['status' => $status->value, 'updated_by' => $actor->id])->save();
             $this->trace->register($batch, InventoryBatchTraceEventType::Released, ['quantity' => $batch->quantity_available, 'description' => $reason], $actor);
             $this->audit->critical('inventory.safety_block_released', $batch, ['batch_id' => $batch->id, 'unit_id' => $batch->unit_id, 'reason' => $reason], $request);
+
             return $batch->refresh();
         });
     }

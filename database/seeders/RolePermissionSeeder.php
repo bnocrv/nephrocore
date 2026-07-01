@@ -5,8 +5,8 @@ namespace Database\Seeders;
 use App\Models\Security\Permission;
 use App\Models\Security\Role;
 use App\Shared\Support\RbacMatrix;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\PermissionRegistrar;
 
 class RolePermissionSeeder extends Seeder
@@ -21,10 +21,10 @@ class RolePermissionSeeder extends Seeder
                 ? Permission::query()->get()
                 : Permission::query()->whereIn('name', $definition['permissions'])->get();
             $schedulePermissions = match ($slug) {
-                'administrator' => ['hemodialysis_schedule.view','hemodialysis_schedule.board','hemodialysis_schedule.manage','hemodialysis_schedule.generate','hemodialysis_schedule.confirm','hemodialysis_schedule.cancel','hemodialysis_schedule.reschedule','hemodialysis_schedule.generate_session','hemodialysis_shifts.view','hemodialysis_shifts.manage','hemodialysis_schedule_blocks.view','hemodialysis_schedule_blocks.manage'],
-                'doctor' => ['hemodialysis_schedule.view','hemodialysis_schedule.board'],
-                'nurse' => ['hemodialysis_schedule.view','hemodialysis_schedule.board','hemodialysis_schedule.confirm','hemodialysis_schedule.generate_session'],
-                'operator' => ['hemodialysis_schedule.view','hemodialysis_schedule.board','hemodialysis_schedule.manage','hemodialysis_schedule.cancel','hemodialysis_schedule.reschedule','hemodialysis_shifts.view','hemodialysis_schedule_blocks.view'],
+                'administrator' => ['hemodialysis_schedule.view', 'hemodialysis_schedule.board', 'hemodialysis_schedule.manage', 'hemodialysis_schedule.generate', 'hemodialysis_schedule.confirm', 'hemodialysis_schedule.cancel', 'hemodialysis_schedule.reschedule', 'hemodialysis_schedule.generate_session', 'hemodialysis_shifts.view', 'hemodialysis_shifts.manage', 'hemodialysis_schedule_blocks.view', 'hemodialysis_schedule_blocks.manage'],
+                'doctor' => ['hemodialysis_schedule.view', 'hemodialysis_schedule.board'],
+                'nurse' => ['hemodialysis_schedule.view', 'hemodialysis_schedule.board', 'hemodialysis_schedule.confirm', 'hemodialysis_schedule.generate_session'],
+                'operator' => ['hemodialysis_schedule.view', 'hemodialysis_schedule.board', 'hemodialysis_schedule.manage', 'hemodialysis_schedule.cancel', 'hemodialysis_schedule.reschedule', 'hemodialysis_shifts.view', 'hemodialysis_schedule_blocks.view'],
                 'auditor' => ['hemodialysis_schedule.view'],
                 default => [],
             };

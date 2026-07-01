@@ -29,11 +29,21 @@ class ClinicalProfileSummaryService
         $alerts = $this->alerts->forPatient($patient);
 
         $badges = collect();
-        if ($conditions->contains('requires_isolation', true)) $badges->push(['label' => 'Isolamento', 'tone' => 'red']);
-        if ($conditions->contains('condition_type', ClinicalConditionType::Anticoagulation->value)) $badges->push(['label' => 'Anticoagulação', 'tone' => 'amber']);
-        if ($conditions->where('is_chronic', true)->isNotEmpty()) $badges->push(['label' => 'Condição crônica', 'tone' => 'blue']);
-        if ($allergies->where('severity', 'anaphylactic')->isNotEmpty()) $badges->push(['label' => 'Alergia crítica', 'tone' => 'red']);
-        if ($risks->contains('risk_factor_type', RiskFactorType::Immunosuppression->value)) $badges->push(['label' => 'Imunossupressão', 'tone' => 'violet']);
+        if ($conditions->contains('requires_isolation', true)) {
+            $badges->push(['label' => 'Isolamento', 'tone' => 'red']);
+        }
+        if ($conditions->contains('condition_type', ClinicalConditionType::Anticoagulation->value)) {
+            $badges->push(['label' => 'Anticoagulação', 'tone' => 'amber']);
+        }
+        if ($conditions->where('is_chronic', true)->isNotEmpty()) {
+            $badges->push(['label' => 'Condição crônica', 'tone' => 'blue']);
+        }
+        if ($allergies->where('severity', 'anaphylactic')->isNotEmpty()) {
+            $badges->push(['label' => 'Alergia crítica', 'tone' => 'red']);
+        }
+        if ($risks->contains('risk_factor_type', RiskFactorType::Immunosuppression->value)) {
+            $badges->push(['label' => 'Imunossupressão', 'tone' => 'violet']);
+        }
 
         return [
             'conditions' => $conditions,

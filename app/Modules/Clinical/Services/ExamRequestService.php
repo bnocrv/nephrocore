@@ -39,6 +39,7 @@ class ExamRequestService
             ]);
             $this->audit('exam_requests.created', $examRequest, [], $request);
             $this->timelineEvent($examRequest, 'Solicitação de exames criada', 'info', $actor, $request);
+
             return $examRequest->refresh();
         });
     }
@@ -51,6 +52,7 @@ class ExamRequestService
         $old = $examRequest->only(array_keys($data));
         $examRequest->fill($data + ['updated_by' => $actor->id])->save();
         $this->audit('exam_requests.updated', $examRequest, $old, $request);
+
         return $examRequest->refresh();
     }
 
@@ -71,6 +73,7 @@ class ExamRequestService
             if (in_array($examRequest->priority, [ExamRequestPriority::Urgent->value, ExamRequestPriority::Emergency->value], true)) {
                 $this->notifications->notifyPermission('exam_requests.view', ['title' => 'Exame urgente solicitado', 'message' => $examRequest->patient->display_name.' - '.$examRequest->request_number, 'category' => 'clinical', 'severity' => $examRequest->priority === 'emergency' ? 'critical' : 'warning', 'unit_id' => $examRequest->unit_id, 'metadata' => $this->meta($examRequest), 'action_url' => route('clinical.patients.medical-record.exams.show', [$examRequest->patient_id, $examRequest])]);
             }
+
             return $examRequest->refresh();
         });
     }
@@ -82,6 +85,7 @@ class ExamRequestService
         $this->audit('exam_requests.cancelled', $examRequest, [], $request);
         $this->timelineEvent($examRequest, 'Solicitação de exames cancelada', 'warning', $actor, $request);
         $this->notifications->notifyPermission('exam_requests.view', ['title' => 'Pedido de exame cancelado', 'message' => $examRequest->patient->display_name.' - '.$examRequest->request_number, 'category' => 'clinical', 'severity' => 'warning', 'unit_id' => $examRequest->unit_id, 'metadata' => $this->meta($examRequest)]);
+
         return $examRequest->refresh();
     }
 
@@ -91,12 +95,14 @@ class ExamRequestService
         if ($latest && ! $latest->isOpen()) {
             throw ValidationException::withMessages(['medical_record_id' => 'Prontuário bloqueado ou fechado não aceita nova solicitação de exames.']);
         }
+
         return $latest ?: ElectronicMedicalRecord::query()->create(['unit_id' => $patient->unit_id, 'patient_id' => $patient->id, 'record_number' => $patient->medical_record_number ?: $patient->registration_number, 'status' => 'open', 'opened_at' => now()]);
     }
 
     public function createMedicalRecordEntry(ExamRequest $examRequest, User $actor, bool $critical): MedicalRecordEntry
     {
         $examRequest->loadMissing('items');
+
         return MedicalRecordEntry::query()->create([
             'unit_id' => $examRequest->unit_id,
             'patient_id' => $examRequest->patient_id,
@@ -117,7 +123,7 @@ class ExamRequestService
 
     public function audit(string $event, ExamRequest $examRequest, array $old = [], ?Request $request = null): void
     {
-        $this->auditLogger->log(['event' => $event, 'auditable' => $examRequest, 'old_values' => $old, 'new_values' => $examRequest->only(['status','priority','requested_at','resulted_at']), 'metadata' => $this->meta($examRequest), 'request' => $request]);
+        $this->auditLogger->log(['event' => $event, 'auditable' => $examRequest, 'old_values' => $old, 'new_values' => $examRequest->only(['status', 'priority', 'requested_at', 'resulted_at']), 'metadata' => $this->meta($examRequest), 'request' => $request]);
     }
 
     public function timelineEvent(ExamRequest $examRequest, string $title, string $severity, User $actor, ?Request $request = null): void

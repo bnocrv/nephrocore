@@ -34,7 +34,7 @@
             @forelse ($logs as $log)
                 <tr class="transition hover:bg-slate-50/80">
                     <td class="px-5 py-4">
-                        <a href="{{ route('compliance.audit-logs.show', $log) }}" class="font-semibold text-slate-950 hover:text-teal-700">{{ $log->description }}</a>
+                        <a href="{{ route('compliance.audit-logs.show', $log) }}" class="font-semibold text-slate-950 hover:text-cyan-800">{{ $log->description }}</a>
                         <p class="mt-1 text-xs text-slate-500">{{ $log->event }}</p>
                     </td>
                     <td class="px-5 py-4 text-sm text-slate-600">{{ $log->user?->email ?? 'Sistema' }}</td>

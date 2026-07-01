@@ -18,6 +18,7 @@ class InventoryBatchRecallItemController extends Controller
     {
         $this->authorize('update', $recall);
         $service->addBatch($recall, InventoryBatch::findOrFail($request->validated('batch_id')), $request->user(), $request);
+
         return back()->with('success', 'Lote vinculado ao recall.');
     }
 
@@ -26,6 +27,7 @@ class InventoryBatchRecallItemController extends Controller
         $this->authorize('quarantine', $item->recall);
         $service->quarantine($item->batch, $request->user(), $request->string('reason')->toString() ?: 'Recall '.$item->recall_id);
         $item->update(['status' => 'quarantined', 'quarantined_quantity' => $item->batch->quantity_available, 'updated_by' => $request->user()->id]);
+
         return back()->with('success', 'Lote em quarentena.');
     }
 
@@ -34,6 +36,7 @@ class InventoryBatchRecallItemController extends Controller
         $this->authorize('dispose', $item->recall);
         $service->dispose($item->batch, $request->user(), $request->string('reason')->toString() ?: 'Descarte por recall '.$item->recall_id);
         $item->update(['status' => 'disposed', 'disposed_quantity' => $item->affected_quantity, 'updated_by' => $request->user()->id]);
+
         return back()->with('success', 'Lote descartado.');
     }
 
@@ -42,6 +45,7 @@ class InventoryBatchRecallItemController extends Controller
         $this->authorize('release', $item->recall);
         $service->release($item->batch, $request->user(), $request->string('reason')->toString() ?: 'Liberação de recall '.$item->recall_id);
         $item->update(['status' => 'released', 'updated_by' => $request->user()->id]);
+
         return back()->with('success', 'Lote liberado.');
     }
 }

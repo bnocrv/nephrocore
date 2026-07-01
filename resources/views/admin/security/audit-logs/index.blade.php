@@ -1,7 +1,7 @@
 <x-layouts.admin title="Auditoria">
     <form method="GET" class="mb-5 flex max-w-md gap-2">
         <input name="action" value="{{ $action }}" placeholder="Filtrar por acao"
-               class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-100">
+               class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-cyan-700 focus:ring-2 focus:ring-cyan-100">
         <button class="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Filtrar</button>
     </form>
 

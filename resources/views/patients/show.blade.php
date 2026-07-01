@@ -9,7 +9,7 @@
     <section class="mb-5 grid gap-4 lg:grid-cols-[320px_1fr]">
         <x-ui.card>
             <div class="flex items-center gap-4">
-                <div class="grid h-20 w-20 place-items-center rounded-lg bg-teal-50 text-xl font-bold text-teal-700">
+                <div class="grid h-20 w-20 place-items-center rounded-lg bg-blue-50 text-xl font-bold text-blue-700">
                     {{ strtoupper(substr($patient->display_name, 0, 2)) }}
                 </div>
                 <div>
@@ -49,7 +49,7 @@
     <div class="mb-5 flex flex-wrap gap-2">
         @foreach ($tabs as $key => $label)
             <a href="{{ route('admin.base.patients.show', [$patient, 'tab' => $key]) }}"
-               class="rounded-md px-3 py-2 text-sm font-semibold {{ $tab === $key ? 'bg-teal-600 text-white' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' }}">
+               class="rounded-md px-3 py-2 text-sm font-semibold {{ $tab === $key ? 'bg-cyan-700 text-white' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' }}">
                 {{ $label }}
             </a>
         @endforeach
@@ -71,7 +71,7 @@
                 ] as $field => $label)
                     <div>
                         <label class="text-sm font-medium text-slate-700" for="{{ $field }}">{{ $label }}</label>
-                        <textarea id="{{ $field }}" name="{{ $field }}" rows="3" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-100">{{ old($field, $patient->medicalRecord?->{$field}) }}</textarea>
+                        <textarea id="{{ $field }}" name="{{ $field }}" rows="3" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-cyan-700 focus:ring-2 focus:ring-blue-100">{{ old($field, $patient->medicalRecord?->{$field}) }}</textarea>
                     </div>
                 @endforeach
                 <div class="flex justify-end"><x-ui.button>Salvar prontuario</x-ui.button></div>
@@ -93,7 +93,7 @@
                     </x-ui.select>
                     <div>
                         <label class="text-sm font-medium text-slate-700" for="content">Conteudo</label>
-                        <textarea id="content" name="content" rows="6" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-100"></textarea>
+                        <textarea id="content" name="content" rows="6" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-cyan-700 focus:ring-2 focus:ring-blue-100"></textarea>
                     </div>
                     <x-ui.button>Registrar evolucao</x-ui.button>
                 </form>
@@ -132,10 +132,10 @@
                     </x-ui.select>
                     <div>
                         <label class="text-sm font-medium text-slate-700" for="message">Mensagem</label>
-                        <textarea id="message" name="message" rows="5" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-100"></textarea>
+                        <textarea id="message" name="message" rows="5" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-cyan-700 focus:ring-2 focus:ring-blue-100"></textarea>
                     </div>
                     <label class="inline-flex items-center gap-2 text-sm text-slate-700">
-                        <input type="checkbox" name="is_active" value="1" checked class="rounded border-slate-300 text-teal-600">
+                        <input type="checkbox" name="is_active" value="1" checked class="rounded border-slate-300 text-cyan-700">
                         Alerta ativo
                     </label>
                     <x-ui.button>Registrar alerta</x-ui.button>
@@ -161,8 +161,8 @@
         <x-ui.card title="Timeline clinica" subtitle="Eventos unificados do paciente.">
             <div class="space-y-4">
                 @forelse ($timeline as $event)
-                    <article class="border-l-2 border-teal-500 pl-4">
-                        <p class="text-xs font-semibold uppercase text-teal-700">{{ $event['type'] }} - {{ $event['date']?->format('d/m/Y H:i') }}</p>
+                    <article class="border-l-2 border-cyan-600 pl-4">
+                        <p class="text-xs font-semibold uppercase text-blue-700">{{ $event['type'] }} - {{ $event['date']?->format('d/m/Y H:i') }}</p>
                         <h3 class="mt-1 font-semibold text-slate-950">{{ $event['title'] }}</h3>
                         <p class="mt-1 text-sm text-slate-600">{{ $event['description'] }}</p>
                     </article>

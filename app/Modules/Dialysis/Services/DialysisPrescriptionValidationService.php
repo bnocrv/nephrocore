@@ -2,8 +2,8 @@
 
 namespace App\Modules\Dialysis\Services;
 
-use App\Modules\Clinical\Models\Patient;
 use App\Modules\Clinical\Enums\PatientStatus;
+use App\Modules\Clinical\Models\Patient;
 use Illuminate\Validation\ValidationException;
 
 class DialysisPrescriptionValidationService

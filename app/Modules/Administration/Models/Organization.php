@@ -28,8 +28,16 @@ class Organization extends Model
         return $this->hasMany(Unit::class);
     }
 
-    public function scopeActive(Builder $query): Builder { return $query->where('active', true); }
-    public function scopeInactive(Builder $query): Builder { return $query->where('active', false); }
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('active', true);
+    }
+
+    public function scopeInactive(Builder $query): Builder
+    {
+        return $query->where('active', false);
+    }
+
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         return $query->when($term, fn (Builder $query) => $query->where(fn ($query) => $query

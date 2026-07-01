@@ -15,7 +15,6 @@ use App\Modules\Dialysis\Enums\HemodialysisSessionStatus;
 use App\Modules\Dialysis\Enums\HemodialysisSessionType;
 use App\Modules\Dialysis\Jobs\CalculateSessionIndicatorsJob;
 use App\Modules\Dialysis\Models\DialysisPrescription;
-use App\Modules\Dialysis\Models\DialysisSessionIndicator;
 use App\Modules\Dialysis\Models\HemodialysisSession;
 use App\Modules\Dialysis\Models\HemodialysisSessionIncident;
 use App\Modules\Dialysis\Services\DialysisIndicatorService;
@@ -25,6 +24,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class DialysisIndicatorTest extends TestCase
@@ -146,7 +146,7 @@ class DialysisIndicatorTest extends TestCase
         ], $overrides));
 
         DB::table('hemodialysis_session_prescriptions')->insert([
-            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'uuid' => (string) Str::uuid(),
             'unit_id' => $session->unit_id,
             'patient_id' => $session->patient_id,
             'hemodialysis_session_id' => $session->id,
@@ -178,14 +178,20 @@ class DialysisIndicatorTest extends TestCase
         $role = Role::query()->where('name', $roleName)->firstOrFail();
         $user->syncRoles([$role->name]);
         $user->legacyRoles()->syncWithoutDetaching([$role->id]);
+
         return $user->refresh();
     }
 
     private function unitData(string $name): array
     {
         $data = ['name' => $name, 'created_at' => now(), 'updated_at' => now()];
-        if (Schema::hasColumn('units', 'is_active')) $data['is_active'] = true;
-        if (Schema::hasColumn('units', 'active')) $data['active'] = true;
+        if (Schema::hasColumn('units', 'is_active')) {
+            $data['is_active'] = true;
+        }
+        if (Schema::hasColumn('units', 'active')) {
+            $data['active'] = true;
+        }
+
         return $data;
     }
 }

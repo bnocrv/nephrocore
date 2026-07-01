@@ -1,6 +1,6 @@
 <x-layouts.admin title="Estoque">
     <section class="mb-6 grid gap-4 md:grid-cols-3">
-        <x-ui.stat-card label="Itens cadastrados" :value="$products->total()" hint="Produtos, materiais e medicamentos." tone="teal" />
+        <x-ui.stat-card label="Itens cadastrados" :value="$products->total()" hint="Produtos, materiais e medicamentos." tone="primary" />
         <x-ui.stat-card label="Itens críticos" :value="$criticalCount" hint="Abaixo do estoque mínimo." tone="red" />
         <x-ui.stat-card label="Lotes vencendo" :value="$expiringBatches->count()" hint="Validade nos proximos 45 dias." tone="amber" />
     </section>

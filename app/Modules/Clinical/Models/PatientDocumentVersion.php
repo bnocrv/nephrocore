@@ -48,6 +48,7 @@ class PatientDocumentVersion extends Model
             if ($bytes >= 1048576) {
                 return number_format($bytes / 1048576, 2, ',', '.').' MB';
             }
+
             return number_format(max(1, $bytes) / 1024, 1, ',', '.').' KB';
         });
     }

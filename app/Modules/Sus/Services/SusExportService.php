@@ -18,6 +18,7 @@ class SusExportService
         private readonly AuditLogger $audit,
         private readonly SusProcedureService $procedures,
         private readonly NotificationService $notifications,
+        private readonly SusPreparedLayoutBuilder $layout,
     ) {}
 
     public function export(SusBilling $billing, User $actor, ?Request $request = null): string
@@ -35,6 +36,8 @@ class SusExportService
         $payload = [
             'format' => 'prepared_sus_export_v1',
             'official_layout' => false,
+            'homologation_required' => true,
+            'datasus_reference' => 'SIA/SUS BPA/APAC - arquivo preparado para conferência e homologação',
             'billing_id' => $billing->id,
             'competency' => $billing->competency->reference,
             'type' => $billing->billing_type->value,
@@ -46,15 +49,28 @@ class SusExportService
             ])->values()->all(),
         ];
         $path = 'exports/sus/'.$billing->uuid.'.json';
-        Storage::disk('local')->put($path, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        $txtPath = 'exports/sus/'.$billing->uuid.'.txt';
+        $manifestPath = 'exports/sus/'.$billing->uuid.'.manifest.json';
+        $txt = $this->layout->build($billing->loadMissing('items.patient'));
+        Storage::disk('local')->put($path, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        Storage::disk('local')->put($txtPath, $txt);
+        Storage::disk('local')->put($manifestPath, json_encode([
+            'format' => 'sus_prepared_export',
+            'official_layout' => false,
+            'homologation_required' => true,
+            'json_path' => $path,
+            'txt_path' => $txtPath,
+            'txt_checksum' => hash('sha256', $txt),
+            'generated_at' => now()->toIso8601String(),
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         $items->each->update(['status' => SusApacItemStatus::Exported->value]);
         $billing->forceFill([
             'status' => SusBillingStatus::Exported->value,
             'exported_at' => now(),
             'exported_by' => $actor->id,
-            'metadata' => array_merge($billing->metadata ?? [], ['export_path' => $path, 'official_layout' => false]),
+            'metadata' => array_merge($billing->metadata ?? [], ['export_path' => $path, 'prepared_txt_path' => $txtPath, 'manifest_path' => $manifestPath, 'official_layout' => false, 'homologation_required' => true]),
         ])->save();
-        $metadata = ['billing_id' => $billing->id, 'competency_id' => $billing->competency_id, 'unit_id' => $billing->unit_id, 'path' => $path];
+        $metadata = ['billing_id' => $billing->id, 'competency_id' => $billing->competency_id, 'unit_id' => $billing->unit_id, 'path' => $path, 'txt_path' => $txtPath];
         $this->audit->info('sus.billing_exported', $billing, $metadata, $request);
         $this->notifications->notifyPermission('sus_billings.view', [
             'title' => 'Exportação SUS concluída',

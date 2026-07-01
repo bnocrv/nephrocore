@@ -56,15 +56,45 @@ class PatientClinicalCondition extends Model
         return $query->whereNotIn('status', [ClinicalConditionStatus::Resolved->value, ClinicalConditionStatus::Inactive->value]);
     }
 
-    public function scopeCritical(Builder $query): Builder { return $query->where('severity', ClinicalConditionSeverity::Critical->value); }
-    public function scopeChronic(Builder $query): Builder { return $query->where('is_chronic', true); }
-    public function scopeRequiringAlert(Builder $query): Builder { return $query->where('requires_alert', true); }
-    public function scopeRequiringIsolation(Builder $query): Builder { return $query->where('requires_isolation', true); }
-    public function scopeSevere(Builder $query): Builder { return $query->whereIn('severity', [ClinicalConditionSeverity::Severe->value, ClinicalConditionSeverity::Critical->value]); }
+    public function scopeCritical(Builder $query): Builder
+    {
+        return $query->where('severity', ClinicalConditionSeverity::Critical->value);
+    }
 
-    public function patient(): BelongsTo { return $this->belongsTo(Patient::class); }
-    public function createdBy(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
-    public function updatedBy(): BelongsTo { return $this->belongsTo(User::class, 'updated_by'); }
+    public function scopeChronic(Builder $query): Builder
+    {
+        return $query->where('is_chronic', true);
+    }
+
+    public function scopeRequiringAlert(Builder $query): Builder
+    {
+        return $query->where('requires_alert', true);
+    }
+
+    public function scopeRequiringIsolation(Builder $query): Builder
+    {
+        return $query->where('requires_isolation', true);
+    }
+
+    public function scopeSevere(Builder $query): Builder
+    {
+        return $query->whereIn('severity', [ClinicalConditionSeverity::Severe->value, ClinicalConditionSeverity::Critical->value]);
+    }
+
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Patient::class);
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
 
     public function displayName(): Attribute
     {
@@ -97,10 +127,18 @@ class PatientClinicalCondition extends Model
     {
         return Attribute::get(function (): string {
             $items = [];
-            if ($this->requires_isolation) $items[] = 'isolamento';
-            if ($this->is_contagious) $items[] = 'contagiosa';
-            if ($this->requires_alert) $items[] = 'alerta ativo';
-            if ($this->is_chronic) $items[] = 'crônica';
+            if ($this->requires_isolation) {
+                $items[] = 'isolamento';
+            }
+            if ($this->is_contagious) {
+                $items[] = 'contagiosa';
+            }
+            if ($this->requires_alert) {
+                $items[] = 'alerta ativo';
+            }
+            if ($this->is_chronic) {
+                $items[] = 'crônica';
+            }
 
             return $items ? ucfirst(implode(', ', $items)) : $this->human_status;
         });

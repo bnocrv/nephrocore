@@ -92,7 +92,7 @@
                     <p class="font-semibold text-slate-950">{{ $label }}</p>
                     <p class="mt-1 text-sm text-slate-500">{{ $description }}</p>
                     <div class="mt-4 h-2 rounded-full bg-slate-200">
-                        <div class="h-2 rounded-full bg-teal-500" style="width: {{ ['Clínico' => 82, 'Diálise' => 68, 'Estoque' => 54, 'Financeiro' => 74][$label] }}%"></div>
+                        <div class="h-2 rounded-full bg-cyan-500" style="width: {{ ['Clínico' => 82, 'Diálise' => 68, 'Estoque' => 54, 'Financeiro' => 74][$label] }}%"></div>
                     </div>
                 </div>
             @endforeach

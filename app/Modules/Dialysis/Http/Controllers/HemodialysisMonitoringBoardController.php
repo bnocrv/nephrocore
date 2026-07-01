@@ -15,6 +15,7 @@ class HemodialysisMonitoringBoardController extends Controller
     {
         $this->authorize('viewAny', HemodialysisSession::class);
         $audit->info('hemodialysis_monitoring.board_accessed', null, ['unit_id' => session('current_unit_id')], $request);
+
         return view('pages.dialysis.monitoring.board', ['summary' => $board->summary(), 'rooms' => $board->rooms()]);
     }
 }

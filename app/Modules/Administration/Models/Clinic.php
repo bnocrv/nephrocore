@@ -19,11 +19,31 @@ class Clinic extends Model
         return ['active' => 'boolean', 'metadata' => 'array', 'deleted_at' => 'datetime'];
     }
 
-    public function organization(): BelongsTo { return $this->belongsTo(Organization::class); }
-    public function units(): HasMany { return $this->hasMany(Unit::class); }
-    public function scopeActive(Builder $query): Builder { return $query->where('active', true); }
-    public function scopeInactive(Builder $query): Builder { return $query->where('active', false); }
-    public function scopeByOrganization(Builder $query, int $organizationId): Builder { return $query->where('organization_id', $organizationId); }
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function units(): HasMany
+    {
+        return $this->hasMany(Unit::class);
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('active', true);
+    }
+
+    public function scopeInactive(Builder $query): Builder
+    {
+        return $query->where('active', false);
+    }
+
+    public function scopeByOrganization(Builder $query, int $organizationId): Builder
+    {
+        return $query->where('organization_id', $organizationId);
+    }
+
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         return $query->when($term, fn (Builder $query) => $query->where(fn ($query) => $query

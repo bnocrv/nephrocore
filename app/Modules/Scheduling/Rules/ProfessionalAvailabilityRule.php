@@ -10,8 +10,17 @@ use App\Modules\Scheduling\Services\SchedulingAvailabilityService;
 class ProfessionalAvailabilityRule extends BaseSchedulingRule
 {
     public function __construct(private readonly SchedulingAvailabilityService $availability) {}
-    public function code(): string { return 'ProfessionalAvailabilityRule'; }
-    protected function contexts(): array { return ['medical_appointment', 'professional_roster']; }
+
+    public function code(): string
+    {
+        return 'ProfessionalAvailabilityRule';
+    }
+
+    protected function contexts(): array
+    {
+        return ['medical_appointment', 'professional_roster'];
+    }
+
     public function evaluate(array $context): SchedulingRuleResult
     {
         $available = array_key_exists('professional_user_id', $context)

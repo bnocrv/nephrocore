@@ -6,5 +6,8 @@ use App\Models\User;
 
 class PurchaseSuggestionPolicy
 {
-    public function view(User $user): bool { return $user->hasPermission('purchase_suggestions.view'); }
+    public function view(User $user): bool
+    {
+        return $user->hasPermission('purchase_suggestions.view');
+    }
 }

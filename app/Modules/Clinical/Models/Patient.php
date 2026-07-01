@@ -3,11 +3,21 @@
 namespace App\Modules\Clinical\Models;
 
 use App\Models\User;
-use App\Modules\Billing\Models\PatientInsurance;
 use App\Modules\Administration\Concerns\BelongsToUnit;
+use App\Modules\Billing\Models\PatientInsurance;
 use App\Modules\Clinical\Enums\PatientGender;
 use App\Modules\Clinical\Enums\PatientStatus;
 use App\Modules\Compliance\Concerns\Auditable;
+use App\Modules\Compliance\Models\DigitalSignatureRequest;
+use App\Modules\Compliance\Models\SignedDocument;
+use App\Modules\Dialysis\Models\DialysisPrescription;
+use App\Modules\Dialysis\Models\HemodialysisSession;
+use App\Modules\MedicalAppointments\Models\MedicalAppointment;
+use App\Modules\NursingSAE\Models\NursingSAERecord;
+use App\Modules\NursingSAE\NOC\Models\PatientNursingOutcome;
+use App\Modules\NursingSAE\NOC\Models\PatientNursingOutcomeEvaluation;
+use App\Modules\Sus\Models\SusApac;
+use App\Modules\Sus\Models\SusGloss;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -133,17 +143,17 @@ class Patient extends Model
 
     public function medicalAppointments(): HasMany
     {
-        return $this->hasMany(\App\Modules\MedicalAppointments\Models\MedicalAppointment::class);
+        return $this->hasMany(MedicalAppointment::class);
     }
 
     public function susApacs(): HasMany
     {
-        return $this->hasMany(\App\Modules\Sus\Models\SusApac::class);
+        return $this->hasMany(SusApac::class);
     }
 
     public function susGlosses(): HasMany
     {
-        return $this->hasMany(\App\Modules\Sus\Models\SusGloss::class);
+        return $this->hasMany(SusGloss::class);
     }
 
     public function documents(): HasMany
@@ -196,7 +206,7 @@ class Patient extends Model
         return $this->riskFactors()->active();
     }
 
-    public function portalAccount(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function portalAccount(): HasOne
     {
         return $this->hasOne(PatientPortalAccount::class);
     }
@@ -238,42 +248,42 @@ class Patient extends Model
 
     public function nursingSAERecords(): HasMany
     {
-        return $this->hasMany(\App\Modules\NursingSAE\Models\NursingSAERecord::class);
+        return $this->hasMany(NursingSAERecord::class);
     }
 
     public function nursingOutcomes(): HasMany
     {
-        return $this->hasMany(\App\Modules\NursingSAE\NOC\Models\PatientNursingOutcome::class);
+        return $this->hasMany(PatientNursingOutcome::class);
     }
 
     public function nursingOutcomeEvaluations(): HasMany
     {
-        return $this->hasMany(\App\Modules\NursingSAE\NOC\Models\PatientNursingOutcomeEvaluation::class);
+        return $this->hasMany(PatientNursingOutcomeEvaluation::class);
     }
 
     public function hemodialysisSessions(): HasMany
     {
-        return $this->hasMany(\App\Modules\Dialysis\Models\HemodialysisSession::class);
+        return $this->hasMany(HemodialysisSession::class);
     }
 
     public function dialysisPrescriptions(): HasMany
     {
-        return $this->hasMany(\App\Modules\Dialysis\Models\DialysisPrescription::class);
+        return $this->hasMany(DialysisPrescription::class);
     }
 
     public function currentDialysisPrescription(): HasOne
     {
-        return $this->hasOne(\App\Modules\Dialysis\Models\DialysisPrescription::class)->where('is_current', true)->latestOfMany();
+        return $this->hasOne(DialysisPrescription::class)->where('is_current', true)->latestOfMany();
     }
 
     public function digitalSignatureRequests(): HasMany
     {
-        return $this->hasMany(\App\Modules\Compliance\Models\DigitalSignatureRequest::class);
+        return $this->hasMany(DigitalSignatureRequest::class);
     }
 
     public function signedDocuments(): HasMany
     {
-        return $this->hasMany(\App\Modules\Compliance\Models\SignedDocument::class);
+        return $this->hasMany(SignedDocument::class);
     }
 
     public function diagnoses(): HasMany

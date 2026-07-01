@@ -24,6 +24,7 @@ class DialysisMachineEventService
         if ($event->severity === DialysisMachineEventSeverity::Critical->value || $event->event_type === DialysisMachineEventType::Failure->value) {
             $this->notifications->notifyPermission('dialysis_machine_events.resolve', ['title' => 'Evento técnico crítico em máquina HD', 'message' => $event->title, 'category' => 'dialysis', 'severity' => 'critical', 'unit_id' => $machine->unit_id, 'metadata' => ['machine_id' => $machine->id, 'event_id' => $event->id], 'action_url' => route('dialysis.machines.events.show', [$machine, $event]), 'action_label' => 'Ver evento']);
         }
+
         return $event->refresh();
     }
 
@@ -31,6 +32,7 @@ class DialysisMachineEventService
     {
         $event->forceFill(['status' => DialysisMachineEventStatus::Completed->value, 'resolved_at' => now(), 'resolution_notes' => $data['resolution_notes'] ?? null, 'updated_by' => $actor->id])->save();
         $this->audit->success('dialysis_machine_event.resolved', $event, $this->meta($event->machine, ['event_type' => $event->event_type]), $request);
+
         return $event->refresh();
     }
 
@@ -42,11 +44,21 @@ class DialysisMachineEventService
     private function applyMachineDates(DialysisMachine $machine, DialysisMachineEvent $event): void
     {
         $updates = [];
-        if ($event->event_type === DialysisMachineEventType::PreventiveMaintenance->value) $updates = ['last_preventive_maintenance_at' => $event->occurred_at, 'next_preventive_maintenance_at' => $event->next_due_at];
-        if ($event->event_type === DialysisMachineEventType::CorrectiveMaintenance->value) $updates = ['last_corrective_maintenance_at' => $event->occurred_at];
-        if ($event->event_type === DialysisMachineEventType::Calibration->value) $updates = ['last_calibration_at' => $event->occurred_at, 'next_calibration_at' => $event->next_due_at];
-        if ($event->event_type === DialysisMachineEventType::Disinfection->value) $updates = ['last_disinfection_at' => $event->occurred_at];
-        if ($updates) $machine->forceFill($updates)->save();
+        if ($event->event_type === DialysisMachineEventType::PreventiveMaintenance->value) {
+            $updates = ['last_preventive_maintenance_at' => $event->occurred_at, 'next_preventive_maintenance_at' => $event->next_due_at];
+        }
+        if ($event->event_type === DialysisMachineEventType::CorrectiveMaintenance->value) {
+            $updates = ['last_corrective_maintenance_at' => $event->occurred_at];
+        }
+        if ($event->event_type === DialysisMachineEventType::Calibration->value) {
+            $updates = ['last_calibration_at' => $event->occurred_at, 'next_calibration_at' => $event->next_due_at];
+        }
+        if ($event->event_type === DialysisMachineEventType::Disinfection->value) {
+            $updates = ['last_disinfection_at' => $event->occurred_at];
+        }
+        if ($updates) {
+            $machine->forceFill($updates)->save();
+        }
     }
 
     private function meta(DialysisMachine $machine, array $extra = []): array

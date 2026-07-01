@@ -8,7 +8,10 @@ use Illuminate\Validation\Rule;
 
 class AnswerNursingChecklistItemRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->hasPermission('nursing_checklists.run') ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->hasPermission('nursing_checklists.run') ?? false;
+    }
 
     public function rules(): array
     {

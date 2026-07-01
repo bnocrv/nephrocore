@@ -1,4 +1,12 @@
 <x-layouts.app title="Paciente" active="clinical" :breadcrumbs="[['label' => 'Pacientes', 'href' => route('clinical.patients.index')], ['label' => $patient->display_name]]">
+    <div class="space-y-6">
+        <x-ui.page-intro eyebrow="Prontuário" :title="$patient->display_name" description="Resumo assistencial, documentos, convênios, evoluções, prescrições e linha do tempo do paciente." icon="stethoscope">
+            <x-ui.button :href="route('clinical.patients.index')" variant="secondary" icon="arrow-left">Pacientes</x-ui.button>
+            @can('update', $patient)
+                <x-ui.button :href="route('clinical.patients.edit', $patient)" icon="pencil">Editar cadastro</x-ui.button>
+            @endcan
+        </x-ui.page-intro>
+
     <div class="grid gap-6 xl:grid-cols-[1fr_360px]">
         <div class="space-y-6">
             <x-clinical.patient-summary-card :patient="$patient" />
@@ -225,7 +233,7 @@
                 </x-ui.card>
             @endif
 
-            <x-ui.card title="Convênios e Cobertura" subtitle="Vínculos assistenciais preparados para autorização, TISS e faturamento futuro.">
+            <x-ui.card title="Convênios e Cobertura" subtitle="Vínculos assistenciais para autorização, TISS e faturamento.">
                 <div class="space-y-3">
                     @forelse($patient->activeInsurances()->with('provider','plan')->get() as $insurance)
                         <x-billing.patient-insurance-summary :insurance="$insurance" />
@@ -312,7 +320,7 @@
             @endcan
 
             <x-ui.card title="Linha do tempo clínica" subtitle="Preparada para prontuário, hemodiálise, exames e prescrições.">
-                <x-ui.empty-state icon="file-heart" title="Timeline preparada" description="Eventos clínicos reais serão exibidos quando os módulos assistenciais forem implementados." />
+                <x-ui.empty-state icon="file-heart" title="Timeline sem eventos" description="Eventos clínicos aparecem aqui conforme evoluções, exames, documentos e sessões são registrados." />
             </x-ui.card>
         </div>
 
@@ -322,5 +330,6 @@
                 <p class="text-sm leading-6 text-slate-600">Criação e alterações deste cadastro são registradas na auditoria enterprise com matrícula, unidade e identificador do paciente.</p>
             </x-ui.card>
         </div>
+    </div>
     </div>
 </x-layouts.app>

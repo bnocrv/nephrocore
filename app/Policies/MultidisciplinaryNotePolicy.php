@@ -69,7 +69,9 @@ class MultidisciplinaryNotePolicy
 
     private function canUseDiscipline(User $user, string $discipline): bool
     {
-        if ($user->isMaster()) return true;
+        if ($user->isMaster()) {
+            return true;
+        }
         $permission = MultidisciplinaryDiscipline::tryFrom($discipline)?->permission();
 
         return ! $permission || $user->hasPermission($permission);
@@ -77,8 +79,13 @@ class MultidisciplinaryNotePolicy
 
     private function sameUnit(User $user, mixed $unitId): bool
     {
-        if ($user->isMaster() || ! $unitId) return true;
-        if (! session('current_unit_id')) return $this->belongsToUnit($user, $unitId);
+        if ($user->isMaster() || ! $unitId) {
+            return true;
+        }
+        if (! session('current_unit_id')) {
+            return $this->belongsToUnit($user, $unitId);
+        }
+
         return (int) session('current_unit_id') === (int) $unitId || $this->belongsToUnit($user, $unitId);
     }
 

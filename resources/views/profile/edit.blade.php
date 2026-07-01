@@ -1,15 +1,15 @@
 <x-layouts.app title="Meu Perfil" active="dashboard" :breadcrumbs="[['label' => 'Conta'], ['label' => 'Meu Perfil']]">
+    @php
+        $initials = collect(explode(' ', $user->full_name))->filter()->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('');
+    @endphp
+
     <div class="grid gap-6 xl:grid-cols-[360px_1fr]">
         <aside class="space-y-4">
             <x-ui.card>
                 <div class="flex flex-col items-center text-center">
-                    @if ($user->avatar_url)
-                        <img src="{{ $user->avatar_url }}" alt="{{ $user->full_name }}" class="size-24 rounded-full object-cover ring-4 ring-teal-50">
-                    @else
-                        <div class="flex size-24 items-center justify-center rounded-full bg-slate-950 text-2xl font-bold text-white ring-4 ring-teal-50">
-                            {{ collect(explode(' ', $user->full_name))->filter()->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('') }}
-                        </div>
-                    @endif
+                    <div class="flex size-24 items-center justify-center rounded-full bg-[var(--nc-primary)] text-2xl font-bold text-white ring-4 ring-cyan-50">
+                        {{ $initials ?: 'NC' }}
+                    </div>
                     <h2 class="mt-4 text-xl font-bold text-slate-950">{{ $user->full_name }}</h2>
                     <p class="mt-1 text-sm text-slate-500">{{ $user->email }}</p>
                     <div class="mt-4 flex flex-wrap justify-center gap-2">
@@ -18,11 +18,9 @@
                     </div>
                 </div>
 
-                <form method="POST" action="{{ route('profile.avatar.update') }}" enctype="multipart/form-data" class="mt-6 space-y-4">
-                    @csrf
-                    <x-ui.input name="avatar" type="file" label="Avatar" accept="image/png,image/jpeg,image/webp" hint="PNG, JPG ou WEBP até 2MB." />
-                    <x-ui.button class="w-full" variant="secondary" icon="check-circle">Atualizar avatar</x-ui.button>
-                </form>
+                <div class="mt-6 rounded-[var(--nc-radius-md)] border border-[var(--nc-border)] bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                    Avatar exibido por iniciais para manter o painel leve e consistente.
+                </div>
             </x-ui.card>
 
             <x-ui.card title="Sessões Ativas" subtitle="Sessões registradas no driver database.">
@@ -31,7 +29,7 @@
                         <div class="rounded-[var(--nc-radius-sm)] border border-slate-100 bg-slate-50 p-3">
                             <p class="text-sm font-semibold text-slate-950">{{ $session['ip_address'] ?? 'IP não informado' }}</p>
                             <p class="mt-1 truncate text-xs text-slate-500">{{ $session['user_agent'] ?? 'User agent indisponível' }}</p>
-                            <p class="mt-2 text-xs font-semibold text-teal-700">{{ $session['last_activity']->format('d/m/Y H:i') }}</p>
+                            <p class="mt-2 text-xs font-semibold text-blue-700">{{ $session['last_activity']->format('d/m/Y H:i') }}</p>
                         </div>
                     @empty
                         <x-ui.empty-state title="Nenhuma sessão ativa" description="As sessões aparecerão aqui quando registradas pelo driver database." icon="database" />

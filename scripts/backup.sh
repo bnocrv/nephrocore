@@ -29,12 +29,13 @@ MYSQL_PWD="$DB_PASSWORD" mysqldump \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --user="$DB_USERNAME" \
+  --no-tablespaces \
   --single-transaction \
   --routines \
   --triggers \
   "$DB_DATABASE" | gzip > "$BACKUP_DIR/database-$STAMP.sql.gz"
 
-tar -czf "$BACKUP_DIR/private-storage-$STAMP.tar.gz" -C "$ROOT_DIR/storage/app" private
+tar --exclude='private/backups' -czf "$BACKUP_DIR/private-storage-$STAMP.tar.gz" -C "$ROOT_DIR/storage/app" private
 
 find "$BACKUP_DIR" -type f -mtime +"${BACKUP_RETENTION_DAYS:-14}" -delete
 

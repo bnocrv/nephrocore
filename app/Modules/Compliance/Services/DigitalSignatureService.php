@@ -178,7 +178,7 @@ class DigitalSignatureService
             'validation_status' => SignedDocumentValidationStatus::Valid->value,
             'validated_at' => now(),
             'validation_message' => 'Assinatura preparada validada pelo driver interno.',
-            'metadata' => ['driver' => $signatureRequest->signature_provider, 'real_icp_signature' => false],
+            'metadata' => ['driver' => $signatureRequest->signature_provider, 'real_icp_signature' => $signatureRequest->signature_provider === 'local_certificate', 'verifier_url' => config('services.digital_signature.verifier_url')],
             'created_by' => $signer->id,
         ]);
     }
@@ -214,7 +214,7 @@ class DigitalSignatureService
 
     private function manifest(DigitalSignatureRequest $signatureRequest): array
     {
-        return $signatureRequest->only(['request_number', 'signature_type', 'status', 'signer_id', 'signer_name', 'signer_document', 'document_hash', 'signature_hash', 'certificate_subject', 'certificate_issuer', 'certificate_serial', 'signature_provider', 'signature_algorithm', 'signed_at']) + ['generated_at' => now()->toIso8601String(), 'icp_brasil_real_signature' => false];
+        return $signatureRequest->only(['request_number', 'signature_type', 'status', 'signer_id', 'signer_name', 'signer_document', 'document_hash', 'signature_hash', 'certificate_subject', 'certificate_issuer', 'certificate_serial', 'signature_provider', 'signature_algorithm', 'signed_at']) + ['generated_at' => now()->toIso8601String(), 'icp_brasil_real_signature' => $signatureRequest->signature_provider === 'local_certificate', 'verifier_url' => config('services.digital_signature.verifier_url')];
     }
 
     private function meta(DigitalSignatureRequest $signatureRequest): array

@@ -30,7 +30,24 @@ class InsuranceBillingValidationService
         }if ($g->appointment_id && $g->appointment?->status !== MedicalAppointmentStatus::Completed->value) {
             $errors[] = 'Consulta não concluída.';
         }
+        if (blank($g->guide_number)) {
+            $errors[] = 'Número da guia obrigatório.';
+        }
+        if (! $g->service_date && ! $g->issued_at && ! $g->items->contains(fn ($item): bool => $item->execution_date !== null) && ! $g->hemodialysis_session_id && ! $g->appointment_id) {
+            $errors[] = 'Data de atendimento obrigatória.';
+        }
+        foreach ($g->items as $item) {
+            if (blank($item->procedure_code)) {
+                $errors[] = 'Item sem código TUSS/procedimento.';
+            }
+            if ((float) $item->quantity <= 0) {
+                $errors[] = 'Item com quantidade inválida.';
+            }
+            if ((float) $item->total_amount < 0) {
+                $errors[] = 'Item com valor negativo.';
+            }
+        }
 
-return $errors;
+        return array_values(array_unique($errors));
     }
 }

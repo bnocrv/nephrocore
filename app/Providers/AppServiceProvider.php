@@ -211,6 +211,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('system-observability', fn (Request $request) => Limit::perMinute(30)->by((string) ($request->user()?->id ?? $request->ip())));
+        RateLimiter::for('tdms-ingest', fn (Request $request) => Limit::perMinute(240)->by(hash('sha256', (string) ($request->bearerToken() ?: $request->header('X-NephroCore-TDMS-Token') ?: $request->ip()))));
         Gate::policy(Patient::class, PatientPolicy::class);
         Gate::policy(PatientDocument::class, PatientDocumentPolicy::class);
         Gate::policy(PatientDocumentCategory::class, PatientDocumentCategoryPolicy::class);

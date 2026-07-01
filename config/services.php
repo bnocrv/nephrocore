@@ -35,4 +35,21 @@ return [
         ],
     ],
 
+    'tdms' => [
+        'token' => env('TDMS_INGEST_TOKEN'),
+        'actor_email' => env('TDMS_INGEST_ACTOR_EMAIL', env('APP_ADMIN_EMAIL', 'master@nephrocore.local')),
+    ],
+
+    'laboratory' => [
+        'default_actor_email' => env('LAB_IMPORT_ACTOR_EMAIL', env('APP_ADMIN_EMAIL', 'master@nephrocore.local')),
+    ],
+
+    'digital_signature' => [
+        'icp_provider_enabled' => env('ICP_BRASIL_SIGNATURE_ENABLED', false),
+        'verifier_url' => env('ICP_BRASIL_VERIFIER_URL', 'https://verificador.iti.gov.br/'),
+        'certificate_path' => env('ICP_BRASIL_CERTIFICATE_PATH'),
+        'private_key_path' => env('ICP_BRASIL_PRIVATE_KEY_PATH'),
+        'private_key_passphrase' => env('ICP_BRASIL_PRIVATE_KEY_PASSPHRASE'),
+    ],
+
 ];

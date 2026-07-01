@@ -10,9 +10,11 @@ use App\Http\Middleware\EnsureUserCanAccessPanel;
 use App\Http\Middleware\EnsureUserHasPermission;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Modules\Clinical\Console\Commands\ImportLaboratoryResultsCommand;
 use App\Modules\Compliance\Services\AuditLogger;
 use App\Modules\Core\Console\Commands\NephroCoreSystemCheckCommand;
 use App\Modules\Core\Console\Commands\PrepareDemoEnvironmentCommand;
+use App\Modules\Core\Console\Commands\ProductionReadinessCommand;
 use App\Modules\Financial\Console\Commands\GenerateFinancialKpiSnapshotsCommand;
 use App\Modules\Inventory\Console\Commands\CheckInventoryExpirationsCommand;
 use App\Modules\Inventory\Console\Commands\CheckInventoryRecallsCommand;
@@ -32,8 +34,10 @@ return Application::configure(basePath: dirname(__DIR__))
         CheckInventoryExpirationsCommand::class,
         CheckInventoryRecallsCommand::class,
         GenerateFinancialKpiSnapshotsCommand::class,
+        ImportLaboratoryResultsCommand::class,
         NephroCoreSystemCheckCommand::class,
         PrepareDemoEnvironmentCommand::class,
+        ProductionReadinessCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(
@@ -44,6 +48,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 | Request::HEADER_X_FORWARDED_PROTO
                 | Request::HEADER_X_FORWARDED_PREFIX
         );
+
+        $middleware->validateCsrfTokens(except: [
+            'integrations/tdms/measurements',
+        ]);
 
         $middleware->appendToGroup('web', AddSecurityHeaders::class);
         $middleware->alias([

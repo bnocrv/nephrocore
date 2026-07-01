@@ -6,11 +6,16 @@ use App\Modules\Core\Http\Controllers\DashboardController as CoreDashboardContro
 use App\Modules\Core\Http\Controllers\GlobalSearchController;
 use App\Modules\Core\Http\Controllers\NotificationController;
 use App\Modules\Core\Http\Controllers\NotificationPreferenceController;
+use App\Modules\Dialysis\Http\Controllers\MachineTelemetryIngestController;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
 require __DIR__.'/modules/core.php';
 require __DIR__.'/patient-portal.php';
+
+Route::post('/integrations/tdms/measurements', MachineTelemetryIngestController::class)
+    ->middleware('throttle:tdms-ingest')
+    ->name('integrations.tdms.measurements.store');
 
 Route::middleware(['auth', 'active', 'panel.access', 'force.password.change', 'password.recent', 'unit.context'])->group(function () {
     Route::get('/', CoreDashboardController::class)->name('home');

@@ -20,10 +20,23 @@ class InsuranceBillingExportService
     {
         if ($b->status !== InsuranceBillingBatchStatus::Validated) {
             throw ValidationException::withMessages(['status' => 'Lote deve estar validado.']);
-        }$content = $this->xml->build($b);
+        }
+        $content = $this->xml->build($b);
         $path = 'exports/insurance-billing/'.$b->uuid.'.xml';
         Storage::disk('local')->put($path, $content);
-        $e = $b->exports()->create(['unit_id' => $b->unit_id, 'tiss_version_id' => $b->tiss_version_id, 'export_number' => 'EXP-'.now()->format('YmdHis'), 'export_type' => InsuranceBillingExportType::XmlTissPrepared->value, 'status' => InsuranceBillingExportStatus::Generated->value, 'file_path' => $path, 'checksum' => hash('sha256', $content), 'generated_at' => now(), 'generated_by' => $actor->id, 'metadata' => ['official_schema' => false]]);
+        $manifest = [
+            'format' => 'tiss_prepared_xml',
+            'official_schema' => false,
+            'homologation_required' => true,
+            'ans_reference' => 'Padrão TISS - componente de conteúdo/estrutura e comunicação em XML',
+            'batch_id' => $b->id,
+            'batch_number' => $b->batch_number,
+            'tiss_version' => $b->tissVersion?->code,
+            'generated_at' => now()->toIso8601String(),
+            'checksum' => hash('sha256', $content),
+        ];
+        Storage::disk('local')->put('exports/insurance-billing/'.$b->uuid.'.manifest.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $e = $b->exports()->create(['unit_id' => $b->unit_id, 'tiss_version_id' => $b->tiss_version_id, 'export_number' => 'EXP-'.now()->format('YmdHis'), 'export_type' => InsuranceBillingExportType::XmlTissPrepared->value, 'status' => InsuranceBillingExportStatus::Generated->value, 'file_path' => $path, 'checksum' => $manifest['checksum'], 'generated_at' => now(), 'generated_by' => $actor->id, 'metadata' => $manifest]);
         $b->update(['status' => InsuranceBillingBatchStatus::Generated->value, 'generated_at' => now()]);
         $this->audit->info('insurance_billing.xml_generated', $e, ['batch_id' => $b->id, 'unit_id' => $b->unit_id]);
 

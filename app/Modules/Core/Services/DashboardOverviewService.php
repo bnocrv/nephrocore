@@ -9,22 +9,8 @@ use App\Modules\Administration\Models\ProfessionalRosterShift;
 use App\Modules\Administration\Models\ProfessionalShiftAttendanceRecord;
 use App\Modules\Administration\Models\ProfessionalShiftSwapRequest;
 use App\Modules\Administration\Models\ProfessionalUnitAssignment;
-use App\Modules\Billing\Models\InsuranceProvider;
-use App\Modules\Billing\Models\PatientInsurance;
-use App\Modules\Clinical\Models\ExamRequest;
-use App\Modules\Clinical\Models\ExamRequestItem;
-use App\Modules\Clinical\Models\MedicalPrescription;
-use App\Modules\Clinical\Models\MedicalPrescriptionItem;
-use App\Modules\Clinical\Models\MedicalSoapNote;
-use App\Modules\Clinical\Models\MultidisciplinaryNote;
-use App\Modules\Clinical\Models\Patient;
-use App\Modules\Clinical\Models\PatientContact;
-use App\Modules\Clinical\Models\PatientDiagnosis;
-use App\Modules\Clinical\Models\PatientDocument;
-use App\Modules\Clinical\Models\PatientPortalAccount;
-use App\Modules\Clinical\Models\PatientTimelineEvent;
 use App\Modules\Clinical\Services\ClinicalAlertService;
-use App\Modules\Consumptions\Models\PatientConsumption;
+use App\Modules\Core\Services\Dashboard\ClinicalDashboardMetricProvider;
 use App\Modules\Dialysis\Enums\DialysisMachineEventSeverity;
 use App\Modules\Dialysis\Enums\DialysisRoomStatus;
 use App\Modules\Dialysis\Enums\DialysisStationStatus;
@@ -40,47 +26,16 @@ use App\Modules\Dialysis\Models\HemodialysisScheduleOccurrence;
 use App\Modules\Dialysis\Models\HemodialysisSession;
 use App\Modules\Dialysis\Models\HemodialysisSessionMeasurement;
 use App\Modules\Dialysis\Models\HemodialysisSessionPrescription;
-use App\Modules\Financial\Models\FinancialAccount;
-use App\Modules\Financial\Models\FinancialTransaction;
-use App\Modules\Financial\Services\FinancialIndicatorCalculationService;
-use App\Modules\InsuranceBilling\Services\InsuranceBillingDashboardService;
-use App\Modules\Inventory\Enums\InventoryBatchStatus;
-use App\Modules\Inventory\Models\InventoryBatch;
-use App\Modules\Inventory\Models\InventoryBatchRecall;
-use App\Modules\Inventory\Models\InventoryBatchTraceEvent;
-use App\Modules\Inventory\Models\InventoryCount;
-use App\Modules\Inventory\Models\InventoryDisposalRecord;
-use App\Modules\Inventory\Models\InventoryItem;
-use App\Modules\Inventory\Models\InventoryMovement;
-use App\Modules\Inventory\Models\InventoryRecallAlert;
-use App\Modules\Inventory\Models\InventorySafetyBlock;
-use App\Modules\Inventory\Models\InventoryTransferRequest;
-use App\Modules\MedicalAppointments\Enums\MedicalAppointmentPriority;
-use App\Modules\MedicalAppointments\Enums\MedicalAppointmentStatus;
-use App\Modules\MedicalAppointments\Models\MedicalAppointment;
+use App\Modules\Core\Services\Dashboard\RevenueCycleDashboardMetricProvider;
+use App\Modules\Core\Services\Dashboard\SupplyChainDashboardMetricProvider;
 use App\Modules\NursingChecklists\Enums\NursingChecklistItemStatus;
 use App\Modules\NursingChecklists\Enums\NursingChecklistRunStatus;
 use App\Modules\NursingChecklists\Models\NursingChecklistRun;
-use App\Modules\Pharmacy\Enums\MedicationReconciliationStatus;
-use App\Modules\Pharmacy\Enums\PharmacyDispensationStatus;
-use App\Modules\Pharmacy\Enums\PharmacyInterventionStatus;
-use App\Modules\Pharmacy\Enums\PharmacyReviewStatus;
-use App\Modules\Pharmacy\Models\PharmacyDispensation;
-use App\Modules\Pharmacy\Models\PharmacyIntervention;
-use App\Modules\Pharmacy\Models\PharmacyMedicationReconciliation;
-use App\Modules\Pharmacy\Models\PharmacyPrescriptionReview;
-use App\Modules\Purchases\Enums\PurchaseOrderStatus;
-use App\Modules\Purchases\Enums\PurchaseReceiptStatus;
-use App\Modules\Purchases\Enums\SupplierQualificationStatus;
-use App\Modules\Purchases\Models\PurchaseOrder;
-use App\Modules\Purchases\Models\PurchaseOrderReceipt;
-use App\Modules\Purchases\Models\PurchaseSupplierQualification;
 use App\Modules\Scheduling\Enums\SchedulingConflictStatus;
 use App\Modules\Scheduling\Enums\SchedulingSeverity;
 use App\Modules\Scheduling\Enums\SchedulingSuggestionStatus;
 use App\Modules\Scheduling\Models\SchedulingConflict;
 use App\Modules\Scheduling\Models\SchedulingSuggestion;
-use App\Modules\Sus\Services\SusDashboardService;
 use App\Services\Security\MasterProtectionService;
 use App\Services\Security\SessionManagementService;
 use Illuminate\Support\Collection;
@@ -95,6 +50,9 @@ class DashboardOverviewService
         private readonly MasterProtectionService $masterProtectionService,
         private readonly NotificationService $notificationService,
         private readonly ClinicalAlertService $clinicalAlerts,
+        private readonly ClinicalDashboardMetricProvider $clinicalMetrics,
+        private readonly SupplyChainDashboardMetricProvider $supplyChainMetrics,
+        private readonly RevenueCycleDashboardMetricProvider $revenueCycleMetrics,
     ) {}
 
     public function overviewFor(User $user): array
@@ -119,49 +77,10 @@ class DashboardOverviewService
 
     public function getExecutiveMetrics(User $user): Collection
     {
-        $financialKpis = $user->hasPermission('financial_strategic_dashboard.view')
-            || $user->hasPermission('financial_analysis.costs')
-            || $user->hasPermission('financial_analysis.glosses')
-            ? collect(app(FinancialIndicatorCalculationService::class)->calculate(session('current_unit_id'), now()->month, now()->year))->keyBy('code')
-            : collect();
-
-        return collect([
+        $metrics = [
             ['key' => 'operations_panel_status', 'title' => 'Painel operacional', 'value' => 'Live', 'variation' => 'tempo real', 'description' => 'Visão central de fluxo, ocupação e alertas da unidade.', 'icon' => 'monitor-dot', 'tone' => 'emerald', 'permission' => 'operations_realtime_panel.view'],
-            ['key' => 'inventory_low_stock', 'title' => 'Estoque baixo', 'value' => (string) $this->inventoryLowStockCount(), 'variation' => 'real', 'description' => 'Itens com saldo igual ou abaixo do mínimo.', 'icon' => 'package-x', 'tone' => 'amber', 'permission' => 'inventory_alerts.view'],
-            ['key' => 'inventory_expiring_batches', 'title' => 'Lotes a vencer', 'value' => (string) $this->inventoryExpiringBatchCount(), 'variation' => '45 dias', 'description' => 'Lotes com validade próxima.', 'icon' => 'calendar-clock', 'tone' => 'orange', 'permission' => 'inventory_batches.view'],
-            ['key' => 'inventory_hd_consumption', 'title' => 'Consumo HD', 'value' => (string) $this->inventoryHdConsumptionCount(), 'variation' => 'mês', 'description' => 'Movimentos de consumo vinculados a sessões HD.', 'icon' => 'heart-pulse', 'tone' => 'blue', 'permission' => 'inventory_movements.view'],
-            ['key' => 'patient_consumptions_today', 'title' => 'Consumo paciente', 'value' => (string) (class_exists(PatientConsumption::class) ? PatientConsumption::query()->whereDate('occurred_at', today())->count() : 0), 'variation' => 'hoje', 'description' => 'Consumos registrados ou confirmados por paciente e sessão.', 'icon' => 'clipboard-check', 'tone' => 'emerald', 'permission' => 'patient_consumptions.dashboard'],
-            ['key' => 'inventory_pending_transfers', 'title' => 'Transferências estoque', 'value' => (string) $this->inventoryPendingTransferCount(), 'variation' => 'pendentes', 'description' => 'Transferências aguardando aprovação.', 'icon' => 'truck', 'tone' => 'amber', 'permission' => 'inventory_transfers.view'],
-            ['key' => 'inventory_count_differences', 'title' => 'Divergências estoque', 'value' => (string) $this->inventoryCountDifferenceCount(), 'variation' => 'inventário', 'description' => 'Contagens com diferença ainda sem ajuste.', 'icon' => 'clipboard-list', 'tone' => 'red', 'permission' => 'inventory_counts.view'],
-            ['key' => 'inventory_open_recalls', 'title' => 'Recalls abertos', 'value' => (string) $this->inventoryOpenRecallCount(), 'variation' => 'sanitário', 'description' => 'Recalls e bloqueios sanitários ainda abertos.', 'icon' => 'shield-alert', 'tone' => 'red', 'permission' => 'inventory_recalls.view'],
-            ['key' => 'inventory_quarantined_batches', 'title' => 'Lotes em quarentena', 'value' => (string) $this->inventoryQuarantinedBatchCount(), 'variation' => 'bloqueados', 'description' => 'Lotes impedidos para consumo ou transferência.', 'icon' => 'lock', 'tone' => 'amber', 'permission' => 'inventory_traceability.view'],
-            ['key' => 'inventory_exposed_patients', 'title' => 'Pacientes expostos', 'value' => (string) $this->inventoryExposedPatientCount(), 'variation' => 'rastreio', 'description' => 'Pacientes com consumo rastreado por lote.', 'icon' => 'users-round', 'tone' => 'orange', 'permission' => 'inventory_traceability.patient_exposure'],
-            ['key' => 'inventory_incomplete_traceability', 'title' => 'Rastro incompleto', 'value' => (string) $this->inventoryIncompleteTraceabilityCount(), 'variation' => 'lotes', 'description' => 'Lotes sem evento de rastreabilidade registrado.', 'icon' => 'route', 'tone' => 'slate', 'permission' => 'inventory_traceability.view'],
-            ['key' => 'inventory_expired_consumed', 'title' => 'Vencidos consumidos', 'value' => (string) $this->inventoryExpiredConsumedCount(), 'variation' => 'override', 'description' => 'Consumos vinculados a lotes vencidos.', 'icon' => 'alert-triangle', 'tone' => 'red', 'permission' => 'inventory_traceability.reports'],
-            ['key' => 'inventory_safety_blocks', 'title' => 'Bloqueios sanitários', 'value' => (string) InventorySafetyBlock::query()->where('status', 'active')->count(), 'variation' => 'ativos', 'description' => 'Lotes bloqueados por validade, recall ou quarentena.', 'icon' => 'lock', 'tone' => 'red', 'permission' => 'inventory_safety.view'],
-            ['key' => 'inventory_recall_patients', 'title' => 'Pacientes em recall', 'value' => (string) InventoryRecallAlert::query()->where('status', 'open')->sum('patients_impacted_count'), 'variation' => 'impacto', 'description' => 'Pacientes potencialmente impactados por recalls abertos.', 'icon' => 'users-round', 'tone' => 'orange', 'permission' => 'inventory_recall_alerts.patient_exposure'],
-            ['key' => 'inventory_monthly_disposal', 'title' => 'Descarte estoque', 'value' => (string) InventoryDisposalRecord::query()->where('disposed_at', '>=', now()->startOfMonth())->sum('quantity'), 'variation' => 'mês', 'description' => 'Quantidade descartada com movimento auditado.', 'icon' => 'trash-2', 'tone' => 'slate', 'permission' => 'inventory_safety.view'],
-            ['key' => 'purchase_pending_orders', 'title' => 'Compras pendentes', 'value' => (string) $this->purchasePendingOrdersCount(), 'variation' => 'aprovação', 'description' => 'Pedidos aguardando aprovação.', 'icon' => 'shopping-cart', 'tone' => 'amber', 'permission' => 'purchase_orders.view'],
-            ['key' => 'purchase_late_orders', 'title' => 'Compras atrasadas', 'value' => (string) $this->purchaseLateOrdersCount(), 'variation' => 'entrega', 'description' => 'Pedidos abertos com entrega esperada vencida.', 'icon' => 'calendar-x', 'tone' => 'red', 'permission' => 'purchase_orders.view'],
-            ['key' => 'purchase_receipts_today', 'title' => 'Recebimentos hoje', 'value' => (string) $this->purchaseReceiptsTodayCount(), 'variation' => 'dia', 'description' => 'Recebimentos lançados no dia.', 'icon' => 'package-check', 'tone' => 'emerald', 'permission' => 'purchase_receipts.view'],
-            ['key' => 'purchase_critical_items', 'title' => 'Itens críticos compra', 'value' => (string) $this->purchaseCriticalItemsCount(), 'variation' => 'mínimo', 'description' => 'Itens críticos abaixo do mínimo.', 'icon' => 'package-x', 'tone' => 'red', 'permission' => 'purchase_suggestions.view'],
-            ['key' => 'purchase_supplier_pending', 'title' => 'Fornecedores pendentes', 'value' => (string) $this->purchaseSupplierPendingCount(), 'variation' => 'qualificação', 'description' => 'Fornecedores com qualificação pendente, expirada ou suspensa.', 'icon' => 'building-2', 'tone' => 'amber', 'permission' => 'supplier_qualifications.view'],
-            ['key' => 'purchase_monthly_amount', 'title' => 'Comprado no mês', 'value' => 'R$ '.number_format($this->purchaseMonthlyAmount(), 0, ',', '.'), 'variation' => 'aprovado', 'description' => 'Valor total aprovado no mês corrente.', 'icon' => 'receipt', 'tone' => 'blue', 'permission' => 'purchases.dashboard'],
-            ['key' => 'pharmacy_pending_reviews', 'title' => 'Revisões farmácia', 'value' => (string) $this->pharmacyPendingReviewsCount(), 'variation' => 'pendentes', 'description' => 'Prescrições aguardando revisão farmacêutica.', 'icon' => 'pill', 'tone' => 'amber', 'permission' => 'pharmacy_reviews.view'],
-            ['key' => 'pharmacy_alert_prescriptions', 'title' => 'Alertas farmácia', 'value' => (string) $this->pharmacyAlertReviewsCount(), 'variation' => 'clínico', 'description' => 'Revisões com alergia, interação ou dose.', 'icon' => 'shield-alert', 'tone' => 'red', 'permission' => 'pharmacy_reviews.view'],
-            ['key' => 'pharmacy_pending_dispensations', 'title' => 'Dispensações pendentes', 'value' => (string) $this->pharmacyPendingDispensationsCount(), 'variation' => 'fila', 'description' => 'Dispensações solicitadas ou separadas.', 'icon' => 'package-check', 'tone' => 'blue', 'permission' => 'pharmacy_dispensations.view'],
-            ['key' => 'pharmacy_today_dispensations', 'title' => 'Dispensações hoje', 'value' => (string) $this->pharmacyTodayDispensationsCount(), 'variation' => 'dia', 'description' => 'Dispensações realizadas hoje.', 'icon' => 'calendar-check', 'tone' => 'emerald', 'permission' => 'pharmacy_dispensations.view'],
-            ['key' => 'pharmacy_open_interventions', 'title' => 'Intervenções abertas', 'value' => (string) $this->pharmacyOpenInterventionsCount(), 'variation' => 'farmácia', 'description' => 'Intervenções aguardando resposta ou resolução.', 'icon' => 'message-square-warning', 'tone' => 'amber', 'permission' => 'pharmacy_interventions.view'],
-            ['key' => 'pharmacy_pending_reconciliations', 'title' => 'Conciliações pendentes', 'value' => (string) $this->pharmacyPendingReconciliationsCount(), 'variation' => 'medicação', 'description' => 'Conciliações em rascunho ou revisão.', 'icon' => 'clipboard-list', 'tone' => 'slate', 'permission' => 'medication_reconciliations.view'],
-            ['key' => 'financial_operational_balance', 'title' => 'Saldo operacional', 'value' => 'R$ '.number_format(class_exists(FinancialAccount::class) ? FinancialAccount::query()->sum('balance') : 0, 0, ',', '.'), 'variation' => 'real', 'description' => 'Saldo consolidado das contas financeiras.', 'icon' => 'wallet', 'tone' => 'emerald', 'permission' => 'financial.dashboard'],
-            ['key' => 'financial_overdue', 'title' => 'Contas vencidas', 'value' => (string) (class_exists(FinancialTransaction::class) ? FinancialTransaction::query()->where('status', 'pending')->whereDate('due_date', '<', today())->count() : 0), 'variation' => 'financeiro', 'description' => 'Transações pendentes com vencimento ultrapassado.', 'icon' => 'calendar-x', 'tone' => 'red', 'permission' => 'financial_transactions.view'],
-            ['key' => 'financial_monthly_revenue', 'title' => 'Receitas do mês', 'value' => 'R$ '.number_format(class_exists(FinancialTransaction::class) ? FinancialTransaction::query()->where('transaction_type', 'receivable')->where('status', 'paid')->whereMonth('paid_at', now()->month)->sum('net_amount') : 0, 0, ',', '.'), 'variation' => 'mês', 'description' => 'Receitas recebidas no mês corrente.', 'icon' => 'trending-up', 'tone' => 'emerald', 'permission' => 'financial.dashboard'],
-            ['key' => 'financial_monthly_expenses', 'title' => 'Despesas do mês', 'value' => 'R$ '.number_format(class_exists(FinancialTransaction::class) ? FinancialTransaction::query()->whereIn('transaction_type', ['payable', 'payroll', 'reimbursement'])->where('status', 'paid')->whereMonth('paid_at', now()->month)->sum('net_amount') : 0, 0, ',', '.'), 'variation' => 'mês', 'description' => 'Despesas pagas no mês corrente.', 'icon' => 'trending-down', 'tone' => 'amber', 'permission' => 'financial.dashboard'],
-            ['key' => 'financial_operational_margin', 'title' => 'Margem operacional', 'value' => number_format((float) ($financialKpis['operational_margin']['value'] ?? 0), 1, ',', '.').'%', 'variation' => 'estratégico', 'description' => 'Margem operacional consolidada da competência.', 'icon' => 'percent', 'tone' => 'emerald', 'permission' => 'financial_strategic_dashboard.view'],
-            ['key' => 'financial_session_cost', 'title' => 'Custo médio sessão HD', 'value' => 'R$ '.number_format((float) ($financialKpis['average_session_cost']['value'] ?? 0), 2, ',', '.'), 'variation' => 'consumo real', 'description' => 'Custo médio com materiais e medicamentos por sessão.', 'icon' => 'activity', 'tone' => 'blue', 'permission' => 'financial_analysis.costs'],
-            ['key' => 'financial_gloss_rate', 'title' => 'Taxa de glosa', 'value' => number_format((float) ($financialKpis['gloss_rate']['value'] ?? 0), 1, ',', '.').'%', 'variation' => 'faturamento', 'description' => 'Impacto proporcional das glosas da competência.', 'icon' => 'shield-alert', 'tone' => 'amber', 'permission' => 'financial_analysis.glosses'],
-            ['key' => 'financial_gloss_recovery', 'title' => 'Recuperação de glosa', 'value' => number_format((float) ($financialKpis['gloss_recovery_rate']['value'] ?? 0), 1, ',', '.').'%', 'variation' => 'recursos', 'description' => 'Percentual recuperado após glosas.', 'icon' => 'trending-up', 'tone' => 'emerald', 'permission' => 'financial_analysis.glosses'],
-            ['key' => 'financial_projected_flow', 'title' => 'Fluxo projetado', 'value' => 'R$ '.number_format((float) ($financialKpis['projected_cash_flow']['value'] ?? 0), 2, ',', '.'), 'variation' => '30 dias', 'description' => 'Saldo previsto para os próximos 30 dias.', 'icon' => 'wallet', 'tone' => 'blue', 'permission' => 'financial_strategic_dashboard.view'],
+            ...$this->supplyChainMetrics->metrics(),
+            ...$this->revenueCycleMetrics->metricsFor($user),
             ['key' => 'roster_shifts_today', 'title' => 'Plantões hoje', 'value' => (string) $this->rosterShiftsTodayCount(), 'variation' => 'hoje', 'description' => 'Plantões previstos para o dia.', 'icon' => 'calendar-days', 'tone' => 'blue', 'permission' => 'professional_rosters.view'],
             ['key' => 'scheduling_open_conflicts', 'title' => 'Conflitos de agenda', 'value' => (string) $this->schedulingOpenConflictsCount(), 'variation' => 'abertos', 'description' => 'Conflitos ativos detectados pelo motor de agendamentos.', 'icon' => 'calendar-x', 'tone' => 'amber', 'permission' => 'scheduling_conflicts.view'],
             ['key' => 'scheduling_critical_conflicts', 'title' => 'Conflitos críticos', 'value' => (string) $this->schedulingCriticalConflictsCount(), 'variation' => 'bloqueantes', 'description' => 'Conflitos críticos que protegem a operação clínica.', 'icon' => 'shield-alert', 'tone' => 'red', 'permission' => 'scheduling_conflicts.view'],
@@ -176,57 +95,7 @@ class DashboardOverviewService
             ['key' => 'nursing_active', 'title' => 'Enfermagem ativa', 'value' => (string) $this->activeNursingCount(), 'variation' => 'real', 'description' => 'Enfermeiros e técnicos ativos.', 'icon' => 'heart-pulse', 'tone' => 'blue', 'permission' => 'healthcare_professionals.view'],
             ['key' => 'professionals_restricted', 'title' => 'Profissionais restritos', 'value' => (string) $this->restrictedProfessionalCount(), 'variation' => 'real', 'description' => 'Profissionais suspensos ou inativos.', 'icon' => 'alert-triangle', 'tone' => 'amber', 'permission' => 'healthcare_professionals.view'],
             ['key' => 'assignments_expiring', 'title' => 'Vínculos vencendo', 'value' => (string) $this->expiringProfessionalAssignmentCount(), 'variation' => '30 dias', 'description' => 'Vínculos profissionais próximos do encerramento.', 'icon' => 'calendar-clock', 'tone' => 'amber', 'permission' => 'healthcare_professionals.view'],
-            ['key' => 'patients', 'title' => 'Pacientes ativos', 'value' => (string) $this->patientCount('active'), 'variation' => 'real', 'description' => 'Cadastros clínicos ativos no contexto disponível.', 'icon' => 'users', 'tone' => 'primary', 'permission' => 'patients.view'],
-            ['key' => 'inactive_patients', 'title' => 'Pacientes inativos', 'value' => (string) $this->patientCount('inactive'), 'variation' => 'real', 'description' => 'Cadastros inativos para revisão administrativa.', 'icon' => 'minus', 'tone' => 'slate', 'permission' => 'patients.view'],
-            ['key' => 'new_patients', 'title' => 'Novos pacientes', 'value' => (string) $this->newPatientCount(), 'variation' => '30 dias', 'description' => 'Novos cadastros recentes.', 'icon' => 'user-plus', 'tone' => 'emerald', 'permission' => 'patients.view'],
-            ['key' => 'insured_patients', 'title' => 'Pacientes com convênio', 'value' => (string) $this->activePatientInsuranceCount(), 'variation' => 'real', 'description' => 'Vínculos ativos de cobertura assistencial.', 'icon' => 'receipt', 'tone' => 'blue', 'permission' => 'patient_insurances.view'],
-            ['key' => 'expiring_insurances', 'title' => 'Convênios expirando', 'value' => (string) $this->expiringInsuranceCount(), 'variation' => '30 dias', 'description' => 'Coberturas com vigência próxima do fim.', 'icon' => 'alert-triangle', 'tone' => 'amber', 'permission' => 'patient_insurances.view'],
-            ['key' => 'active_providers', 'title' => 'Operadoras ativas', 'value' => (string) $this->activeProviderCount(), 'variation' => 'real', 'description' => 'Operadoras disponíveis para vínculo.', 'icon' => 'building-2', 'tone' => 'slate', 'permission' => 'insurance_providers.view'],
-            ['key' => 'pending_documents', 'title' => 'Documentos pendentes', 'value' => (string) $this->pendingDocumentCount(), 'variation' => 'real', 'description' => 'Documentos aguardando revisão.', 'icon' => 'files', 'tone' => 'amber', 'permission' => 'patient_documents.view'],
-            ['key' => 'expired_documents', 'title' => 'Documentos vencidos', 'value' => (string) $this->expiredDocumentCount(), 'variation' => 'real', 'description' => 'Validades documentais expiradas.', 'icon' => 'alert-triangle', 'tone' => 'red', 'permission' => 'patient_documents.view'],
-            ['key' => 'sensitive_documents', 'title' => 'Documentos sensíveis', 'value' => (string) $this->sensitiveDocumentCount(), 'variation' => 'LGPD', 'description' => 'Documentos com confidencialidade elevada.', 'icon' => 'file-lock', 'tone' => 'slate', 'permission' => 'patient_documents.view_sensitive'],
-            ['key' => 'recent_uploads', 'title' => 'Uploads recentes', 'value' => (string) $this->recentDocumentUploadCount(), 'variation' => '7 dias', 'description' => 'Novas versões documentais enviadas.', 'icon' => 'upload', 'tone' => 'blue', 'permission' => 'patient_documents.view'],
-            ['key' => 'critical_timeline_events', 'title' => 'Eventos críticos recentes', 'value' => (string) $this->criticalTimelineCount(), 'variation' => '7 dias', 'description' => 'Eventos críticos no histórico consolidado.', 'icon' => 'alert-triangle', 'tone' => 'red', 'permission' => 'patient_timeline.view'],
-            ['key' => 'critical_timeline_24h', 'title' => 'Críticos 24h', 'value' => (string) $this->criticalTimelineLastDayCount(), 'variation' => '24h', 'description' => 'Eventos críticos registrados nas últimas 24 horas.', 'icon' => 'alert-triangle', 'tone' => 'red', 'permission' => 'patient_timeline.advanced_view'],
-            ['key' => 'timeline_attention', 'title' => 'Timeline em atenção', 'value' => (string) $this->timelineAttentionCount(), 'variation' => 'real', 'description' => 'Eventos marcados como exigindo atenção clínica.', 'icon' => 'bell', 'tone' => 'amber', 'permission' => 'patient_timeline.advanced_view'],
-            ['key' => 'timeline_unreviewed', 'title' => 'Eventos sem revisão', 'value' => (string) $this->timelineUnreviewedCount(), 'variation' => 'real', 'description' => 'Eventos ainda sem revisão clínica registrada.', 'icon' => 'check-circle', 'tone' => 'blue', 'permission' => 'patient_timeline.review'],
-            ['key' => 'critical_patients', 'title' => 'Pacientes críticos', 'value' => (string) $this->clinicalAlerts->criticalPatientCount(), 'variation' => 'real', 'description' => 'Condições, alergias ou riscos críticos ativos.', 'icon' => 'shield-alert', 'tone' => 'red', 'permission' => 'clinical_alerts.view'],
-            ['key' => 'severe_allergies', 'title' => 'Alergias graves', 'value' => (string) $this->clinicalAlerts->severeAllergyCount(), 'variation' => 'real', 'description' => 'Alergias graves ou anafiláticas ativas.', 'icon' => 'alert-triangle', 'tone' => 'red', 'permission' => 'patient_allergies.view'],
-            ['key' => 'isolation_patients', 'title' => 'Pacientes em isolamento', 'value' => (string) $this->clinicalAlerts->isolationPatientCount(), 'variation' => 'real', 'description' => 'Condições ativas com isolamento assistencial.', 'icon' => 'shield-alert', 'tone' => 'amber', 'permission' => 'clinical_alerts.view'],
-            ['key' => 'anticoagulated_patients', 'title' => 'Anticoagulados', 'value' => (string) $this->clinicalAlerts->anticoagulatedPatientCount(), 'variation' => 'real', 'description' => 'Pacientes com anticoagulação registrada.', 'icon' => 'activity', 'tone' => 'blue', 'permission' => 'clinical_conditions.view'],
-            ['key' => 'elevated_risks', 'title' => 'Riscos elevados', 'value' => (string) $this->clinicalAlerts->elevatedRiskCount(), 'variation' => 'real', 'description' => 'Fatores de risco altos ou críticos ativos.', 'icon' => 'bell', 'tone' => 'amber', 'permission' => 'patient_risk_factors.view'],
-            ['key' => 'patient_portal_active', 'title' => 'Portal ativo', 'value' => (string) $this->activePortalAccountsCount(), 'variation' => 'real', 'description' => 'Pacientes com acesso ativo ao portal.', 'icon' => 'globe-2', 'tone' => 'emerald', 'permission' => 'patient_portal.view'],
-            ['key' => 'patient_portal_pending', 'title' => 'Convites pendentes', 'value' => (string) $this->pendingPortalInvitesCount(), 'variation' => 'real', 'description' => 'Convites enviados ainda não aceitos.', 'icon' => 'mail', 'tone' => 'amber', 'permission' => 'patient_portal.view'],
-            ['key' => 'patient_visible_documents', 'title' => 'Docs no portal', 'value' => (string) $this->patientVisibleDocumentCount(), 'variation' => 'real', 'description' => 'Documentos explicitamente liberados ao paciente.', 'icon' => 'files', 'tone' => 'blue', 'permission' => 'patient_portal.manage_visibility'],
-            ['key' => 'soap_recent', 'title' => 'Evoluções recentes', 'value' => (string) $this->recentSoapNotesCount(), 'variation' => '7 dias', 'description' => 'Evoluções médicas SOAP finalizadas recentemente.', 'icon' => 'file-heart', 'tone' => 'blue', 'permission' => 'soap_notes.view'],
-            ['key' => 'soap_drafts', 'title' => 'SOAPs em rascunho', 'value' => (string) $this->soapDraftsCount(), 'variation' => 'real', 'description' => 'Evoluções iniciadas ainda não finalizadas.', 'icon' => 'file-pen', 'tone' => 'amber', 'permission' => 'soap_notes.view'],
-            ['key' => 'soap_followups', 'title' => 'Follow-ups SOAP', 'value' => (string) $this->soapFollowUpsCount(), 'variation' => 'pendentes', 'description' => 'Acompanhamentos médicos programados nas evoluções.', 'icon' => 'calendar-clock', 'tone' => 'amber', 'permission' => 'soap_notes.view'],
-            ['key' => 'soap_important', 'title' => 'Evoluções importantes', 'value' => (string) $this->importantSoapNotesCount(), 'variation' => 'real', 'description' => 'Evoluções sinalizadas com prioridade clínica.', 'icon' => 'shield-alert', 'tone' => 'red', 'permission' => 'soap_notes.view'],
-            ['key' => 'soap_confidential_recent', 'title' => 'SOAP confidencial', 'value' => (string) $this->recentConfidentialSoapNotesCount(), 'variation' => '7 dias', 'description' => 'Evoluções confidenciais recentes.', 'icon' => 'file-lock', 'tone' => 'slate', 'permission' => 'soap_notes.view_confidential'],
-            ['key' => 'multi_recent', 'title' => 'Notas multidisciplinares', 'value' => (string) $this->recentMultidisciplinaryNotesCount(), 'variation' => '7 dias', 'description' => 'Evoluções assistenciais finalizadas recentemente.', 'icon' => 'users-round', 'tone' => 'blue', 'permission' => 'multidisciplinary_notes.view'],
-            ['key' => 'multi_drafts', 'title' => 'Rascunhos multi', 'value' => (string) $this->multidisciplinaryDraftsCount(), 'variation' => 'real', 'description' => 'Notas multidisciplinares em rascunho.', 'icon' => 'file-pen', 'tone' => 'amber', 'permission' => 'multidisciplinary_notes.view'],
-            ['key' => 'multi_followups', 'title' => 'Follow-ups multi', 'value' => (string) $this->multidisciplinaryFollowUpsCount(), 'variation' => 'pendentes', 'description' => 'Acompanhamentos definidos pela equipe assistencial.', 'icon' => 'calendar-clock', 'tone' => 'amber', 'permission' => 'multidisciplinary_notes.view'],
-            ['key' => 'multi_important', 'title' => 'Notas multi importantes', 'value' => (string) $this->importantMultidisciplinaryNotesCount(), 'variation' => 'real', 'description' => 'Notas assistenciais sinalizadas como importantes.', 'icon' => 'shield-alert', 'tone' => 'red', 'permission' => 'multidisciplinary_notes.view'],
-            ['key' => 'multi_disciplines', 'title' => 'Disciplinas ativas', 'value' => (string) $this->multidisciplinaryDisciplineCount(), 'variation' => '30 dias', 'description' => 'Áreas com registros multidisciplinares recentes.', 'icon' => 'layout-grid', 'tone' => 'emerald', 'permission' => 'multidisciplinary_notes.view'],
-            ['key' => 'rx_recent', 'title' => 'Prescrições recentes', 'value' => (string) $this->recentPrescriptionCount(), 'variation' => '7 dias', 'description' => 'Prescrições médicas criadas recentemente.', 'icon' => 'clipboard-list', 'tone' => 'blue', 'permission' => 'medical_prescriptions.view'],
-            ['key' => 'rx_alerts', 'title' => 'Prescrições com alerta', 'value' => (string) $this->prescriptionsWithAlertsCount(), 'variation' => 'real', 'description' => 'Prescrições com alergia, dose suspeita ou duplicidade simples.', 'icon' => 'alert-triangle', 'tone' => 'red', 'permission' => 'medical_prescriptions.view'],
-            ['key' => 'rx_suspended', 'title' => 'Prescrições suspensas', 'value' => (string) $this->suspendedPrescriptionCount(), 'variation' => 'real', 'description' => 'Prescrições suspensas com rastreabilidade.', 'icon' => 'pause-circle', 'tone' => 'amber', 'permission' => 'medical_prescriptions.view'],
-            ['key' => 'rx_finalized_today', 'title' => 'Prescrições hoje', 'value' => (string) $this->prescriptionsFinalizedTodayCount(), 'variation' => 'hoje', 'description' => 'Prescrições finalizadas na data atual.', 'icon' => 'check-circle', 'tone' => 'emerald', 'permission' => 'medical_prescriptions.view'],
-            ['key' => 'rx_active_items', 'title' => 'Itens ativos', 'value' => (string) $this->activePrescriptionItemsCount(), 'variation' => 'real', 'description' => 'Itens ativos em prescrições médicas.', 'icon' => 'pill', 'tone' => 'blue', 'permission' => 'medical_prescriptions.view'],
-            ['key' => 'diagnosis_critical_patients', 'title' => 'Diagnósticos críticos', 'value' => (string) $this->criticalDiagnosisPatientCount(), 'variation' => 'real', 'description' => 'Pacientes com diagnóstico crítico ativo.', 'icon' => 'shield-alert', 'tone' => 'red', 'permission' => 'diagnoses.view'],
-            ['key' => 'diagnosis_confirmed_recent', 'title' => 'Confirmados recentes', 'value' => (string) $this->recentConfirmedDiagnosisCount(), 'variation' => '7 dias', 'description' => 'Diagnósticos confirmados recentemente.', 'icon' => 'badge-check', 'tone' => 'emerald', 'permission' => 'diagnoses.view'],
-            ['key' => 'diagnosis_pending_hypotheses', 'title' => 'Hipóteses pendentes', 'value' => (string) $this->pendingDiagnosisHypothesisCount(), 'variation' => 'real', 'description' => 'Hipóteses diagnósticas ainda abertas.', 'icon' => 'help-circle', 'tone' => 'amber', 'permission' => 'diagnoses.view'],
-            ['key' => 'diagnosis_nephrology_base', 'title' => 'Bases nefrológicas', 'value' => (string) $this->nephrologyBaseDiagnosisCount(), 'variation' => 'real', 'description' => 'Pacientes com diagnóstico nefrológico base ativo.', 'icon' => 'activity', 'tone' => 'blue', 'permission' => 'diagnoses.view'],
-            ['key' => 'diagnosis_top_conditions', 'title' => 'Condições frequentes', 'value' => (string) $this->topDiagnosisConditionCount(), 'variation' => 'top', 'description' => 'Maior frequência diagnóstica estruturada.', 'icon' => 'bar-chart-3', 'tone' => 'slate', 'permission' => 'diagnoses.view'],
-            ['key' => 'exam_pending', 'title' => 'Exames pendentes', 'value' => (string) $this->pendingExamCount(), 'variation' => 'real', 'description' => 'Solicitações aguardando coleta ou resultado.', 'icon' => 'flask-conical', 'tone' => 'amber', 'permission' => 'exam_requests.view'],
-            ['key' => 'exam_critical', 'title' => 'Resultados críticos', 'value' => (string) $this->criticalExamResultCount(), 'variation' => 'real', 'description' => 'Resultados críticos ainda rastreáveis no fluxo clínico.', 'icon' => 'alert-triangle', 'tone' => 'red', 'permission' => 'exam_results.view'],
-            ['key' => 'exam_urgent', 'title' => 'Exames urgentes', 'value' => (string) $this->urgentExamCount(), 'variation' => 'real', 'description' => 'Solicitações urgentes ou emergenciais pendentes.', 'icon' => 'timer', 'tone' => 'red', 'permission' => 'exam_requests.view'],
-            ['key' => 'exam_recent_results', 'title' => 'Resultados recentes', 'value' => (string) $this->recentExamResultCount(), 'variation' => '7 dias', 'description' => 'Exames com resultado lançado recentemente.', 'icon' => 'activity', 'tone' => 'blue', 'permission' => 'exam_results.view'],
-            ['key' => 'exam_review_queue', 'title' => 'Aguardando revisão', 'value' => (string) $this->examAwaitingReviewCount(), 'variation' => 'real', 'description' => 'Resultados disponíveis ainda sem revisão clínica.', 'icon' => 'check-circle', 'tone' => 'amber', 'permission' => 'exam_results.review'],
-            ['key' => 'patients_with_alerts', 'title' => 'Pacientes com alertas', 'value' => (string) $this->patientsWithAlertsCount(), 'variation' => 'real', 'description' => 'Pacientes com alertas ou ocorrências na timeline.', 'icon' => 'bell', 'tone' => 'amber', 'permission' => 'patient_timeline.view'],
-            ['key' => 'timeline_activity', 'title' => 'Atividade da timeline', 'value' => (string) $this->timelineActivityCount(), 'variation' => '7 dias', 'description' => 'Eventos registrados recentemente.', 'icon' => 'activity', 'tone' => 'blue', 'permission' => 'patient_timeline.view'],
-            ['key' => 'timeline_active_patients', 'title' => 'Timeline ativa', 'value' => (string) $this->patientsWithRecentTimelineCount(), 'variation' => '7 dias', 'description' => 'Pacientes com eventos recentes no histórico consolidado.', 'icon' => 'activity', 'tone' => 'emerald', 'permission' => 'patient_timeline.advanced_view'],
-            ['key' => 'timeline_portal_released', 'title' => 'Eventos no portal', 'value' => (string) $this->patientVisibleTimelineCount(), 'variation' => 'real', 'description' => 'Eventos liberados explicitamente ao portal do paciente.', 'icon' => 'globe-2', 'tone' => 'blue', 'permission' => 'patient_timeline.manage_patient_visibility'],
+            ...$this->clinicalMetrics->metrics(),
             ['key' => 'dialysis_stations_total', 'title' => 'Cadeiras HD', 'value' => (string) $this->dialysisStationCount(), 'variation' => 'real', 'description' => 'Posições ativas do centro de hemodiálise.', 'icon' => 'heart-pulse', 'tone' => 'blue', 'permission' => 'dialysis_facility.view'],
             ['key' => 'hd_schedule_today', 'title' => 'Sessões agendadas hoje', 'value' => (string) $this->hdScheduleTodayCount(), 'variation' => 'agenda HD', 'description' => 'Ocorrências operacionais previstas para hoje.', 'icon' => 'calendar-check', 'tone' => 'blue', 'permission' => 'hemodialysis_schedule.view'],
             ['key' => 'hd_schedule_urgent', 'title' => 'Encaixes urgentes', 'value' => (string) $this->hdScheduleUrgentCount(), 'variation' => 'hoje', 'description' => 'Encaixes urgentes previstos na operação.', 'icon' => 'alert-triangle', 'tone' => 'amber', 'permission' => 'hemodialysis_schedule.view'],
@@ -264,34 +133,38 @@ class DashboardOverviewService
             ['key' => 'nursing_checklist_critical_failures', 'title' => 'Falhas críticas checklist', 'value' => (string) $this->nursingChecklistCriticalFailureCount(), 'variation' => 'real', 'description' => 'Itens críticos de checklist com falha registrada.', 'icon' => 'alert-triangle', 'tone' => 'red', 'permission' => 'nursing_checklists.view'],
             ['key' => 'sessions_waiting_checklist', 'title' => 'HD aguardando checklist', 'value' => (string) $this->sessionsWaitingChecklistCount(), 'variation' => 'real', 'description' => 'Sessões planejadas sem checklist pré-HD concluído.', 'icon' => 'clipboard-check', 'tone' => 'amber', 'permission' => 'nursing_checklists.view'],
             ['key' => 'nursing_checklists_shift_done', 'title' => 'Checklists no turno', 'value' => (string) $this->nursingChecklistCompletedInShiftCount(), 'variation' => 'turno', 'description' => 'Checklists concluídos no turno atual.', 'icon' => 'check-circle', 'tone' => 'emerald', 'permission' => 'nursing_checklists.view'],
-            ['key' => 'medical_appointments_today', 'title' => 'Consultas hoje', 'value' => (string) $this->medicalAppointmentsTodayCount(), 'variation' => 'hoje', 'description' => 'Consultas médicas agendadas para hoje.', 'icon' => 'calendar-days', 'tone' => 'blue', 'permission' => 'medical_appointments.view'],
-            ['key' => 'medical_appointments_late', 'title' => 'Consultas em atraso', 'value' => (string) $this->medicalAppointmentsLateCount(), 'variation' => 'real', 'description' => 'Consultas confirmadas ou agendadas com horário vencido.', 'icon' => 'clock', 'tone' => 'amber', 'permission' => 'medical_appointments.view'],
-            ['key' => 'medical_checkins_waiting', 'title' => 'Check-ins aguardando', 'value' => (string) $this->medicalCheckinsWaitingCount(), 'variation' => 'hoje', 'description' => 'Pacientes confirmados aguardando chegada.', 'icon' => 'user-check', 'tone' => 'amber', 'permission' => 'medical_appointments.check_in'],
-            ['key' => 'medical_in_progress', 'title' => 'Atendimentos em andamento', 'value' => (string) $this->medicalAppointmentsInProgressCount(), 'variation' => 'real', 'description' => 'Consultas médicas em atendimento.', 'icon' => 'stethoscope', 'tone' => 'emerald', 'permission' => 'medical_appointments.view'],
-            ['key' => 'medical_no_show_recent', 'title' => 'Faltas recentes', 'value' => (string) $this->medicalAppointmentsNoShowRecentCount(), 'variation' => '7 dias', 'description' => 'Ausências registradas recentemente.', 'icon' => 'calendar-x', 'tone' => 'red', 'permission' => 'medical_appointments.view'],
-            ['key' => 'medical_urgent_fits', 'title' => 'Encaixes urgentes', 'value' => (string) $this->medicalAppointmentsUrgentFitCount(), 'variation' => 'hoje', 'description' => 'Consultas urgentes/encaixes no dia.', 'icon' => 'alert-triangle', 'tone' => 'red', 'permission' => 'medical_appointments.view'],
-            ['key' => 'patients_without_emergency_contact', 'title' => 'Sem contato de emergência', 'value' => (string) $this->patientsWithoutEmergencyContactCount(), 'variation' => 'real', 'description' => 'Pacientes ativos sem contato emergencial estruturado.', 'icon' => 'phone-off', 'tone' => 'amber', 'permission' => 'patient_contacts.view'],
-            ['key' => 'patients_without_legal_responsible', 'title' => 'Sem responsável legal', 'value' => (string) $this->patientsWithoutLegalResponsibleCount(), 'variation' => 'real', 'description' => 'Pacientes ativos sem responsável legal vinculado.', 'icon' => 'shield-alert', 'tone' => 'slate', 'permission' => 'patient_contacts.view'],
-            ['key' => 'clinical_authorized_contacts', 'title' => 'Contatos autorizados', 'value' => (string) $this->clinicalAuthorizedContactCount(), 'variation' => 'LGPD', 'description' => 'Contatos ativos autorizados a receber informação clínica.', 'icon' => 'badge-check', 'tone' => 'emerald', 'permission' => 'patient_contacts.view'],
             ['key' => 'dialysis', 'title' => 'Sessões previstas hoje', 'value' => '96', 'variation' => '3 turnos', 'description' => 'Agenda operacional da sala HD.', 'icon' => 'heart-pulse', 'tone' => 'blue', 'permission' => 'dialysis.view'],
             ['key' => 'occupancy', 'title' => 'Ocupação operacional', 'value' => '87%', 'variation' => 'estável', 'description' => 'Capacidade assistencial planejada.', 'icon' => 'activity', 'tone' => 'emerald', 'permission' => 'dialysis.view'],
-            ['key' => 'clinical_alerts', 'title' => 'Alertas clínicos', 'value' => (string) $this->clinicalAlerts->criticalPatientCount(), 'variation' => 'real', 'description' => 'Alertas críticos estruturados no perfil clínico.', 'icon' => 'alert-triangle', 'tone' => 'amber', 'permission' => 'clinical_alerts.view'],
-            ['key' => 'monthly_billing', 'title' => 'Faturamento Mensal', 'value' => 'R$ 842k', 'variation' => '+6,4%', 'description' => 'Receita consolidada do ciclo financeiro.', 'icon' => 'receipt', 'tone' => 'slate', 'permission' => 'billing.view'],
-            ['key' => 'sus_open_competencies', 'title' => 'Competências SUS abertas', 'value' => (string) app(SusDashboardService::class)->metrics(session('current_unit_id'))['open_competencies'], 'variation' => 'real', 'description' => 'Competências SUS em produção.', 'icon' => 'calendar-check', 'tone' => 'emerald', 'permission' => 'sus.dashboard'],
-            ['key' => 'sus_pending_sessions', 'title' => 'Sessões SUS pendentes', 'value' => (string) app(SusDashboardService::class)->metrics(session('current_unit_id'))['pending_sessions'], 'variation' => 'HD', 'description' => 'Sessões concluídas ainda sem produção APAC vinculada.', 'icon' => 'file-warning', 'tone' => 'amber', 'permission' => 'sus.dashboard'],
-            ['key' => 'sus_open_glosses', 'title' => 'Glosas SUS abertas', 'value' => (string) app(SusDashboardService::class)->metrics(session('current_unit_id'))['open_glosses'], 'variation' => 'real', 'description' => 'Glosas aguardando revisão ou resolução.', 'icon' => 'shield-alert', 'tone' => 'red', 'permission' => 'sus.dashboard'],
-            ['key' => 'insurance_billing_open_batches', 'title' => 'Lotes convênios abertos', 'value' => (string) app(InsuranceBillingDashboardService::class)->metrics(session('current_unit_id'))['open_batches'], 'variation' => 'TISS', 'description' => 'Lotes de convênio em processamento.', 'icon' => 'file-text', 'tone' => 'blue', 'permission' => 'insurance_billing.dashboard'],
             ['key' => 'active_users', 'title' => 'Usuários ativos', 'value' => (string) User::query()->active()->count(), 'variation' => 'real', 'description' => 'Contas habilitadas no painel.', 'icon' => 'users', 'tone' => 'slate', 'permission' => 'users.view'],
             ['key' => 'admin_sessions', 'title' => 'Sessões administrativas', 'value' => (string) $this->sessionManagementService->countActiveSessions(), 'variation' => 'real', 'description' => 'Sessões registradas em database.', 'icon' => 'activity', 'tone' => 'blue', 'permission' => 'sessions.view'],
             ['key' => 'enabled_modules', 'title' => 'Módulos habilitados', 'value' => (string) $this->getModuleCardsForUser($user)->count(), 'variation' => 'RBAC', 'description' => 'Áreas visíveis conforme permissões.', 'icon' => 'layout-grid', 'tone' => 'primary', 'permission' => 'dashboard.view'],
             ['key' => 'security', 'title' => 'Status de segurança', 'value' => $this->databaseIsConnected() ? 'OK' : 'Atenção', 'variation' => 'governança', 'description' => 'RBAC, sessão e banco sob monitoramento.', 'icon' => 'shield-check', 'tone' => 'emerald', 'permission' => 'security.view'],
             ['key' => 'notifications', 'title' => 'Notificações não lidas', 'value' => (string) $this->notificationService->unreadCount($user), 'variation' => 'real', 'description' => 'Comunicações internas pendentes no painel.', 'icon' => 'bell', 'tone' => 'blue', 'permission' => 'notifications.view'],
-        ])->filter(fn (array $metric): bool => $user->hasPermission($metric['permission']))->values();
+        ];
+
+        return $this->visibleMetricsFor($user, $metrics);
+    }
+
+    private function visibleMetricsFor(User $user, array $metrics): Collection
+    {
+        return collect($metrics)
+            ->filter(fn (array $metric): bool => $user->hasPermission($metric['permission']))
+            ->values();
     }
 
     private function getFeaturedExecutiveMetrics(User $user, ?Collection $metrics = null): Collection
     {
-        $priorities = match (true) {
+        $priorities = $this->featuredMetricPrioritiesFor($user);
+
+        return ($metrics ?? $this->getExecutiveMetrics($user))
+            ->sortBy(fn (array $metric): int => ($index = array_search($metric['key'], $priorities, true)) === false ? 999 : $index)
+            ->take(8)
+            ->values();
+    }
+
+    private function featuredMetricPrioritiesFor(User $user): array
+    {
+        return match (true) {
             $user->hasRole('billing') => ['monthly_billing', 'financial_operational_balance', 'financial_monthly_revenue', 'financial_overdue', 'sus_open_glosses', 'insurance_billing_open_batches'],
             $user->hasRole('inventory_manager') => ['inventory_low_stock', 'inventory_expiring_batches', 'inventory_open_recalls', 'inventory_quarantined_batches', 'purchase_pending_orders'],
             $user->hasRole('doctor') => ['patients', 'critical_patients', 'exam_critical', 'medical_appointments_today', 'hd_sessions_today'],
@@ -299,11 +172,6 @@ class DashboardOverviewService
             $user->hasRole('auditor') => ['operations_panel_status', 'critical_timeline_events', 'inventory_open_recalls', 'scheduling_critical_conflicts'],
             default => ['operations_panel_status', 'patients', 'hd_sessions_in_progress', 'scheduling_open_conflicts', 'inventory_low_stock', 'monthly_billing'],
         };
-
-        return ($metrics ?? $this->getExecutiveMetrics($user))
-            ->sortBy(fn (array $metric): int => ($index = array_search($metric['key'], $priorities, true)) === false ? 999 : $index)
-            ->take(8)
-            ->values();
     }
 
     public function getOperationalStatus(): Collection
@@ -323,29 +191,7 @@ class DashboardOverviewService
 
     public function getClinicalSnapshot(User $user): Collection
     {
-        if (! $user->hasPermission('clinical.view') && ! $user->hasPermission('dialysis.view')) {
-            return collect();
-        }
-
-        return collect([
-            ['label' => 'Pacientes em acompanhamento', 'value' => (string) $this->patientCount('active'), 'detail' => 'Indicador real do cadastro de pacientes.', 'icon' => 'users'],
-            ['label' => 'Sessões HD planejadas', 'value' => '96', 'detail' => 'Agenda de hemodiálise do período.', 'icon' => 'heart-pulse'],
-            ['label' => 'Pacientes críticos', 'value' => (string) $this->clinicalAlerts->criticalPatientCount(), 'detail' => 'Perfil clínico permanente com alerta ativo.', 'icon' => 'alert-triangle'],
-            ['label' => 'Isolamento', 'value' => (string) $this->clinicalAlerts->isolationPatientCount(), 'detail' => 'Pacientes com precaução de isolamento.', 'icon' => 'shield-alert'],
-            ['label' => 'Alergias graves', 'value' => (string) $this->clinicalAlerts->severeAllergyCount(), 'detail' => 'Alergias graves ou anafiláticas.', 'icon' => 'bell'],
-            ['label' => 'Evoluções SOAP recentes', 'value' => (string) $this->recentSoapNotesCount(), 'detail' => 'Registros médicos finalizados nos últimos 7 dias.', 'icon' => 'file-heart'],
-            ['label' => 'Follow-ups pendentes', 'value' => (string) $this->soapFollowUpsCount(), 'detail' => 'Acompanhamentos programados em SOAP.', 'icon' => 'calendar-clock'],
-            ['label' => 'Notas multidisciplinares', 'value' => (string) $this->recentMultidisciplinaryNotesCount(), 'detail' => 'Equipe assistencial nos últimos 7 dias.', 'icon' => 'users-round'],
-            ['label' => 'Follow-ups multidisciplinares', 'value' => (string) $this->multidisciplinaryFollowUpsCount(), 'detail' => 'Acompanhamentos assistenciais programados.', 'icon' => 'calendar-clock'],
-            ['label' => 'Prescrições recentes', 'value' => (string) $this->recentPrescriptionCount(), 'detail' => 'Base clínica de prescrição integrada.', 'icon' => 'clipboard-list'],
-            ['label' => 'Alertas de prescrição', 'value' => (string) $this->prescriptionsWithAlertsCount(), 'detail' => 'Alergia, duplicidade ou dose suspeita.', 'icon' => 'alert-triangle'],
-            ['label' => 'Diagnósticos críticos', 'value' => (string) $this->criticalDiagnosisPatientCount(), 'detail' => 'Diagnósticos ativos com gravidade crítica.', 'icon' => 'shield-alert'],
-            ['label' => 'Hipóteses abertas', 'value' => (string) $this->pendingDiagnosisHypothesisCount(), 'detail' => 'Hipóteses diagnósticas em acompanhamento.', 'icon' => 'help-circle'],
-            ['label' => 'Prontuários pendentes', 'value' => '23', 'detail' => 'Fila de revisão assistencial.', 'icon' => 'file-heart'],
-            ['label' => 'Documentos pendentes', 'value' => (string) $this->pendingDocumentCount(), 'detail' => 'Revisão documental real do paciente.', 'icon' => 'files'],
-            ['label' => 'Pacientes sem emergência', 'value' => (string) $this->patientsWithoutEmergencyContactCount(), 'detail' => 'Cadastro familiar/legal a completar.', 'icon' => 'phone-off'],
-            ['label' => 'Exames aguardando revisão', 'value' => (string) $this->examAwaitingReviewCount(), 'detail' => 'Resultados reais pendentes de revisão.', 'icon' => 'database'],
-        ]);
+        return $this->clinicalMetrics->snapshotFor($user);
     }
 
     public function getSecuritySnapshot(): array
@@ -379,7 +225,7 @@ class DashboardOverviewService
             ['category' => 'segurança', 'severity' => 'success', 'title' => 'RBAC carregado com sucesso', 'description' => 'Permissões e roles foram sincronizadas pelo Spatie.', 'time' => now()->subMinutes(7)->format('H:i'), 'action' => 'Revisar matriz quando necessário', 'icon' => 'shield-check', 'permission' => 'security.view'],
             ['category' => 'operação', 'severity' => 'info', 'title' => 'Rotina operacional ativa', 'description' => 'Use a Central para acompanhar filas, sessões e pendências da unidade.', 'time' => now()->subMinutes(14)->format('H:i'), 'action' => 'Abrir filas de trabalho', 'icon' => 'activity', 'permission' => 'dashboard.view'],
             ['category' => 'clínico', 'severity' => 'warning', 'title' => 'Pacientes exigem acompanhamento', 'description' => $this->clinicalAlerts->criticalPatientCount().' paciente(s) com sinalização crítica ou alerta clínico.', 'time' => now()->subMinutes(31)->format('H:i'), 'action' => 'Abrir prontuário e revisar alertas', 'icon' => 'stethoscope', 'permission' => 'clinical.view'],
-            ['category' => 'estoque', 'severity' => 'warning', 'title' => 'Estoque precisa de revisão', 'description' => $this->inventoryLowStockCount().' item(ns) abaixo do mínimo e '.$this->inventoryExpiringBatchCount().' lote(s) próximos do vencimento.', 'time' => now()->subMinutes(44)->format('H:i'), 'action' => 'Abrir alertas de estoque', 'icon' => 'package-x', 'permission' => 'inventory.view'],
+            ['category' => 'estoque', 'severity' => 'warning', 'title' => 'Estoque precisa de revisão', 'description' => $this->supplyChainMetrics->inventoryLowStockCount().' item(ns) abaixo do mínimo e '.$this->supplyChainMetrics->inventoryExpiringBatchCount().' lote(s) próximos do vencimento.', 'time' => now()->subMinutes(44)->format('H:i'), 'action' => 'Abrir alertas de estoque', 'icon' => 'package-x', 'permission' => 'inventory.view'],
             ['category' => 'faturamento', 'severity' => 'info', 'title' => 'Receita em acompanhamento', 'description' => 'Revise glosas, lotes e pendências antes do fechamento.', 'time' => now()->subHour()->format('H:i'), 'action' => 'Abrir faturamento', 'icon' => 'receipt', 'permission' => 'billing.view'],
             ['category' => 'sistema', 'severity' => 'success', 'title' => 'Banco conectado', 'description' => 'A conexão principal respondeu no painel operacional.', 'time' => now()->format('H:i'), 'action' => 'Monitorar health check', 'icon' => 'database', 'permission' => 'dashboard.view'],
         ])->merge($this->notificationService->operationalAlerts($user)->map(fn (array $alert): array => [
@@ -444,151 +290,6 @@ class DashboardOverviewService
         } catch (\Throwable) {
             return false;
         }
-    }
-
-    private function patientCount(string $status): int
-    {
-        if (! $this->patientsReady()) {
-            return 0;
-        }
-
-        return Patient::query()
-            ->when(session('current_unit_id'), fn ($query, int $unitId) => $query->where('unit_id', $unitId))
-            ->where('status', $status)
-            ->count();
-    }
-
-    private function newPatientCount(): int
-    {
-        if (! $this->patientsReady()) {
-            return 0;
-        }
-
-        return Patient::query()
-            ->when(session('current_unit_id'), fn ($query, int $unitId) => $query->where('unit_id', $unitId))
-            ->where('created_at', '>=', now()->subDays(30))
-            ->count();
-    }
-
-    private function patientsReady(): bool
-    {
-        try {
-            return Schema::hasTable('patients') && Schema::hasColumn('patients', 'status');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function activePatientInsuranceCount(): int
-    {
-        return $this->insuranceReady() ? PatientInsurance::query()->active()->distinct('patient_id')->count('patient_id') : 0;
-    }
-
-    private function expiringInsuranceCount(): int
-    {
-        return $this->insuranceReady() ? PatientInsurance::query()->active()->expiring()->count() : 0;
-    }
-
-    private function activeProviderCount(): int
-    {
-        try {
-            return Schema::hasTable('insurance_providers') ? InsuranceProvider::query()->active()->count() : 0;
-        } catch (\Throwable) {
-            return 0;
-        }
-    }
-
-    private function insuranceReady(): bool
-    {
-        try {
-            return Schema::hasTable('patient_insurances');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function documentsReady(): bool
-    {
-        try {
-            return Schema::hasTable('patient_documents');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function pendingDocumentCount(): int
-    {
-        return $this->documentsReady() ? PatientDocument::query()->forCurrentUnit()->pendingReview()->count() : 0;
-    }
-
-    private function expiredDocumentCount(): int
-    {
-        return $this->documentsReady() ? PatientDocument::query()->forCurrentUnit()->expired()->count() : 0;
-    }
-
-    private function sensitiveDocumentCount(): int
-    {
-        return $this->documentsReady() ? PatientDocument::query()->forCurrentUnit()->where('confidentiality_level', 'sensitive')->count() : 0;
-    }
-
-    private function recentDocumentUploadCount(): int
-    {
-        return $this->documentsReady() ? PatientDocument::query()->forCurrentUnit()->where('updated_at', '>=', now()->subDays(7))->count() : 0;
-    }
-
-    private function timelineReady(): bool
-    {
-        try {
-            return Schema::hasTable('patient_timeline_events');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function criticalTimelineCount(): int
-    {
-        return $this->timelineReady() ? PatientTimelineEvent::query()->forCurrentUnit()->where('severity', 'critical')->where('event_occurred_at', '>=', now()->subDays(7))->count() : 0;
-    }
-
-    private function criticalTimelineLastDayCount(): int
-    {
-        return $this->timelineReady() ? PatientTimelineEvent::query()->forCurrentUnit()->where('severity', 'critical')->where('event_occurred_at', '>=', now()->subDay())->count() : 0;
-    }
-
-    private function timelineAttentionCount(): int
-    {
-        return $this->timelineReady() && Schema::hasColumn('patient_timeline_events', 'requires_attention')
-            ? PatientTimelineEvent::query()->forCurrentUnit()->where('requires_attention', true)->count()
-            : 0;
-    }
-
-    private function timelineUnreviewedCount(): int
-    {
-        return $this->timelineReady() && Schema::hasColumn('patient_timeline_events', 'reviewed_at')
-            ? PatientTimelineEvent::query()->forCurrentUnit()->whereNull('reviewed_at')->count()
-            : 0;
-    }
-
-    private function patientsWithAlertsCount(): int
-    {
-        return $this->timelineReady() ? PatientTimelineEvent::query()->forCurrentUnit()->whereIn('event_type', ['alert', 'occurrence'])->distinct('patient_id')->count('patient_id') : 0;
-    }
-
-    private function timelineActivityCount(): int
-    {
-        return $this->timelineReady() ? PatientTimelineEvent::query()->forCurrentUnit()->where('created_at', '>=', now()->subDays(7))->count() : 0;
-    }
-
-    private function patientsWithRecentTimelineCount(): int
-    {
-        return $this->timelineReady() ? PatientTimelineEvent::query()->forCurrentUnit()->where('created_at', '>=', now()->subDays(7))->distinct('patient_id')->count('patient_id') : 0;
-    }
-
-    private function patientVisibleTimelineCount(): int
-    {
-        return $this->timelineReady() && Schema::hasColumn('patient_timeline_events', 'is_patient_visible')
-            ? PatientTimelineEvent::query()->forCurrentUnit()->where(fn ($query) => $query->where('is_patient_visible', true)->orWhere('patient_visible', true))->count()
-            : 0;
     }
 
     private function dialysisReady(): bool
@@ -785,258 +486,6 @@ class DashboardOverviewService
         return $this->monitoringReady() ? HemodialysisMonitoringAlert::query()->forCurrentUnit()->open()->where('alert_type', 'machine_alarm')->distinct('machine_id')->count('machine_id') : 0;
     }
 
-    private function contactsReady(): bool
-    {
-        try {
-            return Schema::hasTable('patient_contacts') && Schema::hasTable('patients');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function portalReady(): bool
-    {
-        try {
-            return Schema::hasTable('patient_portal_accounts');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function activePortalAccountsCount(): int
-    {
-        return $this->portalReady() ? PatientPortalAccount::query()->forCurrentUnit()->active()->count() : 0;
-    }
-
-    private function pendingPortalInvitesCount(): int
-    {
-        return $this->portalReady() ? PatientPortalAccount::query()->forCurrentUnit()->whereNotNull('invitation_token')->whereNull('invitation_accepted_at')->count() : 0;
-    }
-
-    private function patientVisibleDocumentCount(): int
-    {
-        return $this->documentsReady() && Schema::hasColumn('patient_documents', 'patient_visible')
-            ? PatientDocument::query()->forCurrentUnit()->patientVisible()->count()
-            : 0;
-    }
-
-    private function patientsWithoutEmergencyContactCount(): int
-    {
-        if (! $this->contactsReady()) {
-            return 0;
-        }
-
-        return Patient::query()
-            ->active()
-            ->when(session('current_unit_id'), fn ($query, int $unitId) => $query->where('unit_id', $unitId))
-            ->whereDoesntHave('contacts', fn ($query) => $query->active()->where('is_emergency_contact', true))
-            ->count();
-    }
-
-    private function patientsWithoutLegalResponsibleCount(): int
-    {
-        if (! $this->contactsReady()) {
-            return 0;
-        }
-
-        return Patient::query()
-            ->active()
-            ->when(session('current_unit_id'), fn ($query, int $unitId) => $query->where('unit_id', $unitId))
-            ->whereDoesntHave('contacts', fn ($query) => $query->active()->where('is_legal_responsible', true))
-            ->count();
-    }
-
-    private function clinicalAuthorizedContactCount(): int
-    {
-        return $this->contactsReady()
-            ? PatientContact::query()->forCurrentUnit()->active()->where('contact_allowed', true)->where('can_receive_clinical_info', true)->count()
-            : 0;
-    }
-
-    private function soapReady(): bool
-    {
-        try {
-            return Schema::hasTable('medical_soap_notes');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function recentSoapNotesCount(): int
-    {
-        return $this->soapReady() ? MedicalSoapNote::query()->forCurrentUnit()->finalized()->where('finalized_at', '>=', now()->subDays(7))->count() : 0;
-    }
-
-    private function soapDraftsCount(): int
-    {
-        return $this->soapReady() ? MedicalSoapNote::query()->forCurrentUnit()->draft()->count() : 0;
-    }
-
-    private function soapFollowUpsCount(): int
-    {
-        return $this->soapReady() ? MedicalSoapNote::query()->forCurrentUnit()->requiringFollowUp()->where(function ($query): void {
-            $query->whereNull('follow_up_at')->orWhere('follow_up_at', '>=', now()->startOfDay());
-        })->count() : 0;
-    }
-
-    private function importantSoapNotesCount(): int
-    {
-        return $this->soapReady() ? MedicalSoapNote::query()->forCurrentUnit()->important()->count() : 0;
-    }
-
-    private function recentConfidentialSoapNotesCount(): int
-    {
-        return $this->soapReady() ? MedicalSoapNote::query()->forCurrentUnit()->confidential()->where('created_at', '>=', now()->subDays(7))->count() : 0;
-    }
-
-    private function multidisciplinaryReady(): bool
-    {
-        try {
-            return Schema::hasTable('multidisciplinary_notes');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function recentMultidisciplinaryNotesCount(): int
-    {
-        return $this->multidisciplinaryReady() ? MultidisciplinaryNote::query()->forCurrentUnit()->finalized()->where('finalized_at', '>=', now()->subDays(7))->count() : 0;
-    }
-
-    private function multidisciplinaryDraftsCount(): int
-    {
-        return $this->multidisciplinaryReady() ? MultidisciplinaryNote::query()->forCurrentUnit()->draft()->count() : 0;
-    }
-
-    private function multidisciplinaryFollowUpsCount(): int
-    {
-        return $this->multidisciplinaryReady() ? MultidisciplinaryNote::query()->forCurrentUnit()->requiringFollowUp()->where(function ($query): void {
-            $query->whereNull('follow_up_at')->orWhere('follow_up_at', '>=', now()->startOfDay());
-        })->count() : 0;
-    }
-
-    private function importantMultidisciplinaryNotesCount(): int
-    {
-        return $this->multidisciplinaryReady() ? MultidisciplinaryNote::query()->forCurrentUnit()->important()->count() : 0;
-    }
-
-    private function multidisciplinaryDisciplineCount(): int
-    {
-        return $this->multidisciplinaryReady()
-            ? MultidisciplinaryNote::query()->forCurrentUnit()->where('created_at', '>=', now()->subDays(30))->distinct('discipline')->count('discipline')
-            : 0;
-    }
-
-    private function prescriptionsReady(): bool
-    {
-        try {
-            return Schema::hasTable('medical_prescriptions');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function recentPrescriptionCount(): int
-    {
-        return $this->prescriptionsReady() ? MedicalPrescription::query()->forCurrentUnit()->where('created_at', '>=', now()->subDays(7))->count() : 0;
-    }
-
-    private function prescriptionsWithAlertsCount(): int
-    {
-        return $this->prescriptionsReady() ? MedicalPrescription::query()->forCurrentUnit()->where('has_alert', true)->count() : 0;
-    }
-
-    private function suspendedPrescriptionCount(): int
-    {
-        return $this->prescriptionsReady() ? MedicalPrescription::query()->forCurrentUnit()->suspended()->count() : 0;
-    }
-
-    private function prescriptionsFinalizedTodayCount(): int
-    {
-        return $this->prescriptionsReady() ? MedicalPrescription::query()->forCurrentUnit()->finalized()->whereDate('finalized_at', today())->count() : 0;
-    }
-
-    private function activePrescriptionItemsCount(): int
-    {
-        try {
-            return Schema::hasTable('medical_prescription_items') ? MedicalPrescriptionItem::query()->forCurrentUnit()->active()->count() : 0;
-        } catch (\Throwable) {
-            return 0;
-        }
-    }
-
-    private function diagnosesReady(): bool
-    {
-        try {
-            return Schema::hasTable('patient_diagnoses');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function criticalDiagnosisPatientCount(): int
-    {
-        return $this->diagnosesReady() ? PatientDiagnosis::query()->forCurrentUnit()->active()->where('severity', 'critical')->distinct('patient_id')->count('patient_id') : 0;
-    }
-
-    private function recentConfirmedDiagnosisCount(): int
-    {
-        return $this->diagnosesReady() ? PatientDiagnosis::query()->forCurrentUnit()->confirmed()->where('confirmed_at', '>=', now()->subDays(7))->count() : 0;
-    }
-
-    private function pendingDiagnosisHypothesisCount(): int
-    {
-        return $this->diagnosesReady() ? PatientDiagnosis::query()->forCurrentUnit()->active()->where('diagnosis_type', 'hypothesis')->count() : 0;
-    }
-
-    private function nephrologyBaseDiagnosisCount(): int
-    {
-        return $this->diagnosesReady() ? PatientDiagnosis::query()->forCurrentUnit()->nephrology()->distinct('patient_id')->count('patient_id') : 0;
-    }
-
-    private function topDiagnosisConditionCount(): int
-    {
-        if (! $this->diagnosesReady()) {
-            return 0;
-        }
-
-        return (int) (PatientDiagnosis::query()->forCurrentUnit()->active()->select('diagnosis_name', DB::raw('count(*) as total'))->groupBy('diagnosis_name')->orderByDesc('total')->value('total') ?? 0);
-    }
-
-    private function examsReady(): bool
-    {
-        try {
-            return Schema::hasTable('exam_requests') && Schema::hasTable('exam_request_items');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function pendingExamCount(): int
-    {
-        return $this->examsReady() ? ExamRequest::query()->forCurrentUnit()->pending()->count() : 0;
-    }
-
-    private function criticalExamResultCount(): int
-    {
-        return $this->examsReady() ? ExamRequestItem::query()->forCurrentUnit()->critical()->count() : 0;
-    }
-
-    private function urgentExamCount(): int
-    {
-        return $this->examsReady() ? ExamRequest::query()->forCurrentUnit()->pending()->whereIn('priority', ['urgent', 'emergency'])->count() : 0;
-    }
-
-    private function recentExamResultCount(): int
-    {
-        return $this->examsReady() ? ExamRequestItem::query()->forCurrentUnit()->resulted()->where('resulted_at', '>=', now()->subDays(7))->count() : 0;
-    }
-
-    private function examAwaitingReviewCount(): int
-    {
-        return $this->examsReady() ? ExamRequestItem::query()->forCurrentUnit()->resulted()->whereNull('reviewed_at')->count() : 0;
-    }
-
     private function nursingChecklistsReady(): bool
     {
         try {
@@ -1084,45 +533,6 @@ class DashboardOverviewService
         return $this->nursingChecklistsReady()
             ? NursingChecklistRun::query()->forCurrentUnit()->where('status', NursingChecklistRunStatus::Completed->value)->where('completed_at', '>=', now()->subHours(8))->count()
             : 0;
-    }
-
-    private function medicalAppointmentsReady(): bool
-    {
-        try {
-            return Schema::hasTable('medical_appointments');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function medicalAppointmentsTodayCount(): int
-    {
-        return $this->medicalAppointmentsReady() ? MedicalAppointment::query()->forCurrentUnit()->today()->count() : 0;
-    }
-
-    private function medicalAppointmentsLateCount(): int
-    {
-        return $this->medicalAppointmentsReady() ? MedicalAppointment::query()->forCurrentUnit()->where('scheduled_at', '<', now())->whereIn('status', [MedicalAppointmentStatus::Scheduled->value, MedicalAppointmentStatus::Confirmed->value])->count() : 0;
-    }
-
-    private function medicalCheckinsWaitingCount(): int
-    {
-        return $this->medicalAppointmentsReady() ? MedicalAppointment::query()->forCurrentUnit()->today()->where('status', MedicalAppointmentStatus::Confirmed->value)->count() : 0;
-    }
-
-    private function medicalAppointmentsInProgressCount(): int
-    {
-        return $this->medicalAppointmentsReady() ? MedicalAppointment::query()->forCurrentUnit()->where('status', MedicalAppointmentStatus::InProgress->value)->count() : 0;
-    }
-
-    private function medicalAppointmentsNoShowRecentCount(): int
-    {
-        return $this->medicalAppointmentsReady() ? MedicalAppointment::query()->forCurrentUnit()->where('status', MedicalAppointmentStatus::NoShow->value)->where('no_show_at', '>=', now()->subDays(7))->count() : 0;
-    }
-
-    private function medicalAppointmentsUrgentFitCount(): int
-    {
-        return $this->medicalAppointmentsReady() ? MedicalAppointment::query()->forCurrentUnit()->today()->where('priority', MedicalAppointmentPriority::Urgent->value)->count() : 0;
     }
 
     private function hdScheduleReady(): bool
@@ -1241,176 +651,4 @@ class DashboardOverviewService
         return $this->schedulingReady() ? SchedulingConflict::query()->forCurrentUnit()->where('status', SchedulingConflictStatus::Overridden->value)->where('resolved_at', '>=', now()->subDays(7))->count() : 0;
     }
 
-    private function inventoryReady(): bool
-    {
-        try {
-            return Schema::hasTable('inventory_items') && Schema::hasTable('inventory_batches');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function inventoryTraceReady(): bool
-    {
-        try {
-            return $this->inventoryReady() && Schema::hasTable('inventory_batch_trace_events') && Schema::hasTable('inventory_batch_recalls');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function inventoryLowStockCount(): int
-    {
-        if (! $this->inventoryReady()) {
-            return 0;
-        }
-
-        return $this->lowStockItemCount(requireMinimumStock: true);
-    }
-
-    private function inventoryExpiringBatchCount(): int
-    {
-        return $this->inventoryReady() ? InventoryBatch::query()->forCurrentUnit()->whereBetween('expiration_date', [today(), today()->addDays(45)])->where('quantity_available', '>', 0)->count() : 0;
-    }
-
-    private function inventoryHdConsumptionCount(): int
-    {
-        return $this->inventoryReady() && Schema::hasTable('inventory_movements') ? InventoryMovement::query()->forCurrentUnit()->whereNotNull('hemodialysis_session_id')->where('occurred_at', '>=', now()->startOfMonth())->count() : 0;
-    }
-
-    private function inventoryPendingTransferCount(): int
-    {
-        return $this->inventoryReady() && Schema::hasTable('inventory_transfer_requests') ? InventoryTransferRequest::query()->forCurrentUnit()->where('status', 'requested')->count() : 0;
-    }
-
-    private function inventoryCountDifferenceCount(): int
-    {
-        return $this->inventoryReady() && Schema::hasTable('inventory_counts') ? InventoryCount::query()->forCurrentUnit()->where('difference', '!=', 0)->whereNull('adjustment_movement_id')->count() : 0;
-    }
-
-    private function inventoryOpenRecallCount(): int
-    {
-        return $this->inventoryTraceReady() ? InventoryBatchRecall::query()->forCurrentUnit()->open()->count() : 0;
-    }
-
-    private function inventoryQuarantinedBatchCount(): int
-    {
-        return $this->inventoryReady() ? InventoryBatch::query()->forCurrentUnit()->whereIn('status', [InventoryBatchStatus::Quarantined->value, InventoryBatchStatus::Blocked->value])->count() : 0;
-    }
-
-    private function inventoryExposedPatientCount(): int
-    {
-        return $this->inventoryTraceReady() ? InventoryBatchTraceEvent::query()->forCurrentUnit()->whereNotNull('patient_id')->distinct('patient_id')->count('patient_id') : 0;
-    }
-
-    private function inventoryIncompleteTraceabilityCount(): int
-    {
-        return $this->inventoryTraceReady() ? InventoryBatch::query()->forCurrentUnit()->whereDoesntHave('traceEvents')->count() : 0;
-    }
-
-    private function inventoryExpiredConsumedCount(): int
-    {
-        return $this->inventoryReady() && Schema::hasTable('inventory_movements') ? InventoryMovement::query()->forCurrentUnit()->where('movement_type', 'consumption')->whereHas('batch', fn ($q) => $q->whereDate('expiration_date', '<', now()))->count() : 0;
-    }
-
-    private function purchasesReady(): bool
-    {
-        try {
-            return Schema::hasTable('purchase_orders') && Schema::hasTable('purchase_order_receipts');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function purchasePendingOrdersCount(): int
-    {
-        return $this->purchasesReady() ? PurchaseOrder::query()->forCurrentUnit()->where('status', PurchaseOrderStatus::PendingApproval->value)->count() : 0;
-    }
-
-    private function purchaseLateOrdersCount(): int
-    {
-        return $this->purchasesReady() ? PurchaseOrder::query()->forCurrentUnit()->overdue()->count() : 0;
-    }
-
-    private function purchaseReceiptsTodayCount(): int
-    {
-        return $this->purchasesReady() ? PurchaseOrderReceipt::query()->forCurrentUnit()->where('status', PurchaseReceiptStatus::Posted->value)->whereDate('posted_at', today())->count() : 0;
-    }
-
-    private function purchaseCriticalItemsCount(): int
-    {
-        return $this->inventoryReady() ? $this->lowStockItemCount(dialysisOnly: true) : 0;
-    }
-
-    private function lowStockItemCount(bool $dialysisOnly = false, bool $requireMinimumStock = false): int
-    {
-        $unitId = session('current_unit_id');
-        $items = InventoryItem::query()
-            ->where('inventory_items.active', true)
-            ->when($unitId, fn ($query, int $unitId) => $query->where('inventory_items.unit_id', $unitId))
-            ->when($dialysisOnly, fn ($query) => $query->where('inventory_items.dialysis_supply', true))
-            ->when($requireMinimumStock, fn ($query) => $query->whereNotNull('inventory_items.minimum_stock'))
-            ->leftJoin('inventory_batches', function ($join) use ($unitId): void {
-                $join->on('inventory_batches.item_id', '=', 'inventory_items.id')
-                    ->whereNull('inventory_batches.deleted_at');
-
-                if ($unitId) {
-                    $join->where('inventory_batches.unit_id', $unitId);
-                }
-            })
-            ->selectRaw('inventory_items.id')
-            ->groupBy('inventory_items.id', 'inventory_items.minimum_stock')
-            ->havingRaw('coalesce(sum(inventory_batches.quantity_available), 0) <= coalesce(inventory_items.minimum_stock, 0)');
-
-        return (int) DB::query()->fromSub($items, 'low_stock_items')->count();
-    }
-
-    private function purchaseSupplierPendingCount(): int
-    {
-        return Schema::hasTable('purchase_supplier_qualifications') ? PurchaseSupplierQualification::query()->where(fn ($q) => $q->whereNull('unit_id')->orWhere('unit_id', session('current_unit_id')))->whereIn('status', [SupplierQualificationStatus::Pending->value, SupplierQualificationStatus::Expired->value, SupplierQualificationStatus::Suspended->value])->distinct('supplier_id')->count('supplier_id') : 0;
-    }
-
-    private function purchaseMonthlyAmount(): float
-    {
-        return $this->purchasesReady() ? (float) PurchaseOrder::query()->forCurrentUnit()->whereMonth('approved_at', now()->month)->whereYear('approved_at', now()->year)->sum('total') : 0.0;
-    }
-
-    private function pharmacyReady(): bool
-    {
-        try {
-            return Schema::hasTable('pharmacy_prescription_reviews') && Schema::hasTable('pharmacy_dispensations');
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    private function pharmacyPendingReviewsCount(): int
-    {
-        return $this->pharmacyReady() ? PharmacyPrescriptionReview::query()->forCurrentUnit()->where('status', PharmacyReviewStatus::Pending->value)->count() : 0;
-    }
-
-    private function pharmacyAlertReviewsCount(): int
-    {
-        return $this->pharmacyReady() ? PharmacyPrescriptionReview::query()->forCurrentUnit()->where(fn ($q) => $q->where('has_allergy_alert', true)->orWhere('has_interaction_alert', true)->orWhere('has_dosage_alert', true))->count() : 0;
-    }
-
-    private function pharmacyPendingDispensationsCount(): int
-    {
-        return $this->pharmacyReady() ? PharmacyDispensation::query()->forCurrentUnit()->whereIn('status', [PharmacyDispensationStatus::Requested->value, PharmacyDispensationStatus::Separated->value])->count() : 0;
-    }
-
-    private function pharmacyTodayDispensationsCount(): int
-    {
-        return $this->pharmacyReady() ? PharmacyDispensation::query()->forCurrentUnit()->whereDate('dispensed_at', today())->count() : 0;
-    }
-
-    private function pharmacyOpenInterventionsCount(): int
-    {
-        return $this->pharmacyReady() ? PharmacyIntervention::query()->forCurrentUnit()->whereIn('status', [PharmacyInterventionStatus::Open->value, PharmacyInterventionStatus::WaitingResponse->value])->count() : 0;
-    }
-
-    private function pharmacyPendingReconciliationsCount(): int
-    {
-        return $this->pharmacyReady() ? PharmacyMedicationReconciliation::query()->forCurrentUnit()->whereIn('status', [MedicationReconciliationStatus::Draft->value, MedicationReconciliationStatus::PendingReview->value])->count() : 0;
-    }
 }

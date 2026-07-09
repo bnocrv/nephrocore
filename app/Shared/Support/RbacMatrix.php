@@ -57,6 +57,8 @@ class RbacMatrix
             ['name' => 'units.delete', 'label' => 'Unidades: excluir', 'module' => 'units', 'action' => 'delete', 'description' => 'Excluir unidades quando permitido.'],
             ['name' => 'units.switch', 'label' => 'Unidades: trocar contexto', 'module' => 'units', 'action' => 'switch', 'description' => 'Trocar unidade ativa da sessão.'],
             ['name' => 'units.assign_users', 'label' => 'Unidades: vincular usuários', 'module' => 'units', 'action' => 'assign_users', 'description' => 'Vincular usuários às unidades.'],
+            ['name' => 'base_registries.view', 'label' => 'Cadastros base: visualizar', 'module' => 'base_registries', 'action' => 'view', 'description' => 'Acessar cadastros administrativos base usados pelos módulos assistenciais e operacionais.'],
+            ['name' => 'base_registries.manage', 'label' => 'Cadastros base: gerenciar', 'module' => 'base_registries', 'action' => 'manage', 'description' => 'Criar, atualizar e remover cadastros administrativos base.'],
             ['name' => 'patients.view', 'label' => 'Pacientes: visualizar', 'module' => 'patients', 'action' => 'view', 'description' => 'Consultar cadastros de pacientes.'],
             ['name' => 'patients.create', 'label' => 'Pacientes: criar', 'module' => 'patients', 'action' => 'create', 'description' => 'Criar cadastros de pacientes.'],
             ['name' => 'patients.update', 'label' => 'Pacientes: atualizar', 'module' => 'patients', 'action' => 'update', 'description' => 'Atualizar cadastros de pacientes.'],
@@ -65,6 +67,7 @@ class RbacMatrix
             ['name' => 'patients.deactivate', 'label' => 'Pacientes: desativar', 'module' => 'patients', 'action' => 'deactivate', 'description' => 'Inativar pacientes administrativamente.'],
             ['name' => 'patients.transfer', 'label' => 'Pacientes: transferir', 'module' => 'patients', 'action' => 'transfer', 'description' => 'Transferir paciente entre unidades.'],
             ['name' => 'patients.mark_deceased', 'label' => 'Pacientes: marcar óbito', 'module' => 'patients', 'action' => 'mark_deceased', 'description' => 'Registrar óbito do paciente.'],
+            ['name' => 'clinical_records.manage', 'label' => 'Prontuário: gerenciar', 'module' => 'clinical_records', 'action' => 'manage', 'description' => 'Atualizar prontuário, evoluções e alertas no fluxo legado protegido.'],
             ['name' => 'patient_documents.view', 'label' => 'Documentos do paciente: visualizar', 'module' => 'patient_documents', 'action' => 'view', 'description' => 'Consultar documentos clínicos e administrativos do paciente.'],
             ['name' => 'patient_documents.upload', 'label' => 'Documentos do paciente: enviar', 'module' => 'patient_documents', 'action' => 'upload', 'description' => 'Enviar documentos para storage privado.'],
             ['name' => 'patient_documents.update', 'label' => 'Documentos do paciente: atualizar', 'module' => 'patient_documents', 'action' => 'update', 'description' => 'Atualizar metadados e versões documentais.'],
@@ -178,6 +181,7 @@ class RbacMatrix
             ['name' => 'diagnostic_codes.manage', 'label' => 'CID/CIAP: gerenciar', 'module' => 'diagnostic_codes', 'action' => 'manage', 'description' => 'Gerenciar referências diagnósticas customizadas.'],
             ['name' => 'clinical.view', 'label' => 'Clínico: visualizar', 'module' => 'clinical', 'action' => 'view', 'description' => 'Acessar dados clínicos e prontuário.'],
             ['name' => 'clinical.manage', 'label' => 'Clínico: gerenciar', 'module' => 'clinical', 'action' => 'manage', 'description' => 'Gerenciar evoluções, prescrições e informações clínicas.'],
+            ['name' => 'clinical_records.view', 'label' => 'Prontuário legado: visualizar', 'module' => 'clinical_records', 'action' => 'view', 'description' => 'Acessar telas legadas de prontuário, evoluções, prescrições, exames e documentos clínicos.'],
             ['name' => 'dialysis.view', 'label' => 'Hemodiálise: visualizar', 'module' => 'dialysis', 'action' => 'view', 'description' => 'Consultar agenda e operação de hemodiálise.'],
             ['name' => 'dialysis.manage', 'label' => 'Hemodiálise: gerenciar', 'module' => 'dialysis', 'action' => 'manage', 'description' => 'Gerenciar sessões, máquinas, cadeiras e operação HD.'],
             ['name' => 'hemodialysis_schedule.view', 'label' => 'Agenda HD: visualizar', 'module' => 'hemodialysis_schedule', 'action' => 'view', 'description' => 'Visualizar agenda operacional HD.'],
@@ -396,7 +400,7 @@ class RbacMatrix
             ['name' => 'purchase_suggestions.view', 'label' => 'Sugestões de compra: visualizar', 'module' => 'purchases', 'action' => 'suggestions.view', 'description' => 'Visualizar sugestões de compra por estoque mínimo e consumo.'],
             ['name' => 'compliance.view', 'label' => 'Compliance: visualizar', 'module' => 'compliance', 'action' => 'view', 'description' => 'Acessar governança, LGPD e conformidade.'],
             ['name' => 'compliance.manage', 'label' => 'Compliance: gerenciar', 'module' => 'compliance', 'action' => 'manage', 'description' => 'Gerenciar controles de conformidade e riscos.'],
-            ['name' => 'analytics.view', 'label' => 'Analytics: visualizar', 'module' => 'analytics', 'action' => 'view', 'description' => 'Acessar indicadores executivos e assistenciais.'],
+            ['name' => 'analytics.view', 'label' => 'Indicadores: visualizar', 'module' => 'analytics', 'action' => 'view', 'description' => 'Acessar indicadores executivos e assistenciais.'],
             ['name' => 'settings.manage', 'label' => 'Configuracoes: gerenciar', 'module' => 'settings', 'action' => 'manage', 'description' => 'Gerenciar configuracoes corporativas do sistema.'],
             ['name' => 'permissions.manage', 'label' => 'Permissoes: gerenciar', 'module' => 'permissions', 'action' => 'manage', 'description' => 'Visualizar e administrar a matriz RBAC.'],
             ['name' => 'security.view', 'label' => 'Segurança: visualizar', 'module' => 'security', 'action' => 'view', 'description' => 'Acessar painel de segurança administrativa.'],
@@ -493,11 +497,11 @@ class RbacMatrix
         $roles = [
             'master' => ['label' => 'Master', 'description' => 'Acesso soberano ao NephroCore.', 'permissions' => self::permissionNames()],
             'administrator' => ['label' => 'Administrador', 'description' => 'Governança operacional, usuários e configurações.', 'permissions' => [
-                'dashboard.view', 'users.view', 'users.create', 'users.update', 'patients.view', 'patients.create', 'patients.update',
+                'dashboard.view', 'users.view', 'users.create', 'users.update', 'base_registries.view', 'base_registries.manage', 'patients.view', 'patients.create', 'patients.update',
                 'patient_documents.view', 'patient_documents.upload', 'patient_documents.update', 'patient_documents.download',
                 'patient_documents.approve', 'patient_documents.reject', 'patient_documents.archive', 'patient_documents.manage_categories',
                 'patient_timeline.view', 'patient_timeline.create', 'patient_timeline.update', 'patient_timeline.advanced_view', 'patient_timeline.print',
-                'patient_contacts.view', 'patient_contacts.create', 'patient_contacts.update', 'patient_contacts.activate', 'patient_contacts.deactivate', 'patient_contacts.set_primary', 'patient_contacts.manage_authorizations',
+                'patient_contacts.view', 'patient_contacts.create', 'patient_contacts.update', 'patient_contacts.activate', 'patient_contacts.deactivate', 'patient_contacts.set_primary', 'patient_contacts.manage_authorizations', 'clinical_records.manage',
                 'clinical_conditions.view', 'clinical_conditions.create', 'clinical_conditions.update',
                 'patient_allergies.view', 'patient_allergies.create', 'patient_allergies.update',
                 'patient_risk_factors.view', 'patient_risk_factors.create', 'patient_risk_factors.update',
@@ -509,7 +513,7 @@ class RbacMatrix
                 'medical_prescriptions.view',
                 'exam_requests.view', 'exam_results.view', 'exam_catalog.view', 'exam_attachments.download',
                 'diagnoses.view', 'diagnostic_codes.search',
-                'clinical.view', 'clinical.manage', 'dialysis.view', 'dialysis.manage', 'dialysis_facility.view', 'dialysis_facility.manage', 'dialysis_sectors.view', 'dialysis_sectors.create', 'dialysis_sectors.update', 'dialysis_sectors.delete', 'dialysis_rooms.view', 'dialysis_rooms.create', 'dialysis_rooms.update', 'dialysis_rooms.delete', 'dialysis_stations.view', 'dialysis_stations.create', 'dialysis_stations.update', 'dialysis_stations.change_status', 'dialysis_machines.view', 'dialysis_machines.create', 'dialysis_machines.update', 'dialysis_machines.change_status', 'dialysis_machines.move', 'dialysis_machines.retire', 'dialysis_machines.block', 'dialysis_machine_events.view', 'dialysis_machine_events.create', 'dialysis_machine_events.resolve', 'dialysis_machine_maintenance.view', 'hemodialysis_sessions.view', 'hemodialysis_sessions.create', 'hemodialysis_sessions.update', 'hemodialysis_sessions.cancel', 'hemodialysis_board.view', 'dialysis_room_dashboard.view', 'dialysis_room_dashboard.live_data', 'dialysis_room_dashboard.quick_actions', 'dialysis_indicators.view', 'dialysis_indicators.calculate', 'dialysis_indicators.view_trends', 'dialysis_indicators.view_adequacy_report', 'dialysis_indicators.export_report', 'dialysis_indicators.recalculate', 'clinical_protocols.view', 'clinical_protocols.execute', 'clinical_protocols.approve', 'clinical_protocols.manage', 'clinical_protocols.audit', 'nursing_sae.view', 'nursing_sae.create', 'nursing_sae.update', 'nursing_sae.close', 'nursing_sae.check_interventions', 'nursing_sae.dashboard', 'nursing_sae.audit', 'nursing_sae.nanda.view', 'nursing_sae.nanda.suggest', 'nursing_sae.nanda.manage_catalog', 'nursing_sae.nic.view', 'nursing_sae.nic.suggest', 'nursing_sae.nic.manage_catalog', 'nursing_checklists.view', 'nursing_checklist_templates.view', 'nursing_checklist_templates.create', 'nursing_checklist_templates.update', 'nursing_checklist_templates.manage_items', 'dialysis_prescriptions.view', 'hemodialysis_monitoring.view', 'hemodialysis_monitoring.board', 'hemodialysis_monitoring.simulate', 'hemodialysis_alerts.view', 'billing.view', 'billing.manage',
+                'clinical.view', 'clinical.manage', 'clinical_records.view', 'dialysis.view', 'dialysis.manage', 'dialysis_facility.view', 'dialysis_facility.manage', 'dialysis_sectors.view', 'dialysis_sectors.create', 'dialysis_sectors.update', 'dialysis_sectors.delete', 'dialysis_rooms.view', 'dialysis_rooms.create', 'dialysis_rooms.update', 'dialysis_rooms.delete', 'dialysis_stations.view', 'dialysis_stations.create', 'dialysis_stations.update', 'dialysis_stations.change_status', 'dialysis_machines.view', 'dialysis_machines.create', 'dialysis_machines.update', 'dialysis_machines.change_status', 'dialysis_machines.move', 'dialysis_machines.retire', 'dialysis_machines.block', 'dialysis_machine_events.view', 'dialysis_machine_events.create', 'dialysis_machine_events.resolve', 'dialysis_machine_maintenance.view', 'hemodialysis_sessions.view', 'hemodialysis_sessions.create', 'hemodialysis_sessions.update', 'hemodialysis_sessions.cancel', 'hemodialysis_board.view', 'dialysis_room_dashboard.view', 'dialysis_room_dashboard.live_data', 'dialysis_room_dashboard.quick_actions', 'dialysis_indicators.view', 'dialysis_indicators.calculate', 'dialysis_indicators.view_trends', 'dialysis_indicators.view_adequacy_report', 'dialysis_indicators.export_report', 'dialysis_indicators.recalculate', 'clinical_protocols.view', 'clinical_protocols.execute', 'clinical_protocols.approve', 'clinical_protocols.manage', 'clinical_protocols.audit', 'nursing_sae.view', 'nursing_sae.create', 'nursing_sae.update', 'nursing_sae.close', 'nursing_sae.check_interventions', 'nursing_sae.dashboard', 'nursing_sae.audit', 'nursing_sae.nanda.view', 'nursing_sae.nanda.suggest', 'nursing_sae.nanda.manage_catalog', 'nursing_sae.nic.view', 'nursing_sae.nic.suggest', 'nursing_sae.nic.manage_catalog', 'nursing_checklists.view', 'nursing_checklist_templates.view', 'nursing_checklist_templates.create', 'nursing_checklist_templates.update', 'nursing_checklist_templates.manage_items', 'dialysis_prescriptions.view', 'hemodialysis_monitoring.view', 'hemodialysis_monitoring.board', 'hemodialysis_monitoring.simulate', 'hemodialysis_alerts.view', 'billing.view', 'billing.manage',
                 'insurance_providers.view', 'insurance_providers.create', 'insurance_providers.update',
                 'insurance_plans.view', 'insurance_plans.create', 'insurance_plans.update',
                 'patient_insurances.view', 'patient_insurances.create', 'patient_insurances.update', 'coverage.validate',
@@ -524,7 +528,7 @@ class RbacMatrix
                 'notifications.preferences.update', 'notifications.security.view',
             ]],
             'doctor' => ['label' => 'Medico', 'description' => 'Atuacao clinica, prontuario e visao assistencial.', 'permissions' => [
-                'dashboard.view', 'patients.view', 'patients.create', 'patients.update', 'clinical.view', 'clinical.manage', 'dialysis.view', 'dialysis_facility.view', 'dialysis_sectors.view', 'dialysis_rooms.view', 'dialysis_stations.view', 'dialysis_machines.view', 'hemodialysis_sessions.view', 'hemodialysis_incidents.review', 'hemodialysis_board.view', 'dialysis_room_dashboard.view', 'dialysis_room_dashboard.live_data', 'dialysis_room_dashboard.medical_view', 'dialysis_indicators.view', 'dialysis_indicators.calculate', 'dialysis_indicators.input_lab_data', 'dialysis_indicators.view_trends', 'dialysis_indicators.view_adequacy_report', 'dialysis_indicators.export_report', 'dialysis_indicators.recalculate', 'clinical_protocols.view', 'clinical_protocols.execute', 'clinical_protocols.approve', 'clinical_protocols.audit', 'nursing_sae.view', 'nursing_sae.dashboard', 'nursing_sae.nanda.view', 'nursing_sae.nanda.suggest', 'nursing_sae.nic.view', 'nursing_sae.nic.suggest', 'nursing_checklists.view', 'dialysis_prescriptions.view', 'dialysis_prescriptions.create', 'dialysis_prescriptions.update', 'dialysis_prescriptions.finalize', 'dialysis_prescriptions.cancel', 'dialysis_prescriptions.version', 'hemodialysis_monitoring.view', 'hemodialysis_monitoring.board', 'hemodialysis_alerts.view', 'hemodialysis_alerts.resolve',
+                'dashboard.view', 'patients.view', 'patients.create', 'patients.update', 'clinical.view', 'clinical.manage', 'clinical_records.manage', 'dialysis.view', 'dialysis_facility.view', 'dialysis_sectors.view', 'dialysis_rooms.view', 'dialysis_stations.view', 'dialysis_machines.view', 'hemodialysis_sessions.view', 'hemodialysis_incidents.review', 'hemodialysis_board.view', 'dialysis_room_dashboard.view', 'dialysis_room_dashboard.live_data', 'dialysis_room_dashboard.medical_view', 'dialysis_indicators.view', 'dialysis_indicators.calculate', 'dialysis_indicators.input_lab_data', 'dialysis_indicators.view_trends', 'dialysis_indicators.view_adequacy_report', 'dialysis_indicators.export_report', 'dialysis_indicators.recalculate', 'clinical_protocols.view', 'clinical_protocols.execute', 'clinical_protocols.approve', 'clinical_protocols.audit', 'nursing_sae.view', 'nursing_sae.dashboard', 'nursing_sae.nanda.view', 'nursing_sae.nanda.suggest', 'nursing_sae.nic.view', 'nursing_sae.nic.suggest', 'nursing_checklists.view', 'dialysis_prescriptions.view', 'dialysis_prescriptions.create', 'dialysis_prescriptions.update', 'dialysis_prescriptions.finalize', 'dialysis_prescriptions.cancel', 'dialysis_prescriptions.version', 'hemodialysis_monitoring.view', 'hemodialysis_monitoring.board', 'hemodialysis_alerts.view', 'hemodialysis_alerts.resolve',
                 'patient_documents.view', 'patient_documents.upload', 'patient_documents.update', 'patient_documents.download', 'patient_documents.approve', 'patient_documents.view_sensitive',
                 'patient_timeline.view', 'patient_timeline.create', 'patient_timeline.update', 'patient_timeline.pin', 'patient_timeline.view_restricted', 'patient_timeline.view_confidential', 'patient_timeline.advanced_view', 'patient_timeline.review', 'patient_timeline.require_attention', 'patient_timeline.manage_patient_visibility', 'patient_timeline.export', 'patient_timeline.print',
                 'patient_contacts.view', 'patient_contacts.create', 'patient_contacts.update', 'patient_contacts.view_sensitive_notes', 'patient_contacts.manage_authorizations',
@@ -544,7 +548,7 @@ class RbacMatrix
                 'analytics.view', 'units.switch', 'profile.update', 'notifications.view', 'notifications.clinical.view', 'notifications.preferences.update',
             ]],
             'nurse' => ['label' => 'Enfermeiro', 'description' => 'Operação assistencial e hemodiálise.', 'permissions' => [
-                'dashboard.view', 'patients.view', 'patients.update', 'clinical.view', 'dialysis.view', 'dialysis.manage', 'dialysis_facility.view', 'dialysis_sectors.view', 'dialysis_rooms.view', 'dialysis_stations.view', 'dialysis_stations.change_status', 'dialysis_machines.view', 'dialysis_machines.change_status', 'dialysis_machine_events.view', 'dialysis_machine_events.create', 'hemodialysis_sessions.view', 'hemodialysis_sessions.create', 'hemodialysis_sessions.update', 'hemodialysis_sessions.start', 'hemodialysis_sessions.end', 'hemodialysis_sessions.cancel', 'hemodialysis_measurements.view', 'hemodialysis_measurements.create', 'hemodialysis_incidents.create', 'hemodialysis_incidents.resolve', 'hemodialysis_incidents.review', 'hemodialysis_board.view', 'dialysis_room_dashboard.view', 'dialysis_room_dashboard.live_data', 'dialysis_room_dashboard.quick_actions', 'dialysis_room_dashboard.nursing_view', 'dialysis_indicators.view', 'dialysis_indicators.input_lab_data', 'dialysis_indicators.view_trends', 'clinical_protocols.view', 'clinical_protocols.execute', 'nursing_sae.view', 'nursing_sae.create', 'nursing_sae.update', 'nursing_sae.close', 'nursing_sae.check_interventions', 'nursing_sae.dashboard', 'nursing_sae.nanda.view', 'nursing_sae.nanda.suggest', 'nursing_sae.nanda.link', 'nursing_sae.nic.view', 'nursing_sae.nic.suggest', 'nursing_sae.nic.prescribe', 'nursing_sae.nic.link', 'nursing_checklists.view', 'nursing_checklists.run', 'nursing_checklists.complete', 'nursing_checklists.sign', 'nursing_checklists.cancel', 'dialysis_prescriptions.view', 'session_prescriptions.apply', 'session_prescriptions.override', 'hemodialysis_monitoring.view', 'hemodialysis_monitoring.board', 'hemodialysis_monitoring.create_measurement', 'hemodialysis_monitoring.simulate', 'hemodialysis_alerts.view', 'hemodialysis_alerts.acknowledge', 'hemodialysis_alerts.resolve', 'hemodialysis_alerts.dismiss', 'inventory.view', 'units.switch', 'profile.update',
+                'dashboard.view', 'patients.view', 'patients.update', 'clinical.view', 'clinical_records.manage', 'dialysis.view', 'dialysis.manage', 'dialysis_facility.view', 'dialysis_sectors.view', 'dialysis_rooms.view', 'dialysis_stations.view', 'dialysis_stations.change_status', 'dialysis_machines.view', 'dialysis_machines.change_status', 'dialysis_machine_events.view', 'dialysis_machine_events.create', 'hemodialysis_sessions.view', 'hemodialysis_sessions.create', 'hemodialysis_sessions.update', 'hemodialysis_sessions.start', 'hemodialysis_sessions.end', 'hemodialysis_sessions.cancel', 'hemodialysis_measurements.view', 'hemodialysis_measurements.create', 'hemodialysis_incidents.create', 'hemodialysis_incidents.resolve', 'hemodialysis_incidents.review', 'hemodialysis_board.view', 'dialysis_room_dashboard.view', 'dialysis_room_dashboard.live_data', 'dialysis_room_dashboard.quick_actions', 'dialysis_room_dashboard.nursing_view', 'dialysis_indicators.view', 'dialysis_indicators.input_lab_data', 'dialysis_indicators.view_trends', 'clinical_protocols.view', 'clinical_protocols.execute', 'nursing_sae.view', 'nursing_sae.create', 'nursing_sae.update', 'nursing_sae.close', 'nursing_sae.check_interventions', 'nursing_sae.dashboard', 'nursing_sae.nanda.view', 'nursing_sae.nanda.suggest', 'nursing_sae.nanda.link', 'nursing_sae.nic.view', 'nursing_sae.nic.suggest', 'nursing_sae.nic.prescribe', 'nursing_sae.nic.link', 'nursing_checklists.view', 'nursing_checklists.run', 'nursing_checklists.complete', 'nursing_checklists.sign', 'nursing_checklists.cancel', 'dialysis_prescriptions.view', 'session_prescriptions.apply', 'session_prescriptions.override', 'hemodialysis_monitoring.view', 'hemodialysis_monitoring.board', 'hemodialysis_monitoring.create_measurement', 'hemodialysis_monitoring.simulate', 'hemodialysis_alerts.view', 'hemodialysis_alerts.acknowledge', 'hemodialysis_alerts.resolve', 'hemodialysis_alerts.dismiss', 'inventory.view', 'units.switch', 'profile.update',
                 'patient_documents.view', 'patient_documents.upload', 'patient_documents.download',
                 'patient_timeline.view', 'patient_timeline.create', 'patient_timeline.update', 'patient_timeline.view_restricted', 'patient_timeline.advanced_view', 'patient_timeline.review', 'patient_timeline.require_attention',
                 'patient_contacts.view', 'patient_contacts.create', 'patient_contacts.update',
@@ -706,57 +710,98 @@ class RbacMatrix
         $roles['auditor']['permissions'] = array_values(array_unique(array_merge($roles['auditor']['permissions'], ['insurance_billing.view', 'insurance_billing.dashboard', 'insurance_billing_batches.view', 'insurance_billing_guides.view', 'insurance_billing_exports.view', 'insurance_billing_glosses.view', 'tiss_versions.view'])));
         $roles['operator']['permissions'] = array_values(array_unique(array_merge($roles['operator']['permissions'], ['insurance_billing.view', 'insurance_billing_guides.view', 'insurance_billing_guides.create'])));
         $roles['billing']['permissions'] = array_values(array_unique(array_merge($roles['billing']['permissions'], ['insurance_billing_batches.submit', 'insurance_billing_batches.cancel', 'insurance_billing_guides.update', 'insurance_billing_guides.cancel', 'insurance_billing_exports.download', 'insurance_billing_glosses.resolve', 'tiss_versions.manage'])));
+        foreach (['doctor', 'nurse', 'operator', 'auditor'] as $role) {
+            $roles[$role]['permissions'] = array_values(array_unique(array_merge($roles[$role]['permissions'], ['clinical_records.view'])));
+        }
+        $roles['admin'] = [
+            'label' => 'Administrador legado',
+            'description' => 'Alias compatível com instalações legadas que usam o slug admin.',
+            'permissions' => $roles['administrator']['permissions'],
+        ];
 
         return $roles;
     }
 
     public static function navigation(): array
     {
-        return [
-            ['key' => 'dashboard', 'label' => 'Central', 'icon' => 'home', 'href' => route('home'), 'permission' => 'dashboard.view'],
-            ['key' => 'administration', 'label' => 'Gestão', 'icon' => 'building-2', 'href' => Route::has('administration.units.index') ? route('administration.units.index') : route('administration.users.index'), 'permission' => 'units.view', 'badge' => 'Equipe'],
-            ['key' => 'security', 'label' => 'Segurança', 'icon' => 'shield-check', 'href' => route('administration.security.index'), 'permission' => 'security.view', 'badge' => 'OK'],
-            ['key' => 'notifications', 'label' => 'Notificações', 'icon' => 'bell', 'href' => route('notifications.index'), 'permission' => 'notifications.view', 'badge' => 'Fila'],
-            ['key' => 'clinical', 'label' => 'Atendimento', 'icon' => 'stethoscope', 'href' => route('clinical.patients.index'), 'permission' => 'clinical.view', 'badge' => 'Prontuário'],
-            ['key' => 'dialysis', 'label' => 'Hemodiálise', 'icon' => 'heart-pulse', 'href' => route('dialysis.room-dashboard.index'), 'permission' => 'dialysis_room_dashboard.view', 'badge' => 'Sala HD'],
-            ['key' => 'sus', 'label' => 'Faturamento SUS', 'icon' => 'receipt', 'href' => route('sus.dashboard'), 'permission' => 'sus.view', 'badge' => 'APAC/BPA'],
-            ['key' => 'insurance-billing', 'label' => 'Convênios', 'icon' => 'file-text', 'href' => route('insurance-billing.dashboard'), 'permission' => 'insurance_billing.view', 'badge' => 'Guias'],
-            ['key' => 'scheduling', 'label' => 'Agenda', 'icon' => 'calendar-check', 'href' => route('scheduling.index'), 'permission' => 'scheduling_conflicts.view', 'badge' => 'Conflitos'],
-            ['key' => 'operations', 'label' => 'Operação', 'icon' => 'monitor-dot', 'href' => route('operations.realtime-panel.index'), 'permission' => 'operations_realtime_panel.view', 'badge' => 'Agora'],
-            ['key' => 'clinical_protocols', 'label' => 'Protocolos', 'icon' => 'clipboard-check', 'href' => route('clinical-protocols.dashboard'), 'permission' => 'clinical_protocols.view', 'badge' => 'Tarefas'],
-            ['key' => 'nursing_sae', 'label' => 'SAE', 'icon' => 'clipboard-list', 'href' => route('nursing-sae.dashboard'), 'permission' => 'nursing_sae.view', 'badge' => 'Enf.'],
-            ['key' => 'billing', 'label' => 'Faturamento', 'icon' => 'receipt', 'href' => route('billing.insurance-providers.index'), 'permission' => 'billing.view', 'badge' => 'Ativo'],
-            ['key' => 'inventory', 'label' => 'Estoque', 'icon' => 'package', 'href' => route('inventory.dashboard'), 'permission' => 'inventory.view', 'badge' => 'Ativo'],
-            ['key' => 'purchases', 'label' => 'Compras', 'icon' => 'shopping-cart', 'href' => route('purchases.dashboard'), 'permission' => 'purchases.view', 'badge' => 'Pedidos'],
-            ['key' => 'pharmacy', 'label' => 'Farmácia clínica', 'icon' => 'pill', 'href' => route('pharmacy.dashboard'), 'permission' => 'pharmacy.view', 'badge' => 'Clínica'],
-            ['key' => 'compliance', 'label' => 'Compliance', 'icon' => 'shield-check', 'href' => route('compliance.index'), 'permission' => 'compliance.dashboard.view', 'badge' => 'LGPD'],
-            ['key' => 'analytics', 'label' => 'Indicadores', 'icon' => 'bar-chart-3', 'href' => route('analytics.index'), 'permission' => 'analytics.view', 'badge' => 'Painéis'],
+        $items = [
+            ['group' => 'Geral', 'key' => 'dashboard', 'label' => 'Central', 'icon' => 'home', 'href' => route('home'), 'permission' => 'dashboard.view'],
+            ['group' => 'Geral', 'key' => 'demo-guide', 'label' => 'Guia da demo', 'icon' => 'presentation', 'href' => route('demo-guide'), 'permission' => 'dashboard.view', 'badge' => 'MVP'],
+            ['group' => 'Geral', 'key' => 'operations', 'label' => 'Operação agora', 'icon' => 'monitor-dot', 'href' => route('operations.realtime-panel.index'), 'permission' => 'operations_realtime_panel.view', 'badge' => 'Agora'],
+            ['group' => 'Geral', 'key' => 'notifications', 'label' => 'Notificações', 'icon' => 'bell', 'href' => route('notifications.index'), 'permission' => 'notifications.view', 'badge' => 'Fila'],
+            ['group' => 'Assistencial', 'key' => 'clinical', 'label' => 'Pacientes', 'icon' => 'stethoscope', 'href' => route('clinical.patients.index'), 'permission' => 'clinical.view', 'badge' => 'Prontuário'],
+            ['group' => 'Assistencial', 'key' => 'scheduling', 'label' => 'Agenda', 'icon' => 'calendar-check', 'href' => route('scheduling.index'), 'permission' => 'scheduling_conflicts.view', 'badge' => 'Conflitos'],
+            ['group' => 'Assistencial', 'key' => 'clinical_protocols', 'label' => 'Protocolos', 'icon' => 'clipboard-check', 'href' => route('clinical-protocols.dashboard'), 'permission' => 'clinical_protocols.view', 'badge' => 'Tarefas'],
+            ['group' => 'Assistencial', 'key' => 'nursing_sae', 'label' => 'Enfermagem / SAE', 'icon' => 'clipboard-list', 'href' => route('nursing-sae.dashboard'), 'permission' => 'nursing_sae.view', 'badge' => 'SAE'],
+            ['group' => 'Assistencial', 'key' => 'pharmacy', 'label' => 'Farmácia clínica', 'icon' => 'pill', 'href' => route('pharmacy.dashboard'), 'permission' => 'pharmacy.view', 'badge' => 'Clínica'],
+            ['group' => 'Hemodiálise', 'key' => 'dialysis', 'label' => 'Sala e sessões HD', 'icon' => 'heart-pulse', 'href' => route('dialysis.room-dashboard.index'), 'permission' => 'dialysis_room_dashboard.view', 'badge' => 'Sala HD'],
+            ['group' => 'Receita e suprimentos', 'key' => 'billing', 'label' => 'Faturamento', 'icon' => 'receipt', 'href' => route('billing.insurance-providers.index'), 'permission' => 'billing.view', 'badge' => 'Ativo'],
+            ['group' => 'Receita e suprimentos', 'key' => 'sus', 'label' => 'SUS', 'icon' => 'receipt', 'href' => route('sus.dashboard'), 'permission' => 'sus.view', 'badge' => 'APAC/BPA'],
+            ['group' => 'Receita e suprimentos', 'key' => 'insurance-billing', 'label' => 'Convênios TISS', 'icon' => 'file-text', 'href' => route('insurance-billing.dashboard'), 'permission' => 'insurance_billing.view', 'badge' => 'Guias'],
+            ['group' => 'Receita e suprimentos', 'key' => 'inventory', 'label' => 'Estoque', 'icon' => 'package', 'href' => route('inventory.dashboard'), 'permission' => 'inventory.view', 'badge' => 'Ativo'],
+            ['group' => 'Receita e suprimentos', 'key' => 'purchases', 'label' => 'Compras', 'icon' => 'shopping-cart', 'href' => route('purchases.dashboard'), 'permission' => 'purchases.view', 'badge' => 'Pedidos'],
+            ['group' => 'Gestão', 'key' => 'administration', 'label' => 'Administração', 'icon' => 'building-2', 'href' => Route::has('administration.units.index') ? route('administration.units.index') : route('administration.users.index'), 'permission' => 'units.view', 'badge' => 'Equipe'],
+            ['group' => 'Gestão', 'key' => 'security', 'label' => 'Usuários e permissões', 'icon' => 'shield-check', 'href' => route('administration.security.index'), 'permission' => 'security.view', 'badge' => 'OK'],
+            ['group' => 'Gestão', 'key' => 'compliance', 'label' => 'Auditoria / logs', 'icon' => 'shield-check', 'href' => route('compliance.index'), 'permission' => 'compliance.dashboard.view', 'badge' => 'LGPD'],
+            ['group' => 'Gestão', 'key' => 'analytics', 'label' => 'Relatórios', 'icon' => 'bar-chart-3', 'href' => route('analytics.index'), 'permission' => 'analytics.view', 'badge' => 'Painéis'],
         ];
+
+        if (config('nephrocore.system.mvp_mode')) {
+            $mvpKeys = [
+                'dashboard',
+                'demo-guide',
+                'clinical',
+                'scheduling',
+                'dialysis',
+                'inventory',
+                'administration',
+                'security',
+                'compliance',
+                'analytics',
+            ];
+
+            return collect($items)
+                ->filter(fn (array $item): bool => in_array($item['key'], $mvpKeys, true))
+                ->map(function (array $item): array {
+                    if ($item['key'] === 'scheduling') {
+                        $item['label'] = 'Agenda';
+                        $item['href'] = route('clinical.appointments.index');
+                        $item['permission'] = 'medical_appointments.view';
+                        $item['badge'] = 'Hoje';
+                    }
+
+                    if ($item['key'] === 'analytics') {
+                        $item['label'] = 'Relatórios';
+                        $item['badge'] = 'MVP';
+                    }
+
+                    return $item;
+                })
+                ->values()
+                ->all();
+        }
+
+        return collect($items)
+            ->reject(fn (array $item): bool => $item['key'] === 'demo-guide')
+            ->values()
+            ->all();
     }
 
     public static function dashboardModules(): array
     {
         return [
-            ['key' => 'clinical', 'title' => 'Clinical', 'icon' => 'stethoscope', 'permission' => 'clinical.view', 'description' => 'Prontuário, evoluções e plano assistencial.', 'status' => 'Clínico'],
-            ['key' => 'dialysis', 'title' => 'Dialysis', 'icon' => 'heart-pulse', 'permission' => 'dialysis.view', 'description' => 'Sessões, cadeiras, máquinas e prescrições HD.', 'status' => 'Operacional'],
-            ['key' => 'billing', 'title' => 'Billing', 'icon' => 'receipt', 'permission' => 'billing.view', 'description' => 'SUS, convênios, TISS e ciclo financeiro.', 'status' => 'Financeiro'],
-            ['key' => 'inventory', 'title' => 'Inventory', 'icon' => 'package', 'permission' => 'inventory.view', 'description' => 'Farmácia, insumos e estoque crítico.', 'status' => 'Suprimentos'],
+            ['key' => 'clinical', 'title' => 'Clínico', 'icon' => 'stethoscope', 'permission' => 'clinical.view', 'description' => 'Prontuário, evoluções e plano assistencial.', 'status' => 'Clínico'],
+            ['key' => 'dialysis', 'title' => 'Hemodiálise', 'icon' => 'heart-pulse', 'permission' => 'dialysis.view', 'description' => 'Sessões, cadeiras, máquinas e prescrições HD.', 'status' => 'Operacional'],
+            ['key' => 'billing', 'title' => 'Faturamento', 'icon' => 'receipt', 'permission' => 'billing.view', 'description' => 'SUS, convênios, TISS e ciclo financeiro.', 'status' => 'Financeiro'],
+            ['key' => 'inventory', 'title' => 'Estoque', 'icon' => 'package', 'permission' => 'inventory.view', 'description' => 'Farmácia, insumos e estoque crítico.', 'status' => 'Suprimentos'],
             ['key' => 'compliance', 'title' => 'Compliance', 'icon' => 'shield-check', 'permission' => 'compliance.view', 'description' => 'LGPD, auditoria e governança assistencial.', 'status' => 'Governança'],
-            ['key' => 'analytics', 'title' => 'Analytics', 'icon' => 'bar-chart-3', 'permission' => 'analytics.view', 'description' => 'Indicadores executivos e assistenciais.', 'status' => 'Inteligência'],
+            ['key' => 'analytics', 'title' => 'Indicadores', 'icon' => 'bar-chart-3', 'permission' => 'analytics.view', 'description' => 'Indicadores executivos e assistenciais.', 'status' => 'Inteligência'],
         ];
     }
 
     public static function dashboardMetricsFor(?User $user): Collection
     {
-        return collect([
-            ['label' => 'Pacientes Ativos', 'value' => '128', 'icon' => 'users', 'permission' => 'patients.view', 'trend' => '+4,2%'],
-            ['label' => 'Sessões Hoje', 'value' => '42', 'icon' => 'calendar-check', 'permission' => 'dialysis.view', 'trend' => 'turnos ativos'],
-            ['label' => 'Ocupação HD', 'value' => '87%', 'icon' => 'activity', 'permission' => 'dialysis.view', 'trend' => 'alta utilização'],
-            ['label' => 'Alertas Clínicos', 'value' => '6', 'icon' => 'bell', 'permission' => 'clinical.view', 'trend' => 'prioridade média'],
-            ['label' => 'Faturamento Mensal', 'value' => 'R$ 284k', 'icon' => 'receipt', 'permission' => 'billing.view', 'trend' => '+8,1%'],
-            ['label' => 'Estoque Critico', 'value' => '9', 'icon' => 'package-x', 'permission' => 'inventory.view', 'trend' => 'monitorar'],
-            ['label' => 'Eventos Auditaveis', 'value' => '31', 'icon' => 'shield-check', 'permission' => 'audit.view', 'trend' => '24h'],
-        ])->filter(fn (array $metric): bool => $user?->hasPermission($metric['permission']) ?? false)->values();
+        return collect();
     }
 
     public static function permissionNames(): array

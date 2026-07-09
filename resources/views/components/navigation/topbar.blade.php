@@ -10,7 +10,7 @@
     $recentNotifications = $user && $user->hasPermission('notifications.view') ? $notificationService->recent($user) : collect();
 @endphp
 
-<header class="sticky top-0 z-30 border-b border-[var(--nc-border)] bg-white/88 shadow-[0_1px_0_rgba(15,23,42,.03)] backdrop-blur-xl">
+<header class="sticky top-0 z-30 border-b border-[var(--nc-border)] bg-white/86 shadow-[0_1px_0_rgba(16,35,31,.04)] backdrop-blur-xl">
     <div class="flex min-h-16 items-center gap-3 px-4 py-3 sm:px-6 lg:min-h-18 lg:px-8">
         <button type="button" class="nc-transition flex size-10 shrink-0 items-center justify-center rounded-[var(--nc-radius-sm)] border border-[var(--nc-border)] bg-white text-slate-700 hover:bg-slate-50 lg:hidden" data-sidebar-open aria-label="Abrir menu">
             <x-ui.icon name="menu" size="20" />
@@ -20,7 +20,7 @@
             <form method="GET" action="{{ route('search') }}" class="relative max-w-2xl">
                 <x-ui.icon name="search" size="18" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="Buscar paciente, sessão, guia ou módulo"
-                       class="nc-focus-ring h-10 w-full rounded-[var(--nc-radius-md)] border border-[var(--nc-border)] bg-white pl-10 pr-4 text-sm text-slate-900 shadow-[var(--nc-shadow-xs)] placeholder:text-slate-400 sm:h-11">
+                       class="nc-focus-ring h-10 w-full rounded-[var(--nc-radius-md)] border border-[var(--nc-border)] bg-white/95 pl-10 pr-4 text-sm text-slate-900 shadow-[var(--nc-shadow-xs)] placeholder:text-slate-400 sm:h-11">
             </form>
         </div>
 
@@ -39,7 +39,7 @@
 
         <div class="relative" data-dropdown>
             <button type="button" class="nc-transition flex shrink-0 items-center gap-3 rounded-[var(--nc-radius-md)] border border-[var(--nc-border)] bg-white px-2 py-2 shadow-[var(--nc-shadow-xs)] hover:bg-slate-50" data-dropdown-trigger aria-expanded="false">
-                <span class="flex size-8 items-center justify-center rounded-full bg-[var(--nc-primary)] text-xs font-bold text-white shadow-sm ring-2 ring-white">{{ $initials ?: 'NC' }}</span>
+                    <span class="flex size-8 items-center justify-center rounded-full bg-[var(--nc-primary)] text-xs font-bold text-white shadow-sm ring-2 ring-white">{{ $initials ?: 'NC' }}</span>
                 <span class="hidden max-w-44 text-left md:block">
                     <span class="block text-sm font-semibold leading-4 text-slate-950">{{ $userName }}</span>
                     <span class="block text-xs text-slate-500">{{ $roleLabel }}</span>

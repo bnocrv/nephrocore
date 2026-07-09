@@ -29,12 +29,16 @@
         color: var(--nc-text);
         scroll-behavior: auto;
         text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
     }
 
     body {
         min-height: 100vh;
         background:
-            linear-gradient(180deg, #fbfdff 0%, #f6f8fb 52%, #edf3f7 100%);
+            linear-gradient(180deg, rgba(15, 118, 110, .055), transparent 18rem),
+            radial-gradient(circle at 100% 0%, rgba(245, 158, 11, .055), transparent 24rem),
+            var(--nc-bg);
         color: var(--nc-text);
     }
 
@@ -66,7 +70,7 @@
         padding-inline: .75rem;
         font-size: .875rem;
         line-height: 1.25rem;
-        box-shadow: var(--nc-shadow-xs);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .78), var(--nc-shadow-xs);
     }
 
     input:focus,
@@ -75,7 +79,7 @@
         outline: 2px solid transparent;
         outline-offset: 2px;
         border-color: var(--nc-primary);
-        box-shadow: 0 0 0 4px rgba(37, 99, 235, .14);
+        box-shadow: 0 0 0 4px rgba(15, 118, 110, .16);
     }
 
     textarea {
@@ -118,9 +122,7 @@
 
 @layer components {
     .nc-shell {
-        background:
-            linear-gradient(180deg, rgba(255, 255, 255, .98), rgba(245, 247, 251, .96)),
-            var(--nc-bg);
+        background: transparent;
     }
 
     .nc-glass {
@@ -133,7 +135,7 @@
     .nc-page-band {
         border: 1px solid var(--nc-border);
         border-radius: var(--nc-radius-lg);
-        background: linear-gradient(180deg, #fff 0%, var(--nc-surface-raised) 100%);
+        background: var(--nc-surface);
         box-shadow: var(--nc-shadow-xs);
     }
 
@@ -152,7 +154,7 @@
     }
 
     .nc-focus-ring:focus-visible {
-        box-shadow: 0 0 0 4px rgba(37, 99, 235, .16);
+        box-shadow: 0 0 0 4px rgba(15, 118, 110, .16);
         border-color: var(--nc-primary);
     }
 
@@ -225,7 +227,7 @@
     }
 
     main :where(a[href][class*="block"][class*="bg-white"]:hover, a[href][class*="flex"][class*="bg-white"]:hover) {
-        border-color: color-mix(in srgb, var(--nc-primary) 36%, var(--nc-border));
+        border-color: color-mix(in srgb, var(--nc-primary) 40%, var(--nc-border));
         background-color: #fbfdff;
         box-shadow: var(--nc-shadow-sm);
     }
@@ -341,12 +343,12 @@
 @layer utilities {
     .bg-cyan-50,
     .bg-teal-50 {
-        background-color: #eff6ff !important;
+        background-color: #f0fdfa !important;
     }
 
     .bg-cyan-100,
     .bg-teal-100 {
-        background-color: #dbeafe !important;
+        background-color: #ccfbf1 !important;
     }
 
     .bg-cyan-700,
@@ -364,11 +366,11 @@
 
     .border-cyan-200,
     .border-teal-200 {
-        border-color: #bfdbfe !important;
+        border-color: #99f6e4 !important;
     }
 
     .ring-cyan-200,
     .ring-teal-200 {
-        --tw-ring-color: #bfdbfe !important;
+        --tw-ring-color: #99f6e4 !important;
     }
 }

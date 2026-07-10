@@ -42,6 +42,8 @@ class EnterpriseDashboardTest extends TestCase
             ->get(route('home'))
             ->assertOk()
             ->assertSee('Painel executivo')
+            ->assertSee('Modo operação diária')
+            ->assertSee('Hoje, agora e o que precisa de ação')
             ->assertSee('Segurança')
             ->assertSee('Matriz RBAC')
             ->assertSee('Mapa de Módulos');

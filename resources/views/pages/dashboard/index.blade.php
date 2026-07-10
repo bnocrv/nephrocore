@@ -150,6 +150,44 @@
 
     $primaryCards = $metricKeys($primaryKeys)->whenEmpty(fn () => $executiveMetrics->take(4));
 
+    $dailyToday = $metricKeys([
+        'medical_appointments_today',
+        'hd_sessions_today',
+        'hd_sessions_scheduled_today',
+        'hd_patients_today',
+        'roster_shifts_today',
+    ])->take(4);
+
+    $dailyNow = $metricKeys([
+        'hd_sessions_in_progress',
+        'medical_in_progress',
+        'hd_machines_in_use',
+        'roster_on_duty',
+        'operations_panel_status',
+    ])->take(4);
+
+    $dailyAttention = $metricKeys([
+        'hd_monitoring_critical_alerts',
+        'hd_monitoring_open_alerts',
+        'clinical_alerts',
+        'critical_patients',
+        'exam_critical',
+        'nursing_checklists_blocked',
+        'inventory_low_stock',
+        'inventory_expiring_batches',
+        'scheduling_critical_conflicts',
+        'financial_overdue',
+    ])->take(5);
+
+    $dailyNextActions = collect([
+        ['label' => 'Abrir sala HD', 'description' => 'Ver sessões em andamento, alertas e ocupação.', 'route' => 'dialysis.room-dashboard.index', 'permission' => 'dialysis_room_dashboard.view', 'icon' => 'activity'],
+        ['label' => 'Revisar agenda do dia', 'description' => 'Checar consultas, sessões previstas e conflitos.', 'route' => 'clinical.appointments.index', 'permission' => 'medical_appointments.view', 'icon' => 'calendar-days'],
+        ['label' => 'Atender alertas clínicos', 'description' => 'Priorizar pacientes críticos e exames sinalizados.', 'route' => 'clinical.patients.index', 'permission' => 'clinical.view', 'icon' => 'stethoscope'],
+        ['label' => 'Liberar estoque crítico', 'description' => 'Resolver itens abaixo do mínimo, vencimentos e recall.', 'route' => 'inventory.alerts.index', 'permission' => 'inventory_alerts.view', 'icon' => 'package-x'],
+        ['label' => 'Resolver conflitos', 'description' => 'Tratar conflitos bloqueantes antes do turno avançar.', 'route' => 'scheduling.index', 'permission' => 'scheduling_conflicts.view', 'icon' => 'calendar-x'],
+        ['label' => 'Conferir faturamento', 'description' => 'Ver pendências financeiras, SUS ou convênios.', 'route' => 'financial.dashboard', 'permission' => 'financial.dashboard', 'icon' => 'receipt'],
+    ])->filter(fn (array $action): bool => Route::has($action['route']) && (auth()->user()?->hasPermission($action['permission']) ?? false))->take(4);
+
     if ($mvpMode) {
         $workflowGroups = [
             'Comece aqui' => [
@@ -268,6 +306,106 @@
                 </x-ui.card>
             </section>
         @endif
+
+        <section aria-label="Operação diária" class="rounded-[var(--nc-radius-lg)] border border-slate-200 bg-white p-4 shadow-[var(--nc-shadow-sm)]">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase text-blue-700">Modo operação diária</p>
+                    <h2 class="mt-1 text-lg font-semibold tracking-normal text-slate-950">Hoje, agora e o que precisa de ação</h2>
+                </div>
+                <p class="max-w-2xl text-sm leading-6 text-slate-500">
+                    Uma leitura curta para o turno: agenda do dia, operação em andamento, pendências críticas e caminhos diretos para agir.
+                </p>
+            </div>
+
+            <div class="mt-4 grid gap-4 xl:grid-cols-[1fr_1fr_1.15fr_1.15fr]">
+                <div class="rounded-[var(--nc-radius-sm)] border border-slate-200 bg-slate-50/70 p-3">
+                    <div class="flex items-center gap-2">
+                        <span class="flex size-8 items-center justify-center rounded-[var(--nc-radius-sm)] bg-white text-blue-700 ring-1 ring-blue-100">
+                            <x-ui.icon name="calendar-days" size="16" />
+                        </span>
+                        <p class="text-sm font-bold text-slate-950">Hoje</p>
+                    </div>
+                    <div class="mt-3 divide-y divide-slate-200/70">
+                        @forelse ($dailyToday as $metric)
+                            <a href="{{ $metricRoute($metric) }}" class="group flex items-center gap-3 py-2 first:pt-0 last:pb-0">
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate text-xs font-semibold text-slate-700 group-hover:text-blue-700">{{ $metric['title'] }}</span>
+                                    <span class="block truncate text-xs text-slate-500">{{ $metric['variation'] }}</span>
+                                </span>
+                                <strong class="text-lg text-slate-950">{{ $metric['value'] }}</strong>
+                            </a>
+                        @empty
+                            <p class="mt-3 text-sm text-slate-500">Sem agenda visível para seu perfil.</p>
+                        @endforelse
+                    </div>
+                </div>
+
+                <div class="rounded-[var(--nc-radius-sm)] border border-slate-200 bg-slate-50/70 p-3">
+                    <div class="flex items-center gap-2">
+                        <span class="flex size-8 items-center justify-center rounded-[var(--nc-radius-sm)] bg-white text-emerald-700 ring-1 ring-emerald-100">
+                            <x-ui.icon name="activity" size="16" />
+                        </span>
+                        <p class="text-sm font-bold text-slate-950">Agora</p>
+                    </div>
+                    <div class="mt-3 divide-y divide-slate-200/70">
+                        @forelse ($dailyNow as $metric)
+                            <a href="{{ $metricRoute($metric) }}" class="group flex items-center gap-3 py-2 first:pt-0 last:pb-0">
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate text-xs font-semibold text-slate-700 group-hover:text-blue-700">{{ $metric['title'] }}</span>
+                                    <span class="block truncate text-xs text-slate-500">{{ $metric['variation'] }}</span>
+                                </span>
+                                <strong class="text-lg text-slate-950">{{ $metric['value'] }}</strong>
+                            </a>
+                        @empty
+                            <p class="mt-3 text-sm text-slate-500">Sem operação em tempo real para seu perfil.</p>
+                        @endforelse
+                    </div>
+                </div>
+
+                <div class="rounded-[var(--nc-radius-sm)] border border-amber-200 bg-amber-50/70 p-3">
+                    <div class="flex items-center gap-2">
+                        <span class="flex size-8 items-center justify-center rounded-[var(--nc-radius-sm)] bg-white text-amber-700 ring-1 ring-amber-100">
+                            <x-ui.icon name="shield-alert" size="16" />
+                        </span>
+                        <p class="text-sm font-bold text-slate-950">Atenção e atrasos</p>
+                    </div>
+                    <div class="mt-3 grid gap-2">
+                        @forelse ($dailyAttention as $metric)
+                            <a href="{{ $metricRoute($metric) }}" class="group flex items-center gap-3 rounded-[var(--nc-radius-sm)] bg-white px-3 py-2 ring-1 ring-amber-100 hover:text-blue-700">
+                                <x-ui.icon :name="$metric['icon']" size="15" class="text-amber-700" />
+                                <span class="min-w-0 flex-1 truncate text-xs font-semibold">{{ $metric['title'] }}</span>
+                                <strong class="text-sm text-slate-950">{{ $metric['value'] }}</strong>
+                            </a>
+                        @empty
+                            <p class="text-sm text-slate-500">Nenhuma pendência crítica disponível.</p>
+                        @endforelse
+                    </div>
+                </div>
+
+                <div class="rounded-[var(--nc-radius-sm)] border border-blue-200 bg-blue-50/70 p-3">
+                    <div class="flex items-center gap-2">
+                        <span class="flex size-8 items-center justify-center rounded-[var(--nc-radius-sm)] bg-white text-blue-700 ring-1 ring-blue-100">
+                            <x-ui.icon name="list-checks" size="16" />
+                        </span>
+                        <p class="text-sm font-bold text-slate-950">Próxima ação</p>
+                    </div>
+                    <div class="mt-3 grid gap-2">
+                        @forelse ($dailyNextActions as $action)
+                            <a href="{{ route($action['route']) }}" class="group flex items-start gap-3 rounded-[var(--nc-radius-sm)] bg-white p-3 ring-1 ring-blue-100 hover:text-blue-700">
+                                <x-ui.icon :name="$action['icon']" size="16" class="mt-0.5 text-blue-700" />
+                                <span class="min-w-0">
+                                    <span class="block text-xs font-bold">{{ $action['label'] }}</span>
+                                    <span class="mt-0.5 block text-xs leading-5 text-slate-500">{{ $action['description'] }}</span>
+                                </span>
+                            </a>
+                        @empty
+                            <p class="text-sm text-slate-500">Sem ações rápidas liberadas para seu perfil.</p>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <section aria-label="Visão do dia" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             @forelse ($primaryCards as $metric)

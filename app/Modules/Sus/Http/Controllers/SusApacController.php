@@ -66,6 +66,6 @@ class SusApacController extends Controller
         abort_unless($r->user()->can('update', $apac), 403);
         $service->linkSession($apac, HemodialysisSession::query()->forCurrentUnit()->findOrFail($r->integer('hemodialysis_session_id')), $r->float('amount') ?: null, $r);
 
-        return back()->with('status','Sessão vinculada à APAC.');
+        return back()->with('status', 'Sessão vinculada à APAC.');
     }
 }

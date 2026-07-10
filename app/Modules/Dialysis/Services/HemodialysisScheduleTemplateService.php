@@ -45,7 +45,7 @@ class HemodialysisScheduleTemplateService
     private function syncSlots(HemodialysisScheduleTemplate $template, array $slots, User $actor): void
     {
         foreach ($slots as $slot) {
-            $this->slots->create($slot + ['template_id' => $template->id, 'patient_id' => $template->patient_id],$actor);
+            $this->slots->create($slot + ['template_id' => $template->id, 'patient_id' => $template->patient_id], $actor);
         }
     }
 }

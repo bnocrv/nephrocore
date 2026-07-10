@@ -1,1 +1,31 @@
-<x-layouts.app title="Nova guia" active="insurance-billing"><form method="post" action="{{route('insurance-billing.guides.store')}}" class="space-y-3 rounded border bg-white p-5">@csrf<select name="patient_id" class="w-full rounded border">@foreach($patients as $p)<option value="{{$p->id}}">{{$p->display_name}}</option>@endforeach</select><select name="insurance_provider_id" class="w-full rounded border">@foreach($providers as $p)<option value="{{$p->id}}">{{$p->legal_name}}</option>@endforeach</select><select name="guide_type" class="w-full rounded border">@foreach(\App\Modules\InsuranceBilling\Enums\TissGuideType::cases() as $t)<option value="{{$t->value}}">{{$t->label()}}</option>@endforeach</select><button class="rounded bg-slate-950 px-4 py-2 text-white">Criar</button></form></x-layouts.app>
+<x-layouts.app title="Nova guia" active="insurance-billing">
+    <x-ui.card title="Dados da guia" subtitle="Informe paciente, convênio e tipo de guia para iniciar o faturamento.">
+        <form method="post" action="{{ route('insurance-billing.guides.store') }}" class="space-y-5">
+            @csrf
+
+            <div class="grid gap-4 lg:grid-cols-3">
+                <x-ui.select name="patient_id" label="Paciente">
+                    @foreach($patients as $patient)
+                        <option value="{{ $patient->id }}">{{ $patient->display_name }}</option>
+                    @endforeach
+                </x-ui.select>
+
+                <x-ui.select name="insurance_provider_id" label="Convênio">
+                    @foreach($providers as $provider)
+                        <option value="{{ $provider->id }}">{{ $provider->legal_name }}</option>
+                    @endforeach
+                </x-ui.select>
+
+                <x-ui.select name="guide_type" label="Tipo de guia">
+                    @foreach(\App\Modules\InsuranceBilling\Enums\TissGuideType::cases() as $type)
+                        <option value="{{ $type->value }}">{{ $type->label() }}</option>
+                    @endforeach
+                </x-ui.select>
+            </div>
+
+            <div class="flex justify-end">
+                <x-ui.button type="submit">Criar guia</x-ui.button>
+            </div>
+        </form>
+    </x-ui.card>
+</x-layouts.app>

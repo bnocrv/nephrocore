@@ -106,7 +106,6 @@ class ClinicalDashboardMetricProvider
 
         return collect([
             ['label' => 'Pacientes em acompanhamento', 'value' => (string) $this->patientCount('active'), 'detail' => 'Indicador real do cadastro de pacientes.', 'icon' => 'users'],
-            ['label' => 'Sessões HD planejadas', 'value' => '96', 'detail' => 'Agenda de hemodiálise do período.', 'icon' => 'heart-pulse'],
             ['label' => 'Pacientes críticos', 'value' => (string) $this->clinicalAlerts->criticalPatientCount(), 'detail' => 'Perfil clínico permanente com alerta ativo.', 'icon' => 'alert-triangle'],
             ['label' => 'Isolamento', 'value' => (string) $this->clinicalAlerts->isolationPatientCount(), 'detail' => 'Pacientes com precaução de isolamento.', 'icon' => 'shield-alert'],
             ['label' => 'Alergias graves', 'value' => (string) $this->clinicalAlerts->severeAllergyCount(), 'detail' => 'Alergias graves ou anafiláticas.', 'icon' => 'bell'],
@@ -118,7 +117,6 @@ class ClinicalDashboardMetricProvider
             ['label' => 'Alertas de prescrição', 'value' => (string) $this->prescriptionsWithAlertsCount(), 'detail' => 'Alergia, duplicidade ou dose suspeita.', 'icon' => 'alert-triangle'],
             ['label' => 'Diagnósticos críticos', 'value' => (string) $this->criticalDiagnosisPatientCount(), 'detail' => 'Diagnósticos ativos com gravidade crítica.', 'icon' => 'shield-alert'],
             ['label' => 'Hipóteses abertas', 'value' => (string) $this->pendingDiagnosisHypothesisCount(), 'detail' => 'Hipóteses diagnósticas em acompanhamento.', 'icon' => 'help-circle'],
-            ['label' => 'Prontuários pendentes', 'value' => '23', 'detail' => 'Fila de revisão assistencial.', 'icon' => 'file-heart'],
             ['label' => 'Documentos pendentes', 'value' => (string) $this->pendingDocumentCount(), 'detail' => 'Revisão documental real do paciente.', 'icon' => 'files'],
             ['label' => 'Pacientes sem emergência', 'value' => (string) $this->patientsWithoutEmergencyContactCount(), 'detail' => 'Cadastro familiar/legal a completar.', 'icon' => 'phone-off'],
             ['label' => 'Exames aguardando revisão', 'value' => (string) $this->examAwaitingReviewCount(), 'detail' => 'Resultados reais pendentes de revisão.', 'icon' => 'database'],

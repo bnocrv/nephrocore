@@ -89,6 +89,35 @@ class PatientContactManagementTest extends TestCase
         $this->assertTrue(PatientTimelineEvent::query()->where('patient_id', $patient->id)->where('title', 'Contato principal alterado')->exists());
     }
 
+    public function test_contact_type_sets_responsible_flags(): void
+    {
+        $administrator = $this->userWithRole('administrator');
+        $patient = $this->patient();
+
+        $this->actingAs($administrator)->withSession(['current_unit_id' => $this->unitId])
+            ->post(route('clinical.patients.contacts.store', $patient), $this->payload([
+                'full_name' => 'Responsável Legal',
+                'contact_type' => 'legal_responsible',
+                'is_legal_responsible' => false,
+            ]))
+            ->assertRedirect();
+
+        $legal = PatientContact::query()->where('full_name', 'Responsável Legal')->firstOrFail();
+        $this->assertTrue($legal->is_legal_responsible);
+
+        $this->actingAs($administrator)->withSession(['current_unit_id' => $this->unitId])
+            ->post(route('clinical.patients.contacts.store', $patient), $this->payload([
+                'full_name' => 'Responsável Financeiro',
+                'contact_type' => 'financial_responsible',
+                'is_financial_responsible' => false,
+            ]))
+            ->assertRedirect();
+
+        $financial = PatientContact::query()->where('full_name', 'Responsável Financeiro')->firstOrFail();
+        $this->assertTrue($financial->is_financial_responsible);
+        $this->assertTrue(AuditLog::query()->where('event', 'patient_contacts.created')->exists());
+    }
+
     public function test_sensitive_notes_rbac_multiunit_and_auditing(): void
     {
         $doctor = $this->userWithRole('doctor');

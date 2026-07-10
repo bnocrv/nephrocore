@@ -44,6 +44,6 @@ class HemodialysisScheduleOccurrenceController extends Controller
     {
         $s->reschedule($occurrence, $r->validate(['occurrence_date' => 'required|date', 'shift_id' => 'required|exists:hemodialysis_shifts,id', 'room_id' => 'required|exists:dialysis_rooms,id', 'station_id' => 'required|exists:dialysis_stations,id', 'machine_id' => 'nullable|exists:dialysis_machines,id']), $r->user(), $r);
 
-        return back()->with('success','Ocorrência reagendada.');
+        return back()->with('success', 'Ocorrência reagendada.');
     }
 }

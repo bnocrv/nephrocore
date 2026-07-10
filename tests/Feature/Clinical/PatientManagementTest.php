@@ -50,6 +50,23 @@ class PatientManagementTest extends TestCase
         $this->assertSame($this->unitA, (int) $patient->unit_id);
     }
 
+    public function test_patient_creation_ignores_spoofed_unit_for_non_master(): void
+    {
+        $doctor = $this->userWithRole('doctor');
+
+        $this->actingAs($doctor)
+            ->withSession(['current_unit_id' => $this->unitA])
+            ->post(route('clinical.patients.store'), $this->payload([
+                'cpf' => '16899535009',
+                'unit_id' => $this->unitB,
+            ]))
+            ->assertRedirect();
+
+        $patient = Patient::query()->where('cpf', '16899535009')->firstOrFail();
+
+        $this->assertSame($this->unitA, (int) $patient->unit_id);
+    }
+
     public function test_patient_can_be_viewed_and_updated(): void
     {
         $doctor = $this->userWithRole('doctor');
@@ -82,6 +99,17 @@ class PatientManagementTest extends TestCase
             ->assertDontSee('Carlos Outro');
     }
 
+    public function test_patient_show_is_blocked_when_current_unit_differs(): void
+    {
+        $doctor = $this->userWithRole('doctor');
+        $patient = $this->patient(['unit_id' => $this->unitA]);
+
+        $this->actingAs($doctor)
+            ->withSession(['current_unit_id' => $this->unitB])
+            ->get(route('clinical.patients.show', $patient))
+            ->assertForbidden();
+    }
+
     public function test_rbac_blocks_user_without_permission(): void
     {
         $inventory = $this->userWithRole('inventory_manager');
@@ -97,6 +125,7 @@ class PatientManagementTest extends TestCase
         $patient = $this->patient(['unit_id' => $this->unitA]);
 
         $this->actingAs($master)
+            ->withSession(['auth.password_confirmed_at' => now()->getTimestamp()])
             ->patch(route('clinical.patients.transfer', $patient), ['unit_id' => $this->unitB])
             ->assertRedirect();
 
@@ -104,11 +133,75 @@ class PatientManagementTest extends TestCase
         $this->assertSame('transferred', $patient->status);
 
         $this->actingAs($master)
+            ->withSession(['auth.password_confirmed_at' => now()->getTimestamp()])
             ->patch(route('clinical.patients.mark-deceased', $patient))
             ->assertRedirect();
 
         $this->assertSame('deceased', $patient->refresh()->status);
+        $this->assertFalse($patient->active);
+        $this->assertFalse($patient->is_active);
         $this->assertNotNull($patient->deceased_at);
+    }
+
+    public function test_sensitive_patient_status_actions_require_password_confirmation(): void
+    {
+        $master = $this->userWithRole('master');
+        $patient = $this->patient(['unit_id' => $this->unitA]);
+
+        $this->actingAs($master)
+            ->patch(route('clinical.patients.deactivate', $patient))
+            ->assertRedirect(route('password.confirm'));
+
+        $this->assertSame('active', $patient->refresh()->status);
+        $this->assertTrue($patient->active);
+    }
+
+    public function test_transfer_rejects_same_inactive_and_unlinked_destination_units(): void
+    {
+        $master = $this->userWithRole('master');
+        $doctor = $this->userWithRole('doctor');
+        $patient = $this->patient(['unit_id' => $this->unitA]);
+        $inactiveUnit = DB::table('units')->insertGetId(['name' => 'Unidade Inativa', 'active' => false, 'is_active' => false, 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->actingAs($master)
+            ->withSession(['auth.password_confirmed_at' => now()->getTimestamp()])
+            ->patch(route('clinical.patients.transfer', $patient), ['unit_id' => $this->unitA])
+            ->assertStatus(422);
+
+        $this->actingAs($master)
+            ->withSession(['auth.password_confirmed_at' => now()->getTimestamp()])
+            ->patch(route('clinical.patients.transfer', $patient), ['unit_id' => $inactiveUnit])
+            ->assertNotFound();
+
+        $this->actingAs($doctor)
+            ->withSession(['current_unit_id' => $this->unitA, 'auth.password_confirmed_at' => now()->getTimestamp()])
+            ->patch(route('clinical.patients.transfer', $patient), ['unit_id' => $this->unitB])
+            ->assertForbidden();
+
+        $this->assertSame($this->unitA, (int) $patient->refresh()->unit_id);
+    }
+
+    public function test_deceased_patient_cannot_be_activated_or_transferred_again(): void
+    {
+        $master = $this->userWithRole('master');
+        $patient = $this->patient(['unit_id' => $this->unitA]);
+
+        $this->actingAs($master)
+            ->withSession(['auth.password_confirmed_at' => now()->getTimestamp()])
+            ->patch(route('clinical.patients.mark-deceased', $patient))
+            ->assertRedirect();
+
+        $this->actingAs($master)
+            ->patch(route('clinical.patients.activate', $patient))
+            ->assertSessionHasErrors('patient');
+
+        $this->actingAs($master)
+            ->withSession(['auth.password_confirmed_at' => now()->getTimestamp()])
+            ->patch(route('clinical.patients.transfer', $patient), ['unit_id' => $this->unitB])
+            ->assertSessionHasErrors('patient');
+
+        $this->assertSame('deceased', $patient->refresh()->status);
+        $this->assertSame($this->unitA, (int) $patient->unit_id);
     }
 
     public function test_audit_and_dashboard_are_updated(): void

@@ -88,6 +88,6 @@ class NursingSAETest extends TestCase
             $data['active'] = true;
         }
 
-return DB::table('units')->insertGetId($data);
+        return DB::table('units')->insertGetId($data);
     }
 }

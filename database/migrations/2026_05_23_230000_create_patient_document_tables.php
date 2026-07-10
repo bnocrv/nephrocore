@@ -174,7 +174,7 @@ return new class extends Migration
             Schema::table('patient_documents', function (Blueprint $table): void {
                 $table->foreign('current_version_id')->references('id')->on('patient_document_versions')->nullOnDelete();
             });
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // Compatibilidade para bancos que já possuem a FK criada.
         }
     }

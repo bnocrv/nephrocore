@@ -1,1 +1,26 @@
-<x-layouts.app title="Nova conta financeira" active="financial"><form method="POST" action="{{ route('financial.accounts.store') }}" class="space-y-4 rounded border border-slate-200 bg-white p-4">@csrf<div class="grid gap-3 lg:grid-cols-3"><input name="account_name" class="rounded border-slate-300" placeholder="Nome da conta"><select name="account_type" class="rounded border-slate-300"><option value="checking">Conta corrente</option><option value="cash">Caixa</option><option value="digital_wallet">Carteira digital</option><option value="investment">Investimento</option></select><input name="balance" type="number" step="0.01" value="0" class="rounded border-slate-300"></div><input name="bank_name" class="w-full rounded border-slate-300" placeholder="Banco"><button class="rounded bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Criar conta</button></form></x-layouts.app>
+<x-layouts.app title="Nova conta financeira" active="financial">
+    <x-ui.card title="Dados da conta" subtitle="Cadastre a conta usada para caixa, recebimentos, pagamentos ou carteira digital.">
+        <form method="POST" action="{{ route('financial.accounts.store') }}" class="space-y-5">
+            @csrf
+
+            <div class="grid gap-4 lg:grid-cols-3">
+                <x-ui.input name="account_name" label="Nome da conta" :value="old('account_name')" required />
+
+                <x-ui.select name="account_type" label="Tipo" required>
+                    <option value="checking" @selected(old('account_type') === 'checking')>Conta corrente</option>
+                    <option value="cash" @selected(old('account_type') === 'cash')>Caixa</option>
+                    <option value="digital_wallet" @selected(old('account_type') === 'digital_wallet')>Carteira digital</option>
+                    <option value="investment" @selected(old('account_type') === 'investment')>Investimento</option>
+                </x-ui.select>
+
+                <x-ui.input name="balance" type="number" step="0.01" label="Saldo inicial" :value="old('balance', '0')" required />
+            </div>
+
+            <x-ui.input name="bank_name" label="Banco" :value="old('bank_name')" />
+
+            <div class="flex justify-end">
+                <x-ui.button icon="plus">Criar conta</x-ui.button>
+            </div>
+        </form>
+    </x-ui.card>
+</x-layouts.app>

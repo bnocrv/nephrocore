@@ -1,4 +1,4 @@
-# Compras Enterprise
+# Compras
 
 O módulo de compras conecta qualificação de fornecedores, pedidos de compra, aprovação, recebimento físico e integração com estoque.
 

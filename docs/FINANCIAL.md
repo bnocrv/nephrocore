@@ -1,4 +1,4 @@
-# Financeiro Enterprise
+# Financeiro
 
 O módulo financeiro enterprise centraliza contas financeiras, transações, fluxo de caixa, DRE e fechamento mensal.
 

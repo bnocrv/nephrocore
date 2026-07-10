@@ -2,13 +2,37 @@
 
 Plataforma web para gestao clinica, operacional, administrativa, financeira e regulatoria de clinicas renais e unidades de hemodialise.
 
-O NephroCore existe para reunir em um unico sistema aquilo que, em muitas clinicas, fica espalhado entre prontuario, agenda, sala de hemodialise, planilhas, estoque, faturamento, financeiro, documentos, relatorios e comunicacao interna. A proposta e dar a cada perfil profissional uma visao clara do que precisa fazer, com rastreabilidade, seguranca e governanca.
+O NephroCore centraliza em uma unica plataforma aquilo que, em muitas clinicas, fica dividido entre prontuario, agenda, sala de hemodialise, planilhas, estoque, faturamento, financeiro, documentos, relatorios e comunicacao interna. A proposta e entregar uma operacao mais rastreavel, segura e governavel para cada perfil profissional envolvido no cuidado renal.
 
-Este README foi escrito para voce conseguir entender o sistema inteiro so de ler: produto, funcionalidades, usuarios, arquitetura, tecnologias, instalacao, producao, seguranca, limites e proximos passos.
+Este README apresenta o produto, os principais fluxos, os modulos implementados, a arquitetura tecnica, os requisitos de instalacao, os cuidados de producao, os limites de homologacao e a estrategia recomendada para demonstracao e evolucao comercial.
+
+## Status executivo
+
+| Area | Situacao |
+| --- | --- |
+| Aplicacao Laravel | Estrutura carregando corretamente, com rotas, comandos, migrations, seeders, services, policies, views e testes feature organizados por dominio |
+| Painel interno | Implementado com dashboard, RBAC, notificacoes, auditoria, contexto de unidade e navegacao por permissoes |
+| Portal do paciente | Implementado em rota e autenticacao separadas, com acesso controlado a dados liberados |
+| Hemodialise | Implementada como dominio operacional amplo: estrutura fisica, maquinas, agenda HD, sessoes, monitoramento, prescricoes, intercorrencias e indicadores |
+| Estoque e suprimentos | Implementado com itens, lotes, validade, rastreabilidade, consumo, compras, alertas e recall |
+| Faturamento e financeiro | Implementado com SUS, convenios/TISS, glosas, transacoes, DRE, KPIs e relatorios estrategicos |
+| Seguranca e compliance | Implementado com RBAC, policies, auditoria, storage privado, confirmacao de acoes sensiveis e checks de producao |
+| Homologacoes externas | SUS, TISS, TDMS/equipamentos e assinatura ICP-Brasil devem ser tratados como prontos para piloto/integracao ate validacao formal com terceiros |
+
+Validacao local recente:
+
+```bash
+php artisan nephrocore:system-check
+php artisan nephrocore:production-check
+php artisan test --filter=EnterpriseFinalValidationTest
+```
+
+Resultado observado: checks internos de sistema e producao aprovados, com a suite `EnterpriseFinalValidationTest` passando.
 
 ## Sumario
 
 - [Visao rapida](#visao-rapida)
+- [Status executivo](#status-executivo)
 - [Problema que o sistema resolve](#problema-que-o-sistema-resolve)
 - [Como pensar o NephroCore](#como-pensar-o-nephrocore)
 - [Perfis de acesso](#perfis-de-acesso)

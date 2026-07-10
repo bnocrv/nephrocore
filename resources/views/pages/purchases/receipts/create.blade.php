@@ -1,7 +1,49 @@
 <x-layouts.app title="Receber pedido {{ $order->order_number }}" active="inventory">
-    <form method="POST" action="{{ route('purchases.orders.receipts.store', $order) }}" class="space-y-4 rounded-[var(--nc-radius-md)] border border-slate-200 bg-white p-4">@csrf
-        <div class="grid gap-4 lg:grid-cols-3"><input name="document_number" placeholder="Documento" class="rounded border-slate-300"><input type="date" name="document_date" class="rounded border-slate-300"><select name="document_type" class="rounded border-slate-300"><option value="invoice">Nota fiscal</option><option value="delivery_note">Romaneio</option><option value="receipt">Recibo</option><option value="other">Outro</option></select></div>
-        @foreach($order->items as $item)<div class="grid gap-3 rounded bg-slate-50 p-3 lg:grid-cols-5"><input type="hidden" name="items[{{ $loop->index }}][purchase_order_item_id]" value="{{ $item->id }}"><strong class="text-sm">{{ $item->item?->name }}</strong><input type="number" step="0.001" name="items[{{ $loop->index }}][received_quantity]" value="{{ max(0, (float)($item->approved_quantity ?? $item->requested_quantity) - (float)$item->received_quantity) }}" class="rounded border-slate-300"><input name="items[{{ $loop->index }}][batch_number]" placeholder="Lote" class="rounded border-slate-300"><input type="date" name="items[{{ $loop->index }}][expiration_date]" class="rounded border-slate-300"><input type="number" step="0.0001" name="items[{{ $loop->index }}][unit_cost]" value="{{ $item->unit_price }}" class="rounded border-slate-300"></div>@endforeach
-        <button class="rounded-[var(--nc-radius-sm)] bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Lançar recebimento</button>
-    </form>
+    <x-ui.card title="Documento de recebimento" subtitle="Conferência fiscal e física dos itens do pedido.">
+        <form method="POST" action="{{ route('purchases.orders.receipts.store', $order) }}" class="space-y-5">
+            @csrf
+
+            <div class="grid gap-4 lg:grid-cols-3">
+                <x-ui.input name="document_number" label="Documento" />
+                <x-ui.input name="document_date" type="date" label="Data do documento" />
+                <x-ui.select name="document_type" label="Tipo">
+                    <option value="invoice">Nota fiscal</option>
+                    <option value="delivery_note">Romaneio</option>
+                    <option value="receipt">Recibo</option>
+                    <option value="other">Outro</option>
+                </x-ui.select>
+            </div>
+
+            <div class="space-y-3">
+                @foreach($order->items as $item)
+                    <section class="rounded-[var(--nc-radius-sm)] border border-slate-200 bg-slate-50 p-4">
+                        <input type="hidden" name="items[{{ $loop->index }}][purchase_order_item_id]" value="{{ $item->id }}">
+
+                        <div class="grid gap-4 lg:grid-cols-5">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">{{ $item->item?->name }}</p>
+                                <p class="mt-1 text-xs text-slate-500">Item do pedido</p>
+                            </div>
+
+                            <x-ui.input
+                                name="items[{{ $loop->index }}][received_quantity]"
+                                type="number"
+                                label="Quantidade recebida"
+                                value="{{ max(0, (float) ($item->approved_quantity ?? $item->requested_quantity) - (float) $item->received_quantity) }}"
+                                step="0.001"
+                                min="0"
+                            />
+                            <x-ui.input name="items[{{ $loop->index }}][batch_number]" label="Lote" />
+                            <x-ui.input name="items[{{ $loop->index }}][expiration_date]" type="date" label="Validade" />
+                            <x-ui.input name="items[{{ $loop->index }}][unit_cost]" type="number" label="Custo unitário" value="{{ $item->unit_price }}" step="0.0001" min="0" />
+                        </div>
+                    </section>
+                @endforeach
+            </div>
+
+            <div class="flex justify-end">
+                <x-ui.button type="submit">Lançar recebimento</x-ui.button>
+            </div>
+        </form>
+    </x-ui.card>
 </x-layouts.app>

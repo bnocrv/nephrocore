@@ -111,6 +111,6 @@ class DialysisStationController extends Controller
             $data[$field] = (bool) ($data[$field] ?? false);
         }
 
-return $data;
+        return $data;
     }
 }

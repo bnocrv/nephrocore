@@ -11,6 +11,8 @@ use App\Modules\Administration\Models\ProfessionalShiftSwapRequest;
 use App\Modules\Administration\Models\ProfessionalUnitAssignment;
 use App\Modules\Clinical\Services\ClinicalAlertService;
 use App\Modules\Core\Services\Dashboard\ClinicalDashboardMetricProvider;
+use App\Modules\Core\Services\Dashboard\RevenueCycleDashboardMetricProvider;
+use App\Modules\Core\Services\Dashboard\SupplyChainDashboardMetricProvider;
 use App\Modules\Dialysis\Enums\DialysisMachineEventSeverity;
 use App\Modules\Dialysis\Enums\DialysisRoomStatus;
 use App\Modules\Dialysis\Enums\DialysisStationStatus;
@@ -26,8 +28,6 @@ use App\Modules\Dialysis\Models\HemodialysisScheduleOccurrence;
 use App\Modules\Dialysis\Models\HemodialysisSession;
 use App\Modules\Dialysis\Models\HemodialysisSessionMeasurement;
 use App\Modules\Dialysis\Models\HemodialysisSessionPrescription;
-use App\Modules\Core\Services\Dashboard\RevenueCycleDashboardMetricProvider;
-use App\Modules\Core\Services\Dashboard\SupplyChainDashboardMetricProvider;
 use App\Modules\NursingChecklists\Enums\NursingChecklistItemStatus;
 use App\Modules\NursingChecklists\Enums\NursingChecklistRunStatus;
 use App\Modules\NursingChecklists\Models\NursingChecklistRun;
@@ -78,7 +78,7 @@ class DashboardOverviewService
     public function getExecutiveMetrics(User $user): Collection
     {
         $metrics = [
-            ['key' => 'operations_panel_status', 'title' => 'Painel operacional', 'value' => 'Live', 'variation' => 'tempo real', 'description' => 'Visão central de fluxo, ocupação e alertas da unidade.', 'icon' => 'monitor-dot', 'tone' => 'emerald', 'permission' => 'operations_realtime_panel.view'],
+            ['key' => 'operations_panel_status', 'title' => 'Painel operacional', 'value' => 'Ativo', 'variation' => 'tempo real', 'description' => 'Visão central de fluxo, ocupação e alertas da unidade.', 'icon' => 'monitor-dot', 'tone' => 'emerald', 'permission' => 'operations_realtime_panel.view'],
             ...$this->supplyChainMetrics->metrics(),
             ...$this->revenueCycleMetrics->metricsFor($user),
             ['key' => 'roster_shifts_today', 'title' => 'Plantões hoje', 'value' => (string) $this->rosterShiftsTodayCount(), 'variation' => 'hoje', 'description' => 'Plantões previstos para o dia.', 'icon' => 'calendar-days', 'tone' => 'blue', 'permission' => 'professional_rosters.view'],
@@ -113,7 +113,10 @@ class DashboardOverviewService
             ['key' => 'dialysis_machine_critical_events', 'title' => 'Eventos técnicos críticos', 'value' => (string) $this->dialysisMachineCriticalEventCount(), 'variation' => 'real', 'description' => 'Eventos críticos abertos em máquinas HD.', 'icon' => 'alert-triangle', 'tone' => 'red', 'permission' => 'dialysis_machine_events.view'],
             ['key' => 'dialysis_machine_tdms_ready', 'title' => 'Integração habilitada', 'value' => (string) $this->dialysisMachineTdmsCount(), 'variation' => 'máquinas', 'description' => 'Máquinas marcadas com suporte de integração.', 'icon' => 'network', 'tone' => 'slate', 'permission' => 'dialysis_machines.view'],
             ['key' => 'hd_sessions_today', 'title' => 'Sessões HD hoje', 'value' => (string) $this->hemodialysisSessionsTodayCount(), 'variation' => 'real', 'description' => 'Sessões HD programadas ou executadas hoje.', 'icon' => 'calendar-check', 'tone' => 'blue', 'permission' => 'hemodialysis_sessions.view'],
+            ['key' => 'hd_patients_today', 'title' => 'Pacientes em diálise hoje', 'value' => (string) $this->hemodialysisPatientsTodayCount(), 'variation' => 'hoje', 'description' => 'Pacientes com sessão HD registrada para hoje.', 'icon' => 'users', 'tone' => 'blue', 'permission' => 'hemodialysis_sessions.view'],
+            ['key' => 'hd_sessions_scheduled_today', 'title' => 'Sessões previstas', 'value' => (string) $this->hemodialysisScheduledTodayCount(), 'variation' => 'hoje', 'description' => 'Sessões HD agendadas ou aguardando início hoje.', 'icon' => 'calendar-days', 'tone' => 'blue', 'permission' => 'hemodialysis_sessions.view'],
             ['key' => 'hd_sessions_in_progress', 'title' => 'HD em andamento', 'value' => (string) $this->hemodialysisInProgressCount(), 'variation' => 'real', 'description' => 'Sessões HD atualmente em execução.', 'icon' => 'activity', 'tone' => 'emerald', 'permission' => 'hemodialysis_board.view'],
+            ['key' => 'hd_sessions_completed_today', 'title' => 'Sessões finalizadas', 'value' => (string) $this->hemodialysisCompletedTodayCount(), 'variation' => 'hoje', 'description' => 'Sessões HD concluídas hoje.', 'icon' => 'check-circle', 'tone' => 'emerald', 'permission' => 'hemodialysis_sessions.view'],
             ['key' => 'hd_sessions_incidents', 'title' => 'HD com intercorrência', 'value' => (string) $this->hemodialysisIncidentCount(), 'variation' => 'real', 'description' => 'Sessões com intercorrência registrada.', 'icon' => 'alert-triangle', 'tone' => 'red', 'permission' => 'hemodialysis_sessions.view'],
             ['key' => 'hd_sessions_review', 'title' => 'HD aguardando revisão', 'value' => (string) $this->hemodialysisReviewCount(), 'variation' => 'real', 'description' => 'Sessões ou intercorrências exigindo revisão médica.', 'icon' => 'check-circle', 'tone' => 'amber', 'permission' => 'hemodialysis_incidents.review'],
             ['key' => 'hd_real_occupancy', 'title' => 'Ocupação HD real', 'value' => $this->hemodialysisRealOccupancy().'%', 'variation' => 'real', 'description' => 'Cadeiras ocupadas por sessões em andamento.', 'icon' => 'activity', 'tone' => 'emerald', 'permission' => 'hemodialysis_board.view'],
@@ -133,8 +136,6 @@ class DashboardOverviewService
             ['key' => 'nursing_checklist_critical_failures', 'title' => 'Falhas críticas checklist', 'value' => (string) $this->nursingChecklistCriticalFailureCount(), 'variation' => 'real', 'description' => 'Itens críticos de checklist com falha registrada.', 'icon' => 'alert-triangle', 'tone' => 'red', 'permission' => 'nursing_checklists.view'],
             ['key' => 'sessions_waiting_checklist', 'title' => 'HD aguardando checklist', 'value' => (string) $this->sessionsWaitingChecklistCount(), 'variation' => 'real', 'description' => 'Sessões planejadas sem checklist pré-HD concluído.', 'icon' => 'clipboard-check', 'tone' => 'amber', 'permission' => 'nursing_checklists.view'],
             ['key' => 'nursing_checklists_shift_done', 'title' => 'Checklists no turno', 'value' => (string) $this->nursingChecklistCompletedInShiftCount(), 'variation' => 'turno', 'description' => 'Checklists concluídos no turno atual.', 'icon' => 'check-circle', 'tone' => 'emerald', 'permission' => 'nursing_checklists.view'],
-            ['key' => 'dialysis', 'title' => 'Sessões previstas hoje', 'value' => '96', 'variation' => '3 turnos', 'description' => 'Agenda operacional da sala HD.', 'icon' => 'heart-pulse', 'tone' => 'blue', 'permission' => 'dialysis.view'],
-            ['key' => 'occupancy', 'title' => 'Ocupação operacional', 'value' => '87%', 'variation' => 'estável', 'description' => 'Capacidade assistencial planejada.', 'icon' => 'activity', 'tone' => 'emerald', 'permission' => 'dialysis.view'],
             ['key' => 'active_users', 'title' => 'Usuários ativos', 'value' => (string) User::query()->active()->count(), 'variation' => 'real', 'description' => 'Contas habilitadas no painel.', 'icon' => 'users', 'tone' => 'slate', 'permission' => 'users.view'],
             ['key' => 'admin_sessions', 'title' => 'Sessões administrativas', 'value' => (string) $this->sessionManagementService->countActiveSessions(), 'variation' => 'real', 'description' => 'Sessões registradas em database.', 'icon' => 'activity', 'tone' => 'blue', 'permission' => 'sessions.view'],
             ['key' => 'enabled_modules', 'title' => 'Módulos habilitados', 'value' => (string) $this->getModuleCardsForUser($user)->count(), 'variation' => 'RBAC', 'description' => 'Áreas visíveis conforme permissões.', 'icon' => 'layout-grid', 'tone' => 'primary', 'permission' => 'dashboard.view'],
@@ -209,20 +210,20 @@ class DashboardOverviewService
     {
         return collect([
             ['title' => 'Administração', 'description' => 'Usuários, segurança, sessões e governança.', 'icon' => 'building-2', 'permission' => 'users.view', 'required' => 'users.view', 'progress' => 82, 'status' => 'Ativo', 'href' => route('administration.users.index')],
-            ['title' => 'Clinical', 'description' => 'Pacientes, prontuário, exames e evolução assistencial.', 'icon' => 'stethoscope', 'permission' => 'clinical.view', 'required' => 'clinical.view', 'progress' => 88, 'status' => 'Ativo', 'href' => route('clinical.patients.index')],
-            ['title' => 'Dialysis', 'description' => 'Sessões HD, máquinas, cadeiras e prescrição dialítica.', 'icon' => 'heart-pulse', 'permission' => 'dialysis.view', 'required' => 'dialysis.view', 'progress' => 64, 'status' => 'Centro visual', 'href' => route('dialysis.room-dashboard.index')],
-            ['title' => 'Operação real-time', 'description' => 'Fluxo assistencial, ocupação, escalas e alertas em uma tela central.', 'icon' => 'monitor-dot', 'permission' => 'operations_realtime_panel.view', 'required' => 'operations_realtime_panel.view', 'progress' => 78, 'status' => 'Live', 'href' => route('operations.realtime-panel.index')],
-            ['title' => 'Billing', 'description' => 'SUS, convênios, TISS, glosas e ciclo financeiro.', 'icon' => 'receipt', 'permission' => 'billing.view', 'required' => 'billing.view', 'progress' => 84, 'status' => 'Ativo', 'href' => route('billing.insurance-providers.index')],
-            ['title' => 'Inventory', 'description' => 'Farmácia, estoque, lotes, validade e consumo.', 'icon' => 'package', 'permission' => 'inventory.view', 'required' => 'inventory.view', 'progress' => 74, 'status' => 'Enterprise', 'href' => route('inventory.dashboard')],
+            ['title' => 'Clínico', 'description' => 'Pacientes, prontuário, exames e evolução assistencial.', 'icon' => 'stethoscope', 'permission' => 'clinical.view', 'required' => 'clinical.view', 'progress' => 88, 'status' => 'Ativo', 'href' => route('clinical.patients.index')],
+            ['title' => 'Hemodiálise', 'description' => 'Sessões HD, máquinas, cadeiras e prescrição dialítica.', 'icon' => 'heart-pulse', 'permission' => 'dialysis.view', 'required' => 'dialysis.view', 'progress' => 64, 'status' => 'Ativo', 'href' => route('dialysis.room-dashboard.index')],
+            ['title' => 'Operação em tempo real', 'description' => 'Fluxo assistencial, ocupação, escalas e alertas em uma tela central.', 'icon' => 'monitor-dot', 'permission' => 'operations_realtime_panel.view', 'required' => 'operations_realtime_panel.view', 'progress' => 78, 'status' => 'Ativo', 'href' => route('operations.realtime-panel.index')],
+            ['title' => 'Faturamento', 'description' => 'SUS, convênios, TISS, glosas e ciclo financeiro.', 'icon' => 'receipt', 'permission' => 'billing.view', 'required' => 'billing.view', 'progress' => 84, 'status' => 'Ativo', 'href' => route('billing.insurance-providers.index')],
+            ['title' => 'Estoque', 'description' => 'Farmácia, estoque, lotes, validade e consumo.', 'icon' => 'package', 'permission' => 'inventory.view', 'required' => 'inventory.view', 'progress' => 74, 'status' => 'Ativo', 'href' => route('inventory.dashboard')],
             ['title' => 'Compliance', 'description' => 'LGPD, evidências regulatórias e governança.', 'icon' => 'shield-check', 'permission' => 'compliance.dashboard.view', 'required' => 'compliance.dashboard.view', 'progress' => 76, 'status' => 'Governança', 'href' => route('compliance.index')],
-            ['title' => 'Analytics', 'description' => 'Indicadores executivos, clínicos e operacionais.', 'icon' => 'bar-chart-3', 'permission' => 'analytics.view', 'required' => 'analytics.view', 'progress' => 68, 'status' => 'BI operacional', 'href' => route('analytics.index')],
+            ['title' => 'Indicadores', 'description' => 'Indicadores executivos, clínicos e operacionais.', 'icon' => 'bar-chart-3', 'permission' => 'analytics.view', 'required' => 'analytics.view', 'progress' => 68, 'status' => 'Ativo', 'href' => route('analytics.index')],
         ])->filter(fn (array $module): bool => $user->hasPermission($module['permission']))->values();
     }
 
     public function getAlertsForUser(User $user): Collection
     {
         $alerts = collect([
-            ['category' => 'segurança', 'severity' => 'success', 'title' => 'RBAC carregado com sucesso', 'description' => 'Permissões e roles foram sincronizadas pelo Spatie.', 'time' => now()->subMinutes(7)->format('H:i'), 'action' => 'Revisar matriz quando necessário', 'icon' => 'shield-check', 'permission' => 'security.view'],
+            ['category' => 'segurança', 'severity' => 'success', 'title' => 'Permissões carregadas', 'description' => 'Papéis e permissões foram sincronizados.', 'time' => now()->subMinutes(7)->format('H:i'), 'action' => 'Revisar matriz quando necessário', 'icon' => 'shield-check', 'permission' => 'security.view'],
             ['category' => 'operação', 'severity' => 'info', 'title' => 'Rotina operacional ativa', 'description' => 'Use a Central para acompanhar filas, sessões e pendências da unidade.', 'time' => now()->subMinutes(14)->format('H:i'), 'action' => 'Abrir filas de trabalho', 'icon' => 'activity', 'permission' => 'dashboard.view'],
             ['category' => 'clínico', 'severity' => 'warning', 'title' => 'Pacientes exigem acompanhamento', 'description' => $this->clinicalAlerts->criticalPatientCount().' paciente(s) com sinalização crítica ou alerta clínico.', 'time' => now()->subMinutes(31)->format('H:i'), 'action' => 'Abrir prontuário e revisar alertas', 'icon' => 'stethoscope', 'permission' => 'clinical.view'],
             ['category' => 'estoque', 'severity' => 'warning', 'title' => 'Estoque precisa de revisão', 'description' => $this->supplyChainMetrics->inventoryLowStockCount().' item(ns) abaixo do mínimo e '.$this->supplyChainMetrics->inventoryExpiringBatchCount().' lote(s) próximos do vencimento.', 'time' => now()->subMinutes(44)->format('H:i'), 'action' => 'Abrir alertas de estoque', 'icon' => 'package-x', 'permission' => 'inventory.view'],
@@ -400,9 +401,30 @@ class DashboardOverviewService
         return $this->hemodialysisSessionsReady() ? HemodialysisSession::query()->forCurrentUnit()->whereDate('session_date', today())->count() : 0;
     }
 
+    private function hemodialysisPatientsTodayCount(): int
+    {
+        return $this->hemodialysisSessionsReady() ? HemodialysisSession::query()->forCurrentUnit()->whereDate('session_date', today())->distinct('patient_id')->count('patient_id') : 0;
+    }
+
+    private function hemodialysisScheduledTodayCount(): int
+    {
+        return $this->hemodialysisSessionsReady()
+            ? HemodialysisSession::query()
+                ->forCurrentUnit()
+                ->whereDate('session_date', today())
+                ->whereIn('status', [HemodialysisSessionStatus::Scheduled->value, HemodialysisSessionStatus::Waiting->value])
+                ->count()
+            : 0;
+    }
+
     private function hemodialysisInProgressCount(): int
     {
         return $this->hemodialysisSessionsReady() ? HemodialysisSession::query()->forCurrentUnit()->where('status', HemodialysisSessionStatus::InProgress->value)->count() : 0;
+    }
+
+    private function hemodialysisCompletedTodayCount(): int
+    {
+        return $this->hemodialysisSessionsReady() ? HemodialysisSession::query()->forCurrentUnit()->whereDate('session_date', today())->where('status', HemodialysisSessionStatus::Completed->value)->count() : 0;
     }
 
     private function hemodialysisIncidentCount(): int
@@ -650,5 +672,4 @@ class DashboardOverviewService
     {
         return $this->schedulingReady() ? SchedulingConflict::query()->forCurrentUnit()->where('status', SchedulingConflictStatus::Overridden->value)->where('resolved_at', '>=', now()->subDays(7))->count() : 0;
     }
-
 }

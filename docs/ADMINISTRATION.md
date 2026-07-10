@@ -99,7 +99,7 @@ Este prompt prepara eventos como:
 
 A auditoria completa deve consolidar esses eventos no Prompt 7, incluindo trilha detalhada, diffs, retencao, exportacao e filtros LGPD.
 
-## Auditoria Enterprise
+## Auditoria
 
 O Prompt 7 consolidou a trilha em `/compliance/audit-logs`, com registro de ações administrativas, bloqueios contra master, logout forçado, reset de senha, acessos negados e exportação CSV protegida por permissão.
 # Atualização: Notificações

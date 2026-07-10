@@ -105,7 +105,7 @@ class SystemSettingService
         if (! $this->tableExists()) {
             return [
                 'system_name' => 'NephroCore',
-                'system_subtitle' => 'Plataforma Enterprise para Gestão Nefrológica e Hemodiálise',
+                'system_subtitle' => 'Gestão nefrológica e hemodiálise integrada',
             ];
         }
 

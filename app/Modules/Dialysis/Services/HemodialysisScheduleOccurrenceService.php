@@ -33,7 +33,7 @@ class HemodialysisScheduleOccurrenceService
                 $this->notify('Encaixe urgente HD', $o, 'warning');
             }
 
-return $o->refresh();
+            return $o->refresh();
         });
     }
 

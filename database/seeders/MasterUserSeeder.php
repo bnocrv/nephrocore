@@ -8,6 +8,7 @@ use App\Shared\Enums\UserRole;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 class MasterUserSeeder extends Seeder
 {
@@ -33,7 +34,20 @@ class MasterUserSeeder extends Seeder
         ];
 
         if (! $master->exists) {
-            $attributes['password'] = Hash::make(env('MASTER_USER_PASSWORD', 'ChangeMe123!'));
+            $password = env('MASTER_USER_PASSWORD');
+            $generatedPassword = false;
+
+            if (blank($password)) {
+                if (app()->isProduction()) {
+                    throw new RuntimeException('Defina MASTER_USER_PASSWORD antes de criar o usuario master em producao.');
+                }
+
+                $password = Str::password(32);
+                $generatedPassword = true;
+            }
+
+            $attributes['password'] = Hash::make($password);
+            $attributes['must_change_password'] = $generatedPassword && ! app()->environment('testing');
         }
 
         $master->forceFill($attributes)->save();

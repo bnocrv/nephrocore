@@ -17,14 +17,14 @@ Route::prefix('portal')->name('patient-portal.')->group(function (): void {
         Route::get('/login', [PatientPortalAuthController::class, 'login'])->name('login');
         Route::post('/login', [PatientPortalAuthController::class, 'authenticate'])->middleware('throttle:6,1')->name('login.store');
         Route::get('/invite/{token}', [PatientPortalInvitationController::class, 'show'])->name('invite.show');
-        Route::post('/invite/{token}/accept', [PatientPortalInvitationController::class, 'accept'])->name('invite.accept');
+        Route::post('/invite/{token}/accept', [PatientPortalInvitationController::class, 'accept'])->middleware('throttle:6,1')->name('invite.accept');
         Route::get('/forgot-password', [PatientPortalAuthController::class, 'forgotPassword'])->name('password.request');
         Route::post('/forgot-password', [PatientPortalAuthController::class, 'sendResetLink'])->middleware('throttle:3,1')->name('password.email');
         Route::get('/reset-password/{token}', [PatientPortalAuthController::class, 'resetPassword'])->name('password.reset');
-        Route::post('/reset-password', [PatientPortalAuthController::class, 'updatePassword'])->name('password.update');
+        Route::post('/reset-password', [PatientPortalAuthController::class, 'updatePassword'])->middleware('throttle:6,1')->name('password.update');
     });
 
-    Route::middleware('auth:patient')->group(function (): void {
+    Route::middleware(['auth:patient', 'patient.active'])->group(function (): void {
         Route::post('/logout', [PatientPortalAuthController::class, 'logout'])->name('logout');
         Route::get('/', PatientPortalDashboardController::class)->name('dashboard');
         Route::get('/profile', [PatientPortalProfileController::class, 'show'])->name('profile');
@@ -37,5 +37,6 @@ Route::prefix('portal')->name('patient-portal.')->group(function (): void {
         Route::get('/contacts', [PatientPortalContactController::class, 'index'])->name('contacts.index');
         Route::get('/notifications', [PatientPortalNotificationController::class, 'index'])->name('notifications.index');
         Route::get('/preferences', [PatientPortalPreferenceController::class, 'index'])->name('preferences.index');
+        Route::put('/preferences', [PatientPortalPreferenceController::class, 'update'])->name('preferences.update');
     });
 });

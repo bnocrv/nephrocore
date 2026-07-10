@@ -17,7 +17,7 @@ class FinancialReportTemplateController extends Controller
     {
         abort_unless($r->user()->hasPermission('financial_reports.view'), 403);
 
-        return view('pages.financial.reports.templates.index', ['templates' => FinancialReportTemplate::query()->forCurrentUnit()->orWhereNull('unit_id')->orderBy('sort_order')->paginate(30)]);
+        return view('pages.financial.reports.templates.index', ['templates' => FinancialReportTemplate::query()->forCurrentUnitOrGlobal()->orderBy('sort_order')->paginate(30)]);
     }
 
     public function create(Request $r): View

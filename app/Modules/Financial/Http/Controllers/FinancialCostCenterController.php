@@ -13,6 +13,6 @@ class FinancialCostCenterController extends Controller
     {
         abort_unless($r->user()->hasPermission('financial.view'), 403);
 
-        return view('pages.financial.cost-centers.index', ['costCenters' => FinancialCostCenter::query()->forCurrentUnit()->orWhereNull('unit_id')->orderBy('name')->paginate(20)]);
+        return view('pages.financial.cost-centers.index', ['costCenters' => FinancialCostCenter::query()->forCurrentUnitOrGlobal()->orderBy('name')->paginate(20)]);
     }
 }

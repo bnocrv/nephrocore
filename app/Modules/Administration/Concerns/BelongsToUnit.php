@@ -18,6 +18,14 @@ trait BelongsToUnit
         return $query->when(session('current_unit_id'), fn (Builder $query, int $unitId) => $query->where('unit_id', $unitId));
     }
 
+    public function scopeForCurrentUnitOrGlobal(Builder $query): Builder
+    {
+        return $query->where(function (Builder $query): void {
+            $query->when(session('current_unit_id'), fn (Builder $query, int $unitId) => $query->where('unit_id', $unitId))
+                ->orWhereNull('unit_id');
+        });
+    }
+
     public function scopeForUnit(Builder $query, int|Unit $unit): Builder
     {
         return $query->where('unit_id', $unit instanceof Unit ? $unit->id : $unit);

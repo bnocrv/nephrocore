@@ -1,6 +1,6 @@
-<x-layouts.app title="Compras Enterprise" active="inventory">
+<x-layouts.app title="Compras" active="inventory">
     <div class="space-y-5">
-        <x-ui.page-intro eyebrow="Suprimentos" title="Compras Enterprise" description="Acompanhe pedidos, aprovações, recebimentos pendentes e sugestões críticas de compra." icon="shopping-cart">
+        <x-ui.page-intro eyebrow="Suprimentos" title="Compras" description="Acompanhe pedidos, aprovações, recebimentos pendentes e sugestões críticas de compra." icon="shopping-cart">
             <x-ui.button :href="route('purchases.orders.create')" icon="plus">Novo pedido</x-ui.button>
             <x-ui.button :href="route('purchases.orders.index')" variant="secondary" icon="clipboard-list">Pedidos</x-ui.button>
         </x-ui.page-intro>

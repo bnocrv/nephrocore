@@ -31,6 +31,8 @@ class PresentationDemoSeeder extends Seeder
     {
         $this->call([
             EnterpriseFinalSeeder::class,
+            DemoSeeder::class,
+            InsuranceDemoSeeder::class,
             SchedulingRuleSeeder::class,
             DialysisPrescriptionDemoSeeder::class,
             HemodialysisScheduleSeeder::class,

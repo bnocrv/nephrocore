@@ -3,6 +3,7 @@
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsurePasswordIsRecentlyChanged;
 use App\Http\Middleware\EnsurePasswordWasChanged;
+use App\Http\Middleware\EnsurePatientPortalAccountIsActive;
 use App\Http\Middleware\EnsureSensitiveActionConfirmed;
 use App\Http\Middleware\EnsureUnitContext;
 use App\Http\Middleware\EnsureUserCanAccessModule;
@@ -64,6 +65,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'module.access' => EnsureUserCanAccessModule::class,
             'sensitive.confirmed' => EnsureSensitiveActionConfirmed::class,
             'unit.context' => EnsureUnitContext::class,
+            'patient.active' => EnsurePatientPortalAccountIsActive::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

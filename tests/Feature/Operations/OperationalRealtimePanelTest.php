@@ -133,7 +133,7 @@ class OperationalRealtimePanelTest extends TestCase
 
         $cards = app(DashboardOverviewService::class)->getModuleCardsForUser($admin)->pluck('title')->all();
         $metrics = app(DashboardOverviewService::class)->getExecutiveMetrics($admin)->pluck('key')->all();
-        $this->assertContains('Operação real-time', $cards);
+        $this->assertContains('Operação em tempo real', $cards);
         $this->assertContains('operations_panel_status', $metrics);
     }
 

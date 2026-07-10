@@ -100,10 +100,15 @@ class PatientPortalTest extends TestCase
         Storage::fake('local');
         $account = $this->activeAccount();
         $visible = $this->document('Laudo liberado', true);
-        $this->document('Documento restrito', false);
+        $hidden = $this->document('Documento restrito', false);
+        $pending = $this->document('Documento pendente', true, ['status' => 'pending_review']);
+        $sensitive = $this->document('Documento sensível', true, ['confidentiality_level' => 'sensitive']);
 
         $this->actingAs($account, 'patient')->get(route('patient-portal.documents.index'))->assertOk()->assertSee('Laudo liberado')->assertDontSee('Documento restrito');
         $this->actingAs($account, 'patient')->get(route('patient-portal.documents.download', $visible))->assertOk();
+        $this->actingAs($account, 'patient')->get(route('patient-portal.documents.show', $hidden))->assertForbidden();
+        $this->actingAs($account, 'patient')->get(route('patient-portal.documents.show', $pending))->assertForbidden();
+        $this->actingAs($account, 'patient')->get(route('patient-portal.documents.show', $sensitive))->assertForbidden();
 
         $this->assertDatabaseHas('audit_logs', ['event' => 'patient_portal.document_downloaded']);
     }
@@ -123,9 +128,38 @@ class PatientPortalTest extends TestCase
         $account = $this->activeAccount();
         $this->actingAs($this->admin)->patch(route('clinical.patients.portal-account.deactivate', $this->patient))->assertRedirect();
         $this->post(route('patient-portal.login.store'), ['email' => $account->email, 'password' => 'Password123!'])->assertSessionHasErrors('email');
+        $this->actingAs($account->fresh(), 'patient')->get(route('patient-portal.dashboard'))->assertRedirect(route('patient-portal.login'));
+        $this->assertDatabaseHas('audit_logs', ['event' => 'patient_portal.inactive_session_blocked']);
 
         $metrics = app(DashboardOverviewService::class)->getExecutiveMetrics($this->admin)->pluck('key')->all();
         $this->assertContains('patient_portal_pending', $metrics);
+    }
+
+    public function test_patient_updates_lgpd_preferences_and_action_is_audited(): void
+    {
+        $account = $this->activeAccount();
+
+        $this->actingAs($account, 'patient')
+            ->get(route('patient-portal.preferences.index'))
+            ->assertOk()
+            ->assertSee('LGPD e preferências')
+            ->assertSee('Solicitar exportação dos meus dados');
+
+        $this->actingAs($account, 'patient')
+            ->put(route('patient-portal.preferences.update'), [
+                'email_notifications' => '1',
+                'whatsapp_notifications' => '1',
+                'data_export_requested' => '1',
+                'restriction_request_notes' => 'Quero receber uma cópia dos dados cadastrais.',
+            ])
+            ->assertRedirect();
+
+        $preferences = $account->fresh()->metadata['lgpd_preferences'];
+        $this->assertTrue($preferences['email_notifications']);
+        $this->assertTrue($preferences['whatsapp_notifications']);
+        $this->assertTrue($preferences['data_export_requested']);
+        $this->assertSame('Quero receber uma cópia dos dados cadastrais.', $preferences['restriction_request_notes']);
+        $this->assertDatabaseHas('audit_logs', ['event' => 'patient_portal.lgpd_preferences_updated']);
     }
 
     public function test_rbac_blocks_doctor_from_creating_patient_portal_account(): void
@@ -138,10 +172,10 @@ class PatientPortalTest extends TestCase
         return PatientPortalAccount::query()->create(['uuid' => (string) Str::uuid(), 'patient_id' => $this->patient->id, 'unit_id' => $this->unitId, 'email' => 'paciente@example.com', 'password' => Hash::make('Password123!'), 'active' => true, 'email_verified_at' => now(), 'terms_accepted_at' => now(), 'privacy_policy_accepted_at' => now()]);
     }
 
-    private function document(string $title, bool $visible): PatientDocument
+    private function document(string $title, bool $visible, array $overrides = []): PatientDocument
     {
         Storage::disk('local')->put("portal/{$title}.txt", 'conteudo');
-        $document = PatientDocument::query()->create(['uuid' => (string) Str::uuid(), 'unit_id' => $this->unitId, 'patient_id' => $this->patient->id, 'title' => $title, 'document_type' => 'clinical', 'status' => 'approved', 'confidentiality_level' => 'normal', 'active' => true, 'patient_visible' => $visible, 'file_path' => "portal/{$title}.txt"]);
+        $document = PatientDocument::query()->create(array_merge(['uuid' => (string) Str::uuid(), 'unit_id' => $this->unitId, 'patient_id' => $this->patient->id, 'title' => $title, 'document_type' => 'clinical', 'status' => 'approved', 'confidentiality_level' => 'normal', 'active' => true, 'patient_visible' => $visible, 'file_path' => "portal/{$title}.txt"], $overrides));
         $version = PatientDocumentVersion::query()->create(['uuid' => (string) Str::uuid(), 'patient_document_id' => $document->id, 'version_number' => 1, 'original_name' => "{$title}.txt", 'stored_name' => "{$title}.txt", 'disk' => 'local', 'path' => "portal/{$title}.txt", 'mime_type' => 'text/plain', 'extension' => 'txt', 'size_bytes' => 8, 'checksum' => sha1($title), 'uploaded_by' => $this->admin->id, 'uploaded_at' => now()]);
         $document->forceFill(['current_version_id' => $version->id])->save();
 

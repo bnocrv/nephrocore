@@ -79,8 +79,8 @@ class NandaSeeder extends Seeder
         ];
     }
 
-    private function d(string $code,string $title,string $domain,string $class,string $type,string $definition,array $keywords,array $indicators,array $carePlan): array
+    private function d(string $code, string $title, string $domain, string $class, string $type, string $definition, array $keywords, array $indicators, array $carePlan): array
     {
-        return compact('code','title','domain','class','type','definition','keywords','indicators') + ['care_plan' => $carePlan];
+        return compact('code', 'title', 'domain', 'class', 'type', 'definition', 'keywords', 'indicators') + ['care_plan' => $carePlan];
     }
 }

@@ -1,4 +1,4 @@
-<x-layouts.app title="Analytics" active="analytics" :breadcrumbs="[['label' => 'Analytics']]">
+<x-layouts.app title="Indicadores" active="analytics" :breadcrumbs="[['label' => 'Indicadores']]">
     <div class="space-y-6">
         <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <x-ui.stat-card label="Pacientes ativos" :value="$patientCount" icon="users" tone="blue" />

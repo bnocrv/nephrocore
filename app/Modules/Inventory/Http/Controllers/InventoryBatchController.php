@@ -32,7 +32,11 @@ class InventoryBatchController extends Controller
 
     public function store(StoreInventoryBatchRequest $request, InventoryBatchService $service): RedirectResponse
     {
-        $batch = $service->create($request->validated() + ['quantity_available' => $request->input('quantity_available', 0)], $request->user(), $request);
+        $item = InventoryItem::query()->forCurrentUnit()->findOrFail($request->validated('item_id'));
+        $data = $request->validated();
+        $data['unit_id'] = $item->unit_id;
+        $data['quantity_available'] = $request->input('quantity_available', 0);
+        $batch = $service->create($data, $request->user(), $request);
 
         return redirect()->route('inventory.batches.show', $batch)->with('success', 'Lote cadastrado.');
     }

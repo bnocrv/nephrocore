@@ -42,7 +42,7 @@ class ProfessionalRosterService
             throw ValidationException::withMessages(['status' => 'Somente escalas pendentes podem ser aprovadas.']);
         }
 
-return $this->status($m, ProfessionalRosterStatus::Approved, $a, ['approved_at' => now(), 'approved_by' => $a->id]);
+        return $this->status($m, ProfessionalRosterStatus::Approved, $a, ['approved_at' => now(), 'approved_by' => $a->id]);
     }
 
     public function publish(ProfessionalRoster $m, User $a): ProfessionalRoster

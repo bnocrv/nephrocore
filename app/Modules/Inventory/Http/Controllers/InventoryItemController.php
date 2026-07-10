@@ -33,7 +33,7 @@ class InventoryItemController extends Controller
 
     public function store(StoreInventoryItemRequest $request, InventoryItemService $service): RedirectResponse
     {
-        $item = $service->create($request->validated() + $this->booleans($request), $request->user(), $request);
+        $item = $service->create($this->dataForCurrentUnit($request), $request->user(), $request);
 
         return redirect()->route('inventory.items.show', $item)->with('success', 'Item cadastrado.');
     }
@@ -55,7 +55,7 @@ class InventoryItemController extends Controller
     public function update(StoreInventoryItemRequest $request, InventoryItem $item, InventoryItemService $service): RedirectResponse
     {
         $this->authorize('update', $item);
-        $service->update($item, $request->validated() + $this->booleans($request), $request->user(), $request);
+        $service->update($item, $this->dataForCurrentUnit($request, $item->unit_id), $request->user(), $request);
 
         return redirect()->route('inventory.items.show', $item)->with('success', 'Item atualizado.');
     }
@@ -68,5 +68,13 @@ class InventoryItemController extends Controller
     private function booleans(Request $request): array
     {
         return ['controlled' => $request->boolean('controlled'), 'medication' => $request->boolean('medication'), 'dialysis_supply' => $request->boolean('dialysis_supply'), 'requires_batch' => $request->boolean('requires_batch', true), 'requires_expiration' => $request->boolean('requires_expiration', true), 'active' => $request->boolean('active', true)];
+    }
+
+    private function dataForCurrentUnit(StoreInventoryItemRequest $request, ?int $currentUnitId = null): array
+    {
+        $data = $request->validated() + $this->booleans($request);
+        $data['unit_id'] = $currentUnitId ?? session('current_unit_id');
+
+        return $data;
     }
 }

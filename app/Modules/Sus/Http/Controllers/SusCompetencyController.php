@@ -45,6 +45,6 @@ class SusCompetencyController extends Controller
         abort_unless($r->user()->can('close', $competency), 403);
         $service->close($competency, $r->user(), $r);
 
-        return back()->with('status','Competência fechada.');
+        return back()->with('status', 'Competência fechada.');
     }
 }

@@ -43,9 +43,9 @@ Route::prefix('patients')->name('patients.')->group(function () {
     Route::get('/{patient}/edit', [PatientController::class, 'edit'])->middleware('permission:patients.update')->name('edit')->whereNumber('patient');
     Route::put('/{patient}', [PatientController::class, 'update'])->middleware('permission:patients.update')->name('update')->whereNumber('patient');
     Route::patch('/{patient}/activate', [PatientController::class, 'activate'])->middleware('permission:patients.activate')->name('activate')->whereNumber('patient');
-    Route::patch('/{patient}/deactivate', [PatientController::class, 'deactivate'])->middleware('permission:patients.deactivate')->name('deactivate')->whereNumber('patient');
-    Route::patch('/{patient}/transfer', [PatientController::class, 'transfer'])->middleware('permission:patients.transfer')->name('transfer')->whereNumber('patient');
-    Route::patch('/{patient}/mark-deceased', [PatientController::class, 'markDeceased'])->middleware('permission:patients.mark_deceased')->name('mark-deceased')->whereNumber('patient');
+    Route::patch('/{patient}/deactivate', [PatientController::class, 'deactivate'])->middleware(['permission:patients.deactivate', 'sensitive.confirmed'])->name('deactivate')->whereNumber('patient');
+    Route::patch('/{patient}/transfer', [PatientController::class, 'transfer'])->middleware(['permission:patients.transfer', 'sensitive.confirmed'])->name('transfer')->whereNumber('patient');
+    Route::patch('/{patient}/mark-deceased', [PatientController::class, 'markDeceased'])->middleware(['permission:patients.mark_deceased', 'sensitive.confirmed'])->name('mark-deceased')->whereNumber('patient');
 
     Route::prefix('/{patient}/contacts')->name('contacts.')->whereNumber('patient')->group(function () {
         Route::get('/', [PatientContactController::class, 'index'])->middleware('permission:patient_contacts.view')->name('index');

@@ -1,4 +1,4 @@
-# Farmácia Clínica Enterprise
+# Farmácia Clínica
 
 O módulo de farmácia clínica integra revisão farmacêutica, dispensação por lote, intervenção, conciliação medicamentosa, estoque, prontuário e rastreabilidade.
 

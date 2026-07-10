@@ -48,6 +48,6 @@ class SusBillingController extends Controller
         abort_unless($r->user()->can('export', $billing), 403);
         $service->export($billing, $r->user(), $r);
 
-        return back()->with('status','Exportação preparada concluída.');
+        return back()->with('status', 'Exportação preparada concluída.');
     }
 }

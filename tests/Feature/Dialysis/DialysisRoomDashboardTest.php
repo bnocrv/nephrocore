@@ -134,6 +134,34 @@ class DialysisRoomDashboardTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_session_creation_rejects_patient_from_other_unit(): void
+    {
+        $nurse = $this->userWithRole('nurse');
+        [, , $station] = $this->facility();
+        $otherUnit = DB::table('units')->insertGetId($this->unitData('Outra Unidade Sessão'));
+        $patient = Patient::query()->create([
+            'unit_id' => $otherUnit,
+            'full_name' => 'Paciente Outra Unidade',
+            'registration_number' => 'REG-OUT-'.uniqid(),
+            'birth_date' => now()->subYears(50),
+            'gender' => PatientGender::Female->value,
+            'status' => PatientStatus::Active->value,
+            'active' => true,
+            'lgpd_consent' => true,
+        ]);
+
+        $this->actingAs($nurse)
+            ->withSession(['current_unit_id' => $this->unitId])
+            ->post(route('dialysis.sessions.store'), [
+                'patient_id' => $patient->id,
+                'session_date' => today()->toDateString(),
+                'shift' => HemodialysisSessionShift::Morning->value,
+                'session_type' => HemodialysisSessionType::Routine->value,
+                'station_id' => $station->id,
+            ])
+            ->assertSessionHasErrors('patient_id');
+    }
+
     public function test_filter_by_room_shift_status_and_completed_status(): void
     {
         $operator = $this->userWithRole('operator');

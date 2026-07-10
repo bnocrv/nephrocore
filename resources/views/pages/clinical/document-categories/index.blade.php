@@ -1,4 +1,4 @@
-<x-layouts.app title="Categorias Documentais" active="clinical" :breadcrumbs="[['label' => 'Clinical', 'href' => route('clinical.patients.index')], ['label' => 'Categorias documentais']]">
+<x-layouts.app title="Categorias Documentais" active="clinical" :breadcrumbs="[['label' => 'Clínico', 'href' => route('clinical.patients.index')], ['label' => 'Categorias documentais']]">
     <div class="grid gap-6 xl:grid-cols-[1fr_380px]">
         <div class="space-y-4">
             @foreach($categories as $category)

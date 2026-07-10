@@ -55,7 +55,7 @@ class EnterpriseDashboardTest extends TestCase
             ->get(route('home'))
             ->assertOk()
             ->assertSee('Snapshot Clínico')
-            ->assertSee('Clinical')
+            ->assertSee('Clínico')
             ->assertDontSee('Faturamento Mensal');
     }
 
@@ -66,7 +66,7 @@ class EnterpriseDashboardTest extends TestCase
         $this->actingAs($billing)
             ->get(route('home'))
             ->assertOk()
-            ->assertSee('Billing')
+            ->assertSee('Faturamento')
             ->assertSee('Faturamento Mensal')
             ->assertDontSee('Alertas clínicos');
     }
@@ -80,7 +80,7 @@ class EnterpriseDashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Compliance')
             ->assertSee('Ver segurança')
-            ->assertSee('RBAC carregado com sucesso');
+            ->assertSee('Permissões carregadas');
     }
 
     public function test_quick_actions_respect_permissions(): void

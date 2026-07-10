@@ -39,19 +39,16 @@ class InventoryTraceabilitySeeder extends Seeder
             return;
         }
 
-        $actor = User::query()->where('role', 'master')->first()
-            ?? User::query()->first()
-            ?? User::query()->create([
-                'first_name' => 'Seeder',
-                'last_name' => 'Traceability',
-                'email' => 'traceability@nephrocore.local',
-                'password' => bcrypt('ChangeMe123!'),
-                'role' => 'master',
-                'active' => true,
-                'is_active' => true,
-                'must_change_password' => false,
-                'password_changed_at' => now(),
-            ]);
+        $actor = User::query()->where('role', 'master')->first() ?? User::query()->first();
+
+        if (! $actor) {
+            $this->call(MasterUserSeeder::class);
+            $actor = User::query()->where('role', 'master')->first() ?? User::query()->first();
+        }
+
+        if (! $actor) {
+            return;
+        }
 
         $trace = app(InventoryBatchTraceService::class);
         InventoryBatch::query()->with('item')->where('unit_id', $unit->id)->limit(8)->get()->each(function (InventoryBatch $batch) use ($trace, $actor): void {

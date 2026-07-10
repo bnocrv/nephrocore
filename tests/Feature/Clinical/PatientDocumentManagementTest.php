@@ -71,6 +71,19 @@ class PatientDocumentManagementTest extends TestCase
         $this->assertTrue(AuditLog::query()->where('event', 'patient_documents.sensitive_accessed')->exists());
     }
 
+    public function test_document_access_is_blocked_when_current_unit_differs(): void
+    {
+        $doctor = $this->userWithRole('doctor');
+        $otherUnit = DB::table('units')->insertGetId(['name' => 'Outra Unidade Documento', 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $patient = $this->patient();
+        $document = $this->document($doctor, $patient);
+
+        $this->actingAs($doctor)
+            ->withSession(['current_unit_id' => $otherUnit])
+            ->get(route('clinical.patients.documents.show', [$patient, $document]))
+            ->assertForbidden();
+    }
+
     public function test_versioning_approval_and_rejection_work(): void
     {
         $doctor = $this->userWithRole('doctor');

@@ -117,6 +117,36 @@ class InventoryManagementTest extends TestCase
         $this->actingAs($this->actor)->withSession(['current_unit_id' => $this->unitId])->get(route('inventory.items.index'))->assertOk()->assertDontSee('Outro item');
     }
 
+    public function test_inventory_item_and_batch_creation_are_bound_to_current_unit(): void
+    {
+        $otherUnit = DB::table('units')->insertGetId($this->unitData('Outra Unidade Estoque'));
+
+        $this->actingAs($this->actor)
+            ->withSession(['current_unit_id' => $this->unitId])
+            ->post(route('inventory.items.store'), $this->itemData('Item forjado', 'FORJ', ['unit_id' => $otherUnit]))
+            ->assertSessionHasErrors('unit_id');
+
+        $this->actingAs($this->actor)
+            ->withSession(['current_unit_id' => $this->unitId])
+            ->post(route('inventory.items.store'), $this->itemData('Item corrente', 'FORJ'))
+            ->assertRedirect();
+
+        $item = InventoryItem::query()->where('code', 'FORJ')->firstOrFail();
+        $this->assertSame($this->unitId, (int) $item->unit_id);
+
+        $otherItem = InventoryItem::query()->create($this->itemData('Item externo', 'EXT', ['unit_id' => $otherUnit]));
+        $this->actingAs($this->actor)
+            ->withSession(['current_unit_id' => $this->unitId])
+            ->post(route('inventory.batches.store'), [
+                'unit_id' => $this->unitId,
+                'item_id' => $otherItem->id,
+                'location_id' => $this->warehouse->id,
+                'batch_number' => 'EXT-001',
+                'quantity_available' => 3,
+            ])
+            ->assertSessionHasErrors('item_id');
+    }
+
     private function itemData(string $name, string $code, array $overrides = []): array
     {
         return array_merge(['unit_id' => $this->unitId, 'name' => $name, 'code' => $code, 'item_type' => InventoryItemType::DialysisSupply->value, 'unit_of_measure' => InventoryUnitOfMeasure::Unit->value, 'dialysis_supply' => true, 'requires_batch' => true, 'requires_expiration' => true, 'minimum_stock' => 2, 'active' => true], $overrides);

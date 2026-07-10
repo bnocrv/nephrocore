@@ -15,7 +15,7 @@ class FinancialAccountController extends Controller
     {
         $this->authorize('viewAny', FinancialAccount::class);
 
-        return view('pages.financial.accounts.index', ['accounts' => FinancialAccount::query()->forCurrentUnit()->orWhereNull('unit_id')->latest()->paginate(20)]);
+        return view('pages.financial.accounts.index', ['accounts' => FinancialAccount::query()->forCurrentUnitOrGlobal()->latest()->paginate(20)]);
     }
 
     public function create(): View

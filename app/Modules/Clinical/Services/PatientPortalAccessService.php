@@ -2,6 +2,8 @@
 
 namespace App\Modules\Clinical\Services;
 
+use App\Modules\Clinical\Enums\PatientDocumentConfidentiality;
+use App\Modules\Clinical\Enums\PatientDocumentStatus;
 use App\Modules\Clinical\Models\PatientDocument;
 use App\Modules\Clinical\Models\PatientPortalAccount;
 use App\Modules\Clinical\Models\PatientTimelineEvent;
@@ -14,6 +16,8 @@ class PatientPortalAccessService
             && (int) $document->patient_id === (int) $account->patient_id
             && (int) $document->unit_id === (int) $account->unit_id
             && $document->active
+            && $document->status === PatientDocumentStatus::Approved->value
+            && $document->confidentiality_level === PatientDocumentConfidentiality::Normal->value
             && $document->patient_visible
             && ($document->patient_visible_from === null || $document->patient_visible_from->lte(now()))
             && ($document->patient_visible_until === null || $document->patient_visible_until->gte(now()));

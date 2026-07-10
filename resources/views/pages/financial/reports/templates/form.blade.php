@@ -1,1 +1,20 @@
-<form method="post" action="{{ $action }}" class="max-w-2xl space-y-4 rounded-xl border bg-white p-5">@csrf @if($method==='put')@method('put')@endif<label class="block text-sm font-semibold">Nome<input name="name" value="{{ old('name',$template?->name) }}" class="mt-1 w-full rounded border p-2" required></label><label class="block text-sm font-semibold">Código<input name="code" value="{{ old('code',$template?->code) }}" class="mt-1 w-full rounded border p-2" required></label><label class="block text-sm font-semibold">Tipo<select name="report_type" class="mt-1 w-full rounded border p-2">@foreach($types as $type)<option value="{{ $type->value }}" @selected($template?->report_type===$type)>{{ $type->label() }}</option>@endforeach</select></label><label class="block text-sm font-semibold">Descrição<textarea name="description" class="mt-1 w-full rounded border p-2">{{ old('description',$template?->description) }}</textarea></label><button class="rounded bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Salvar template</button></form>
+<x-ui.card title="Dados do template">
+    <form method="post" action="{{ $action }}" class="space-y-4">
+        @csrf
+        @if ($method === 'put')
+            @method('put')
+        @endif
+
+        <x-ui.input label="Nome" name="name" :value="$template?->name" required />
+        <x-ui.input label="Código" name="code" :value="$template?->code" required />
+
+        <x-ui.select label="Tipo" name="report_type">
+            @foreach ($types as $type)
+                <option value="{{ $type->value }}" @selected($template?->report_type === $type)>{{ $type->label() }}</option>
+            @endforeach
+        </x-ui.select>
+
+        <x-ui.textarea name="description" label="Descrição">{{ old('description', $template?->description) }}</x-ui.textarea>
+        <x-ui.button type="submit" icon="save">Salvar template</x-ui.button>
+    </form>
+</x-ui.card>

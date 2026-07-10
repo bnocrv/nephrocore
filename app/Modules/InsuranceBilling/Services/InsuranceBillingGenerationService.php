@@ -21,7 +21,7 @@ class InsuranceBillingGenerationService
             throw ValidationException::withMessages(['session' => 'Sessão HD deve estar concluída.']);
         }
 
-return $this->make($s->patient_id, $s->unit_id, $actor, ['hemodialysis_session_id' => $s->id, 'guide_type' => TissGuideType::SpSadt->value, 'service_date' => $s->ended_at ?? $s->session_date], ['procedure_code' => 'HD-PREPARED', 'procedure_name' => 'Sessão HD preparada', 'unit_amount' => $amount, 'execution_date' => $s->ended_at ?? $s->session_date, 'reference_type' => HemodialysisSession::class, 'reference_id' => $s->id]);
+        return $this->make($s->patient_id, $s->unit_id, $actor, ['hemodialysis_session_id' => $s->id, 'guide_type' => TissGuideType::SpSadt->value, 'service_date' => $s->ended_at ?? $s->session_date], ['procedure_code' => 'HD-PREPARED', 'procedure_name' => 'Sessão HD preparada', 'unit_amount' => $amount, 'execution_date' => $s->ended_at ?? $s->session_date, 'reference_type' => HemodialysisSession::class, 'reference_id' => $s->id]);
     }
 
     public function fromAppointment(MedicalAppointment $a, User $actor, float $amount = 0)
@@ -30,14 +30,14 @@ return $this->make($s->patient_id, $s->unit_id, $actor, ['hemodialysis_session_i
             throw ValidationException::withMessages(['appointment' => 'Consulta deve estar concluída.']);
         }
 
-return $this->make($a->patient_id, $a->unit_id, $actor, ['appointment_id' => $a->id, 'guide_type' => TissGuideType::Consultation->value, 'service_date' => $a->finished_at ?? $a->scheduled_at], ['procedure_code' => 'CONSULTA-PREPARED', 'procedure_name' => 'Consulta preparada', 'unit_amount' => $amount, 'execution_date' => $a->finished_at ?? $a->scheduled_at, 'reference_type' => MedicalAppointment::class, 'reference_id' => $a->id]);
+        return $this->make($a->patient_id, $a->unit_id, $actor, ['appointment_id' => $a->id, 'guide_type' => TissGuideType::Consultation->value, 'service_date' => $a->finished_at ?? $a->scheduled_at], ['procedure_code' => 'CONSULTA-PREPARED', 'procedure_name' => 'Consulta preparada', 'unit_amount' => $amount, 'execution_date' => $a->finished_at ?? $a->scheduled_at, 'reference_type' => MedicalAppointment::class, 'reference_id' => $a->id]);
     }
 
     private function make(int $patient, int $unit, User $actor, array $guide, array $item)
     {
         $link = PatientInsurance::query()->active()->where('patient_id', $patient)->where('unit_id', $unit)->where('is_primary', true)->firstOrFail();
         $g = $this->guides->create($guide + ['patient_id' => $patient, 'insurance_provider_id' => $link->insurance_provider_id, 'insurance_plan_id' => $link->insurance_plan_id], $actor);
-        $this->items->add($g,$item,$actor);
+        $this->items->add($g, $item, $actor);
 
         return $g->refresh();
     }

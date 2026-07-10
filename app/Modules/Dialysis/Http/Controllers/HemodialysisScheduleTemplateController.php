@@ -70,6 +70,6 @@ class HemodialysisScheduleTemplateController extends Controller
 
     private function form(HemodialysisScheduleTemplate $template): array
     {
-        return compact('template') + ['patients' => Patient::query()->forCurrentUnit()->where('active', true)->orderBy('full_name')->get(), 'shifts' => HemodialysisShift::query()->forCurrentUnit()->where('active', true)->orderBy('sort_order')->get(), 'rooms' => DialysisRoom::query()->with('stations.machine')->forCurrentUnit()->where('active',true)->get(), 'recurrences' => HemodialysisScheduleRecurrenceType::cases()];
+        return compact('template') + ['patients' => Patient::query()->forCurrentUnit()->where('active', true)->orderBy('full_name')->get(), 'shifts' => HemodialysisShift::query()->forCurrentUnit()->where('active', true)->orderBy('sort_order')->get(), 'rooms' => DialysisRoom::query()->with('stations.machine')->forCurrentUnit()->where('active', true)->get(), 'recurrences' => HemodialysisScheduleRecurrenceType::cases()];
     }
 }

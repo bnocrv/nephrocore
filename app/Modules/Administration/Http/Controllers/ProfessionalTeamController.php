@@ -33,6 +33,6 @@ class ProfessionalTeamController extends Controller
         $this->authorize('update', $teamMember);
         $s->update($teamMember, $r->validated() + ['active' => $r->boolean('active')], $r->user());
 
-        return back()->with('success','Membro atualizado.');
+        return back()->with('success', 'Membro atualizado.');
     }
 }

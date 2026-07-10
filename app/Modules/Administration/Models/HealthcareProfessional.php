@@ -85,6 +85,6 @@ class HealthcareProfessional extends Model
 
     public function activeAssignmentFor(int $unitId): ?ProfessionalUnitAssignment
     {
-        return $this->unitAssignments()->active()->where('unit_id',$unitId)->first();
+        return $this->unitAssignments()->active()->where('unit_id', $unitId)->first();
     }
 }

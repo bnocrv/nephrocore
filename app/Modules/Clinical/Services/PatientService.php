@@ -3,11 +3,14 @@
 namespace App\Modules\Clinical\Services;
 
 use App\Models\User;
+use App\Modules\Administration\Models\Unit;
+use App\Modules\Clinical\Enums\PatientStatus;
 use App\Modules\Clinical\Models\Patient;
 use App\Modules\Compliance\Services\AuditLogger;
 use App\Modules\Core\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class PatientService
 {
@@ -82,6 +85,8 @@ class PatientService
 
     public function activate(Patient $patient, User $actor, ?Request $request = null): Patient
     {
+        $this->assertNotDeceased($patient, 'Paciente com óbito registrado não pode ser ativado.');
+
         return $this->status($patient, 'active', true, $actor, 'patients.activated', $request);
     }
 
@@ -92,10 +97,20 @@ class PatientService
 
     public function transfer(Patient $patient, int $unitId, User $actor, ?Request $request = null): Patient
     {
-        $old = $patient->only(['unit_id', 'status']);
+        $this->assertNotDeceased($patient, 'Paciente com óbito registrado não pode ser transferido.');
+
+        if ((int) $patient->unit_id === $unitId) {
+            throw ValidationException::withMessages(['unit_id' => 'A unidade de destino deve ser diferente da unidade atual.']);
+        }
+
+        if (! Unit::query()->active()->whereKey($unitId)->exists()) {
+            throw ValidationException::withMessages(['unit_id' => 'A unidade de destino está inativa ou indisponível.']);
+        }
+
+        $old = $patient->only(['unit_id', 'status', 'active', 'is_active']);
         $patient->forceFill(['unit_id' => $unitId, 'status' => 'transferred', 'updated_by' => $actor->id])->save();
 
-        $this->audit('patients.transferred', $patient, $old, $patient->only(['unit_id', 'status']), $request);
+        $this->audit('patients.transferred', $patient, $old, $patient->only(['unit_id', 'status', 'active', 'is_active']), $request);
         $this->timeline->automatic($patient, [
             'event_type' => 'transfer',
             'category' => 'operational',
@@ -122,10 +137,12 @@ class PatientService
 
     public function markDeceased(Patient $patient, User $actor, ?Request $request = null): Patient
     {
-        $old = $patient->only(['status', 'active', 'deceased_at']);
+        $this->assertNotDeceased($patient, 'Óbito já registrado para este paciente.');
+
+        $old = $patient->only(['status', 'active', 'is_active', 'deceased_at']);
         $patient->forceFill(['status' => 'deceased', 'active' => false, 'deceased_at' => now(), 'updated_by' => $actor->id])->save();
 
-        $this->audit('patients.marked_deceased', $patient, $old, $patient->only(['status', 'active', 'deceased_at']), $request);
+        $this->audit('patients.marked_deceased', $patient, $old, $patient->only(['status', 'active', 'is_active', 'deceased_at']), $request);
         $this->timeline->automatic($patient, [
             'event_type' => 'discharge',
             'category' => 'medical',
@@ -152,9 +169,9 @@ class PatientService
 
     private function status(Patient $patient, string $status, bool $active, User $actor, string $event, ?Request $request): Patient
     {
-        $old = $patient->only(['status', 'active']);
+        $old = $patient->only(['status', 'active', 'is_active']);
         $patient->forceFill(['status' => $status, 'active' => $active, 'updated_by' => $actor->id])->save();
-        $this->audit($event, $patient, $old, $patient->only(['status', 'active']), $request);
+        $this->audit($event, $patient, $old, $patient->only(['status', 'active', 'is_active']), $request);
         $this->timeline->automatic($patient, [
             'event_type' => 'administrative',
             'category' => 'administrative',
@@ -166,6 +183,13 @@ class PatientService
         ], $actor, $patient, $request);
 
         return $patient->refresh();
+    }
+
+    private function assertNotDeceased(Patient $patient, string $message): void
+    {
+        if ($patient->status === PatientStatus::Deceased->value || $patient->deceased_at !== null) {
+            throw ValidationException::withMessages(['patient' => $message]);
+        }
     }
 
     private function audit(string $event, Patient $patient, array $old, array $new, ?Request $request): void

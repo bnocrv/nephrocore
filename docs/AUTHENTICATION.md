@@ -1,4 +1,4 @@
-# Autenticação Enterprise do NephroCore
+# Autenticação do NephroCore
 
 ## Visão Geral
 
@@ -21,6 +21,22 @@ Logout usa:
 - `Auth::logout()`;
 - invalidação da sessão;
 - regeneração do token CSRF.
+
+Troca de senha do usuário autenticado:
+
+- atualiza o hash da senha;
+- limpa a confirmação recente de ação sensível;
+- regenera a sessão atual;
+- encerra outros dispositivos via Laravel;
+- registra auditoria.
+
+Reset de senha por token:
+
+- exige senha forte;
+- usa throttle na rota;
+- atualiza `remember_token`;
+- encerra sessões existentes do usuário;
+- registra auditoria.
 
 ## Usuários
 
@@ -71,10 +87,10 @@ Perfis legados como `admin`, `technician`, `finance`, `stock` e `receptionist` f
 ```env
 MASTER_USER_NAME="NephroCore Master"
 MASTER_USER_EMAIL=master@nephrocore.local
-MASTER_USER_PASSWORD=ChangeMe123!
+MASTER_USER_PASSWORD=
 ```
 
-O usuário recebe `role=master`, `active=true`, `is_active=true` e `must_change_password=false`.
+Em produção, `MASTER_USER_PASSWORD` é obrigatório antes de executar o seeder. Se a senha não for definida fora de produção, o seeder gera uma senha aleatória e marca o usuário para troca de senha.
 
 ## Perfil e Avatar
 
@@ -93,15 +109,20 @@ Avatares são armazenados no disco público em `storage/app/public/avatars`. O u
 
 - CSRF em todos os formulários.
 - Rate limit de login.
+- Rate limit em solicitação de reset, conclusão de reset e confirmação de senha.
 - Validação por Form Requests.
 - Senhas fortes em reset, troca obrigatória e perfil.
 - Sessão regenerada no login.
+- Sessão regenerada após troca de senha.
+- Sessões antigas removidas após reset por token.
 - Logout com invalidação completa.
+- Confirmação de senha recente em ações administrativas sensíveis.
+- Proteção do último master ativo contra desativação, perda de role e exclusão operacional.
 - Estrutura preparada para 2FA, auditoria e LGPD.
 
 ## Evolução Futura
 
-O Prompt 7 deve consolidar auditoria completa para login, logout, alterações RBAC, sessões encerradas e ações sensíveis.
+O Prompt 7 deve consolidar auditoria completa para alterações RBAC adicionais, políticas LGPD avançadas e 2FA.
 # Atualização: Notificações
 
 Logins de usuários master geram alerta de segurança para perfis master. Reset administrativo de senha não expõe a senha temporária em email ou notificação.

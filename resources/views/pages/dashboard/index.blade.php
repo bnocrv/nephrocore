@@ -1,4 +1,5 @@
 @php
+    $mvpMode = config('nephrocore.system.mvp_mode');
     $allMetrics = $executiveMetrics
         ->merge($complementaryMetrics)
         ->unique('key')
@@ -16,7 +17,10 @@
             'medical_appointments_today' => 'clinical.appointments.index',
             'medical_in_progress' => 'clinical.appointments.index',
             'hd_sessions_today' => 'dialysis.sessions.index',
+            'hd_patients_today' => 'dialysis.sessions.index',
+            'hd_sessions_scheduled_today' => 'dialysis.sessions.index',
             'hd_sessions_in_progress' => 'dialysis.room-dashboard.index',
+            'hd_sessions_completed_today' => 'dialysis.sessions.index',
             'hd_monitoring_open_alerts' => 'dialysis.monitoring.alerts.index',
             'hd_monitoring_critical_alerts' => 'dialysis.monitoring.alerts.index',
             'nursing_checklists_pending' => 'clinical.nursing.checklists.runs.index',
@@ -56,6 +60,8 @@
 
     $nowQueue = $metricKeys([
         'hd_sessions_in_progress',
+        'hd_sessions_scheduled_today',
+        'hd_sessions_completed_today',
         'hd_sessions_today',
         'medical_appointments_today',
         'medical_in_progress',
@@ -111,15 +117,67 @@
     $visibleActions = $quickActions
         ->where('available', true)
         ->reject(fn (array $action): bool => $action['href'] === '#')
+        ->when($mvpMode, fn ($actions) => $actions->filter(fn (array $action): bool => in_array($action['label'], [
+            'Gerenciar usuários',
+            'Novo paciente',
+            'Nova sessão HD',
+            'Dashboard Sala HD',
+            'Painel operacional',
+            'Entrada de estoque',
+        ], true)))
         ->take(6);
 
     $statusByLabel = $operationalStatus->keyBy('label');
-    $primaryCards = $metricKeys([
+    $primaryKeys = $mvpMode ? [
+        'patients',
+        'medical_appointments_today',
+        'hd_sessions_scheduled_today',
         'hd_sessions_in_progress',
-        'clinical_alerts',
         'inventory_low_stock',
-        'financial_overdue',
-    ])->whenEmpty(fn () => $executiveMetrics->take(4));
+        'clinical_alerts',
+        'nursing_checklists_pending',
+        'security',
+    ] : [
+        'patients',
+        'hd_patients_today',
+        'hd_sessions_scheduled_today',
+        'hd_sessions_in_progress',
+        'hd_sessions_completed_today',
+        'clinical_alerts',
+        'exam_pending',
+        'dialysis_expired_prescriptions',
+    ];
+
+    $primaryCards = $metricKeys($primaryKeys)->whenEmpty(fn () => $executiveMetrics->take(4));
+
+    if ($mvpMode) {
+        $workflowGroups = [
+            'Comece aqui' => [
+                ['label' => 'Guia da demo', 'icon' => 'presentation', 'route' => 'demo-guide', 'permission' => 'dashboard.view'],
+                ['label' => 'Pacientes', 'icon' => 'users', 'route' => 'clinical.patients.index', 'permission' => 'patients.view'],
+                ['label' => 'Agenda', 'icon' => 'calendar-days', 'route' => 'clinical.appointments.index', 'permission' => 'medical_appointments.view'],
+            ],
+            'Rotina renal' => [
+                ['label' => 'Sala HD', 'icon' => 'heart-pulse', 'route' => 'dialysis.room-dashboard.index', 'permission' => 'dialysis_room_dashboard.view'],
+                ['label' => 'Sessões', 'icon' => 'activity', 'route' => 'dialysis.sessions.index', 'permission' => 'hemodialysis_sessions.view'],
+                ['label' => 'Estoque', 'icon' => 'package', 'route' => 'inventory.dashboard', 'permission' => 'inventory.view'],
+            ],
+            'Gestão' => [
+                ['label' => 'Unidades', 'icon' => 'building-2', 'route' => 'administration.units.index', 'permission' => 'units.view'],
+                ['label' => 'Usuários', 'icon' => 'users-round', 'route' => 'administration.users.index', 'permission' => 'users.view'],
+                ['label' => 'Auditoria', 'icon' => 'shield-check', 'route' => 'compliance.index', 'permission' => 'compliance.dashboard.view'],
+            ],
+        ];
+    }
+
+    $onboardingSteps = collect([
+        ['label' => 'Configurar unidade', 'description' => 'Organizacao, clinica e unidade prontas para a demo.', 'route' => 'administration.units.index', 'permission' => 'units.view', 'icon' => 'building-2'],
+        ['label' => 'Cadastrar equipe', 'description' => 'Usuarios e profissionais com perfis claros.', 'route' => 'administration.users.index', 'permission' => 'users.view', 'icon' => 'users-round'],
+        ['label' => 'Abrir pacientes', 'description' => 'Cadastro e perfil do paciente como centro do fluxo.', 'route' => 'clinical.patients.index', 'permission' => 'patients.view', 'icon' => 'users'],
+        ['label' => 'Ver agenda', 'description' => 'Atendimentos do dia e status operacional.', 'route' => 'clinical.appointments.index', 'permission' => 'medical_appointments.view', 'icon' => 'calendar-days'],
+        ['label' => 'Abrir sala HD', 'description' => 'Sessao, maquina, estacao e intercorrencias.', 'route' => 'dialysis.room-dashboard.index', 'permission' => 'dialysis_room_dashboard.view', 'icon' => 'heart-pulse'],
+        ['label' => 'Revisar estoque', 'description' => 'Itens, lotes, validade e alertas basicos.', 'route' => 'inventory.dashboard', 'permission' => 'inventory.view', 'icon' => 'package'],
+    ])->filter(fn (array $step): bool => Route::has($step['route']) && (auth()->user()?->hasPermission($step['permission']) ?? false));
 @endphp
 
 <x-layouts.app title="Central de Operação" active="dashboard" :breadcrumbs="[['label' => 'Central de Operação']]">
@@ -135,16 +193,23 @@
             @endforeach
         </div>
 
-        <section class="rounded-[var(--nc-radius-lg)] border border-[var(--nc-border)] bg-white p-5 shadow-[var(--nc-shadow-sm)]">
+        <section class="rounded-[var(--nc-radius-lg)] border border-[var(--nc-border)] bg-[linear-gradient(135deg,#ffffff_0%,#fbfdfc_58%,#ecfdf5_100%)] p-5 shadow-[var(--nc-shadow-sm)]">
             <div class="grid gap-5 xl:grid-cols-[1fr_420px]">
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <x-ui.badge variant="success" dot>Operação online</x-ui.badge>
                         <x-ui.badge variant="neutral">{{ $profileSummary['environment'] }}</x-ui.badge>
+                        @if ($mvpMode)
+                            <x-ui.badge variant="primary">MVP SaaS</x-ui.badge>
+                        @endif
                     </div>
                     <h1 class="mt-3 text-2xl font-semibold tracking-normal text-slate-950">Central de Operação</h1>
                     <p class="mt-1 max-w-4xl text-sm leading-6 text-slate-500">
-                        {{ $profileSummary['headline'] }} Atualizado em {{ $profileSummary['generatedAt'] }}.
+                        @if ($mvpMode)
+                            Visão enxuta para vender o fluxo básico: administração, pacientes, agenda, hemodiálise, estoque e auditoria. Atualizado em {{ $profileSummary['generatedAt'] }}.
+                        @else
+                            {{ $profileSummary['headline'] }} Atualizado em {{ $profileSummary['generatedAt'] }}.
+                        @endif
                     </p>
 
                     @if ($visibleActions->isNotEmpty())
@@ -159,15 +224,15 @@
                 </div>
 
                 <div class="grid gap-2 sm:grid-cols-3 xl:grid-cols-1">
-                    <div class="rounded-[var(--nc-radius-sm)] border border-slate-200 bg-slate-50 p-3">
+                    <div class="rounded-[var(--nc-radius-sm)] border border-slate-200 bg-white/78 p-3 shadow-[var(--nc-shadow-xs)]">
                         <p class="text-xs font-semibold uppercase text-slate-500">Unidade / perfil</p>
                         <p class="mt-1 truncate font-semibold text-slate-950">{{ $profileSummary['role'] }}</p>
                     </div>
-                    <div class="rounded-[var(--nc-radius-sm)] border border-slate-200 bg-slate-50 p-3">
+                    <div class="rounded-[var(--nc-radius-sm)] border border-slate-200 bg-white/78 p-3 shadow-[var(--nc-shadow-xs)]">
                         <p class="text-xs font-semibold uppercase text-slate-500">Usuário</p>
                         <p class="mt-1 truncate font-semibold text-slate-950">{{ $profileSummary['name'] }}</p>
                     </div>
-                    <div class="rounded-[var(--nc-radius-sm)] border border-slate-200 bg-slate-50 p-3">
+                    <div class="rounded-[var(--nc-radius-sm)] border border-slate-200 bg-white/78 p-3 shadow-[var(--nc-shadow-xs)]">
                         <p class="text-xs font-semibold uppercase text-slate-500">Sessões ativas</p>
                         <p class="mt-1 font-semibold text-slate-950">{{ $securitySnapshot['activeSessions'] }}</p>
                     </div>
@@ -175,7 +240,36 @@
             </div>
         </section>
 
-        <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        @if ($mvpMode && $onboardingSteps->isNotEmpty())
+            <section class="grid gap-5 xl:grid-cols-[1fr_360px]">
+                <x-ui.card title="Checklist da primeira demo" subtitle="Siga esta ordem para apresentar o NephroCore sem abrir modulos avancados cedo demais." padding="p-4">
+                    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                        @foreach ($onboardingSteps as $step)
+                            <a href="{{ route($step['route']) }}" class="group rounded-[var(--nc-radius-sm)] border border-slate-200 bg-slate-50 p-3 hover:border-blue-200 hover:bg-white">
+                                <div class="flex items-start gap-3">
+                                    <span class="flex size-8 shrink-0 items-center justify-center rounded-[var(--nc-radius-sm)] bg-white text-blue-700 ring-1 ring-blue-100">
+                                        <x-ui.icon :name="$step['icon']" size="16" />
+                                    </span>
+                                    <span class="min-w-0">
+                                        <span class="block text-sm font-bold text-slate-950 group-hover:text-blue-700">{{ $step['label'] }}</span>
+                                        <span class="mt-1 block text-xs leading-5 text-slate-500">{{ $step['description'] }}</span>
+                                    </span>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </x-ui.card>
+
+                <x-ui.card title="Roteiro comercial" padding="p-4">
+                    <p class="text-sm leading-6 text-slate-500">
+                        Use o guia para conduzir a conversa: mostre valor rapido, evite prometer homologacoes e deixe SUS, TISS, TDMS e ICP-Brasil como expansao.
+                    </p>
+                    <x-ui.button class="mt-4" href="{{ route('demo-guide') }}" icon="presentation">Abrir guia da demo</x-ui.button>
+                </x-ui.card>
+            </section>
+        @endif
+
+        <section aria-label="Visão do dia" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             @forelse ($primaryCards as $metric)
                 <a href="{{ $metricRoute($metric) }}" class="block">
                     <x-dashboard.executive-metric-card :metric="$metric" class="h-full p-4" />
@@ -233,7 +327,7 @@
             </x-ui.card>
         </section>
 
-        <section class="grid gap-5 xl:grid-cols-[0.95fr_1.05fr]">
+        <section class="grid gap-5 {{ $mvpMode ? '' : 'xl:grid-cols-[0.95fr_1.05fr]' }}">
             <x-ui.card title="Fluxos de Trabalho" padding="p-4">
                 <div class="grid gap-3 md:grid-cols-2">
                     @foreach ($workflowGroups as $group => $links)
@@ -258,59 +352,63 @@
                 </div>
             </x-ui.card>
 
-            <x-ui.card title="Receita e Pendências" padding="p-4">
-                <div class="divide-y divide-slate-100">
-                    @forelse ($billingQueue as $metric)
-                        <a href="{{ $metricRoute($metric) }}" class="group flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                            <span class="flex size-9 items-center justify-center rounded-[var(--nc-radius-sm)] bg-blue-50 text-blue-700 ring-1 ring-blue-100">
-                                <x-ui.icon :name="$metric['icon']" size="17" />
-                            </span>
-                            <span class="min-w-0 flex-1">
-                                <span class="block truncate text-sm font-semibold text-slate-950 group-hover:text-blue-700">{{ $metric['title'] }}</span>
-                                <span class="block truncate text-xs text-slate-500">{{ $metric['description'] }}</span>
-                            </span>
-                            <strong class="text-lg text-slate-950">{{ $metric['value'] }}</strong>
-                        </a>
-                    @empty
-                        <x-ui.empty-state icon="receipt" title="Sem fila financeira" description="Nenhuma pendência de faturamento está disponível para seu perfil." />
-                    @endforelse
-                </div>
-            </x-ui.card>
+            @unless ($mvpMode)
+                <x-ui.card title="Receita e Pendências" padding="p-4">
+                    <div class="divide-y divide-slate-100">
+                        @forelse ($billingQueue as $metric)
+                            <a href="{{ $metricRoute($metric) }}" class="group flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                                <span class="flex size-9 items-center justify-center rounded-[var(--nc-radius-sm)] bg-blue-50 text-blue-700 ring-1 ring-blue-100">
+                                    <x-ui.icon :name="$metric['icon']" size="17" />
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate text-sm font-semibold text-slate-950 group-hover:text-blue-700">{{ $metric['title'] }}</span>
+                                    <span class="block truncate text-xs text-slate-500">{{ $metric['description'] }}</span>
+                                </span>
+                                <strong class="text-lg text-slate-950">{{ $metric['value'] }}</strong>
+                            </a>
+                        @empty
+                            <x-ui.empty-state icon="receipt" title="Sem fila financeira" description="Nenhuma pendência de faturamento está disponível para seu perfil." />
+                        @endforelse
+                    </div>
+                </x-ui.card>
+            @endunless
         </section>
 
-        <section class="grid gap-5 xl:grid-cols-[1fr_0.8fr]">
-            <x-ui.card title="Snapshot Clínico" padding="p-4">
-                @if ($clinicalSnapshot->isNotEmpty())
-                    <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                        @foreach ($clinicalSnapshot->take(9) as $item)
-                            <div class="flex items-center gap-3 rounded-[var(--nc-radius-sm)] border border-slate-200 bg-white p-3">
-                                <span class="flex size-8 items-center justify-center rounded-[var(--nc-radius-sm)] bg-blue-50 text-blue-700 ring-1 ring-blue-100">
-                                    <x-ui.icon :name="$item['icon']" size="16" />
-                                </span>
-                                <div class="min-w-0">
-                                    <p class="text-lg font-semibold text-slate-950">{{ $item['value'] }}</p>
-                                    <p class="truncate text-xs font-semibold text-slate-600">{{ $item['label'] }}</p>
+        @unless ($mvpMode)
+            <section class="grid gap-5 xl:grid-cols-[1fr_0.8fr]">
+                <x-ui.card title="Snapshot Clínico" padding="p-4">
+                    @if ($clinicalSnapshot->isNotEmpty())
+                        <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                            @foreach ($clinicalSnapshot->take(9) as $item)
+                                <div class="flex items-center gap-3 rounded-[var(--nc-radius-sm)] border border-slate-200 bg-white p-3">
+                                    <span class="flex size-8 items-center justify-center rounded-[var(--nc-radius-sm)] bg-blue-50 text-blue-700 ring-1 ring-blue-100">
+                                        <x-ui.icon :name="$item['icon']" size="16" />
+                                    </span>
+                                    <div class="min-w-0">
+                                        <p class="text-lg font-semibold text-slate-950">{{ $item['value'] }}</p>
+                                        <p class="truncate text-xs font-semibold text-slate-600">{{ $item['label'] }}</p>
+                                    </div>
                                 </div>
-                            </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <x-ui.empty-state icon="stethoscope" title="Snapshot clínico indisponível" description="Indicadores clínicos aparecem para perfis assistenciais." />
+                    @endif
+                </x-ui.card>
+
+                <x-ui.card title="Condição do Sistema" padding="p-4">
+                    <div class="grid gap-2">
+                        @foreach (['Banco de dados', 'Fila', 'Comunicação', 'Sessões ativas'] as $label)
+                            @if ($status = $statusByLabel->get($label))
+                                <x-dashboard.operational-status-card :status="$status" class="p-3" />
+                            @endif
                         @endforeach
                     </div>
-                @else
-                    <x-ui.empty-state icon="stethoscope" title="Snapshot clínico indisponível" description="Indicadores clínicos aparecem para perfis assistenciais." />
-                @endif
-            </x-ui.card>
+                </x-ui.card>
+            </section>
+        @endunless
 
-            <x-ui.card title="Condição do Sistema" padding="p-4">
-                <div class="grid gap-2">
-                    @foreach (['Banco de dados', 'Fila', 'Comunicação', 'Sessões ativas'] as $label)
-                        @if ($status = $statusByLabel->get($label))
-                            <x-dashboard.operational-status-card :status="$status" class="p-3" />
-                        @endif
-                    @endforeach
-                </div>
-            </x-ui.card>
-        </section>
-
-        @if ($allMetrics->isNotEmpty())
+        @if (! $mvpMode && $allMetrics->isNotEmpty())
             <details class="rounded-[var(--nc-radius-sm)] border border-slate-200 bg-white p-4 shadow-sm">
                 <summary class="cursor-pointer text-sm font-semibold text-slate-700">
                     Indicadores disponíveis ({{ $allMetrics->count() }})

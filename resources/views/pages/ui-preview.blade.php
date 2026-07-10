@@ -29,9 +29,9 @@
             <div class="grid gap-4 md:grid-cols-2">
                 <x-ui.input name="patient" label="Paciente" placeholder="Buscar por nome ou código" hint="Use busca por nome, matrícula ou código." />
                 <x-ui.select name="module" label="Módulo">
-                    <option>Clinical</option>
-                    <option>Dialysis</option>
-                    <option>Billing</option>
+                    <option>Clínico</option>
+                    <option>Hemodiálise</option>
+                    <option>Faturamento</option>
                 </x-ui.select>
                 <div class="md:col-span-2">
                     <x-ui.textarea name="notes" label="Observação operacional" placeholder="Registre uma nota interna do fluxo." />
@@ -42,12 +42,12 @@
         <x-ui.card title="Tabela" subtitle="Estrutura visual para dados escaneáveis.">
             <x-ui.table :columns="['Módulo', 'Responsabilidade', 'Status']">
                 <tr>
-                    <td class="px-5 py-4 font-semibold text-slate-950">Clinical</td>
+                    <td class="px-5 py-4 font-semibold text-slate-950">Clínico</td>
                     <td class="px-5 py-4 text-slate-600">Prontuário, exames e evoluções</td>
                     <td class="px-5 py-4"><x-ui.badge variant="primary">Fundação</x-ui.badge></td>
                 </tr>
                 <tr>
-                    <td class="px-5 py-4 font-semibold text-slate-950">Dialysis</td>
+                    <td class="px-5 py-4 font-semibold text-slate-950">Hemodiálise</td>
                     <td class="px-5 py-4 text-slate-600">Sessões, recursos e operação dialítica</td>
                     <td class="px-5 py-4"><x-ui.badge variant="neutral">Planejado</x-ui.badge></td>
                 </tr>

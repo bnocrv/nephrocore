@@ -2,7 +2,7 @@
     position: relative;
     border: 1px solid var(--nc-border);
     border-radius: var(--nc-radius-md);
-    background: var(--nc-surface);
+    background: linear-gradient(180deg, #fff 0%, var(--nc-surface-raised) 100%);
     box-shadow: var(--nc-shadow-xs);
 }
 
@@ -23,4 +23,16 @@
     border-radius: 999px;
     background: var(--nc-success);
     box-shadow: 0 0 0 4px rgba(22, 163, 74, .14);
+}
+
+@utility nc-surface-hover {
+    transition-property: border-color, background-color, box-shadow, transform;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(.4, 0, .2, 1);
+}
+
+@utility nc-surface-hover-active {
+    border-color: color-mix(in srgb, var(--nc-primary) 38%, var(--nc-border));
+    background: #fff;
+    box-shadow: var(--nc-shadow-sm);
 }

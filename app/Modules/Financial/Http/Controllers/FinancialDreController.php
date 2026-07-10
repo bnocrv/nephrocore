@@ -15,7 +15,7 @@ class FinancialDreController extends Controller
     {
         abort_unless($r->user()->hasPermission('financial_dre.view'), 403);
 
-        return view('pages.financial.dre.index', ['snapshots' => FinancialDreSnapshot::query()->forCurrentUnit()->orWhereNull('unit_id')->latest('generated_at')->paginate(20)]);
+        return view('pages.financial.dre.index', ['snapshots' => FinancialDreSnapshot::query()->forCurrentUnitOrGlobal()->latest('generated_at')->paginate(20)]);
     }
 
     public function generate(Request $r, FinancialDreService $s): RedirectResponse

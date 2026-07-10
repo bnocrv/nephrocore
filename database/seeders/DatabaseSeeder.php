@@ -21,9 +21,12 @@ class DatabaseSeeder extends Seeder
             BaseRegistrySeeder::class,
             InventorySeeder::class,
             SchedulingRuleSeeder::class,
-            DemoSeeder::class,
             HealthcareProfessionalSeeder::class,
             ProfessionalRosterSeeder::class,
         ]);
+
+        if (config('nephrocore.system.demo_mode')) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }

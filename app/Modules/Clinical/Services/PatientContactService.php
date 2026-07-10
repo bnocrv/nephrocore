@@ -3,6 +3,7 @@
 namespace App\Modules\Clinical\Services;
 
 use App\Models\User;
+use App\Modules\Clinical\Enums\PatientContactType;
 use App\Modules\Clinical\Models\Patient;
 use App\Modules\Clinical\Models\PatientContact;
 use App\Modules\Compliance\Services\AuditLogger;
@@ -121,6 +122,14 @@ class PatientContactService
 
     private function normalizeResponsibilities(array $data): array
     {
+        if (($data['contact_type'] ?? null) === PatientContactType::LegalResponsible->value) {
+            $data['is_legal_responsible'] = true;
+        }
+
+        if (($data['contact_type'] ?? null) === PatientContactType::FinancialResponsible->value) {
+            $data['is_financial_responsible'] = true;
+        }
+
         foreach (['is_primary', 'is_emergency_contact', 'is_legal_responsible', 'is_financial_responsible', 'is_caregiver', 'is_authorized_companion', 'can_receive_clinical_info', 'can_receive_financial_info', 'can_pickup_documents', 'can_authorize_procedures'] as $field) {
             $data[$field] = (bool) ($data[$field] ?? false);
         }

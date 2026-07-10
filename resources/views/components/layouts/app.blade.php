@@ -22,6 +22,11 @@
             Ambiente de demonstração · dados fictícios para apresentação
         </div>
     @endif
+    @if (config('nephrocore.system.mvp_mode'))
+        <div class="bg-blue-700 px-4 py-2 text-center text-xs font-bold uppercase tracking-[0.16em] text-white">
+            Modo MVP SaaS ativo · navegação reduzida para primeira venda
+        </div>
+    @endif
     <div class="nc-shell min-h-screen" data-sidebar-shell data-sidebar-state="closed">
         <div class="fixed inset-0 z-30 hidden bg-slate-950/40 backdrop-blur-sm lg:hidden" data-sidebar-backdrop data-sidebar-close></div>
 
@@ -33,7 +38,7 @@
 
                 <main class="flex-1">
                     <div class="mx-auto w-full max-w-[1560px] px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
-                        <div class="mb-6 flex flex-col gap-4 rounded-[var(--nc-radius-lg)] border border-white/70 bg-white/72 px-4 py-4 shadow-[var(--nc-shadow-xs)] backdrop-blur sm:px-5 lg:flex-row lg:items-end lg:justify-between">
+                        <div class="mb-6 flex flex-col gap-4 rounded-[var(--nc-radius-lg)] border border-white/70 bg-white/78 px-4 py-4 shadow-[var(--nc-shadow-xs)] backdrop-blur sm:px-5 lg:flex-row lg:items-end lg:justify-between">
                             <div class="min-w-0">
                                 <x-navigation.breadcrumbs :items="$breadcrumbs ?: [['label' => $title]]" />
                                 <h1 class="mt-2 text-balance text-2xl font-bold tracking-normal text-[var(--nc-text-strong)]">{{ $title }}</h1>

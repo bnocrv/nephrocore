@@ -20,22 +20,45 @@ Route::post('/integrations/tdms/measurements', MachineTelemetryIngestController:
 Route::middleware(['auth', 'active', 'panel.access', 'force.password.change', 'password.recent', 'unit.context'])->group(function () {
     Route::get('/', CoreDashboardController::class)->name('home');
     Route::get('/search', GlobalSearchController::class)->name('search');
+    Route::get('/demo-guide', fn () => view('pages.demo-guide'))
+        ->middleware('permission:dashboard.view')
+        ->name('demo-guide');
 
     Route::get('/ui-preview', function () {
         return view('pages.ui-preview');
     })->name('ui-preview');
 
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
-    Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
-    Route::get('/profile/notifications', [NotificationPreferenceController::class, 'edit'])->name('profile.notifications.edit');
-    Route::put('/profile/notifications', [NotificationPreferenceController::class, 'update'])->name('profile.notifications.update');
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->middleware('permission:profile.update')
+        ->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->middleware('permission:profile.update')
+        ->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
+        ->middleware('permission:profile.update')
+        ->name('profile.password.update');
+    Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])
+        ->middleware('permission:profile.update')
+        ->name('profile.avatar.update');
+    Route::get('/profile/notifications', [NotificationPreferenceController::class, 'edit'])
+        ->middleware('permission:notifications.preferences.update')
+        ->name('profile.notifications.edit');
+    Route::put('/profile/notifications', [NotificationPreferenceController::class, 'update'])
+        ->middleware('permission:notifications.preferences.update')
+        ->name('profile.notifications.update');
 
-    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
-    Route::get('/notifications/{notification}', [NotificationController::class, 'show'])->name('notifications.show');
-    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
-    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->middleware('permission:notifications.view')
+        ->name('notifications.index');
+    Route::get('/notifications/{notification}', [NotificationController::class, 'show'])
+        ->middleware('permission:notifications.view')
+        ->name('notifications.show');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])
+        ->middleware('permission:notifications.view')
+        ->name('notifications.read');
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
+        ->middleware('permission:notifications.view')
+        ->name('notifications.read-all');
 
     Route::prefix('administration')->name('administration.')->group(function () {
         require __DIR__.'/modules/administration.php';

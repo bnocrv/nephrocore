@@ -43,7 +43,7 @@ class HemodialysisSessionController extends Controller
 
     public function store(StoreHemodialysisSessionRequest $request, HemodialysisSessionService $service): RedirectResponse
     {
-        $patient = Patient::query()->findOrFail($request->validated('patient_id'));
+        $patient = Patient::query()->forCurrentUnit()->findOrFail($request->validated('patient_id'));
         $session = $service->create($patient, $request->validated(), $request->user(), $request);
 
         return redirect()->route('dialysis.sessions.show', $session)->with('success', 'Sessão HD criada.');

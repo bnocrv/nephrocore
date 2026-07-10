@@ -12,9 +12,13 @@ Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
-    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:3,1')
+        ->name('password.email');
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
-    Route::post('reset-password', [NewPasswordController::class, 'store'])->name('password.store');
+    Route::post('reset-password', [NewPasswordController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('password.store');
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
@@ -24,7 +28,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         $request->session()->put('auth.password_confirmed_at', time());
 
         return redirect()->intended(route('home'));
-    })->name('password.confirm.store');
+    })->middleware('throttle:6,1')->name('password.confirm.store');
 
     Route::get('verify-email', fn () => view('auth.verify-email'))->name('verification.notice');
     Route::post('email/verification-notification', fn () => back()->with('status', 'Solicitação de verificação registrada.'))->name('verification.send');

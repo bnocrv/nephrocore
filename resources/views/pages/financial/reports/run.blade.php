@@ -1,1 +1,34 @@
-<x-layouts.app title="Gerar relatório estratégico" active="financial"><form method="post" action="{{ route('financial.reports.run.store') }}" class="max-w-2xl space-y-4 rounded-xl border bg-white p-5">@csrf<label class="block text-sm font-semibold">Tipo<select name="report_type" class="mt-1 w-full rounded border p-2">@foreach($types as $type)<option value="{{ $type->value }}">{{ $type->label() }}</option>@endforeach</select></label><div class="grid grid-cols-2 gap-3"><label class="text-sm font-semibold">Mês<input name="month" type="number" min="1" max="12" value="{{ now()->month }}" class="mt-1 w-full rounded border p-2"></label><label class="text-sm font-semibold">Ano<input name="year" type="number" value="{{ now()->year }}" class="mt-1 w-full rounded border p-2"></label></div><label class="block text-sm font-semibold">Exportação<select name="format" class="mt-1 w-full rounded border p-2"><option value="html">HTML visual</option><option value="csv">CSV funcional</option><option value="pdf_prepared">PDF</option></select></label><button class="rounded bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Gerar nova execução</button></form></x-layouts.app>
+<x-layouts.app title="Gerar relatório estratégico" active="financial">
+    <div class="grid gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]">
+        <x-ui.page-intro
+            icon="bar-chart-3"
+            title="Nova execução"
+            description="Escolha o relatório, competência e formato de exportação."
+        />
+
+        <x-ui.card title="Parâmetros">
+            <form method="post" action="{{ route('financial.reports.run.store') }}" class="space-y-4">
+                @csrf
+
+                <x-ui.select label="Tipo" name="report_type">
+                    @foreach ($types as $type)
+                        <option value="{{ $type->value }}">{{ $type->label() }}</option>
+                    @endforeach
+                </x-ui.select>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <x-ui.input label="Mês" name="month" type="number" min="1" max="12" :value="now()->month" />
+                    <x-ui.input label="Ano" name="year" type="number" :value="now()->year" />
+                </div>
+
+                <x-ui.select label="Exportação" name="format">
+                    <option value="html">HTML visual</option>
+                    <option value="csv">CSV funcional</option>
+                    <option value="pdf_prepared">PDF</option>
+                </x-ui.select>
+
+                <x-ui.button type="submit" icon="plus">Gerar nova execução</x-ui.button>
+            </form>
+        </x-ui.card>
+    </div>
+</x-layouts.app>

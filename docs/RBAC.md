@@ -1,4 +1,4 @@
-# RBAC Enterprise do NephroCore
+# RBAC do NephroCore
 
 ## Contatos do Paciente
 
@@ -17,7 +17,7 @@ O NephroCore utiliza `spatie/laravel-permission` como motor oficial de RBAC. A e
 
 ## Perfis
 
-Perfis enterprise iniciais:
+Perfis iniciais:
 
 - `master`: acesso total e protegido.
 - `administrator`: administração operacional, usuários, módulos e governança.
@@ -26,7 +26,7 @@ Perfis enterprise iniciais:
 - `operator`: acesso operacional controlado.
 - `billing`: faturamento, convênios e visão financeira.
 - `inventory_manager`: estoque, farmácia e insumos.
-- `auditor`: compliance, auditoria e analytics.
+- `auditor`: conformidade, auditoria e indicadores.
 
 ## Permissões
 

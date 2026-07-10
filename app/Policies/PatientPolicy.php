@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\User;
 use App\Modules\Compliance\Services\AuditLogger;
-use Illuminate\Support\Facades\Schema;
 
 class PatientPolicy
 {
@@ -60,12 +59,7 @@ class PatientPolicy
         }
 
         try {
-            if (! Schema::hasTable('unit_user') || ! Schema::hasColumn('units', 'active')) {
-                return true;
-            }
-
-            return (int) session('current_unit_id') === (int) $patient->unit_id
-                || $user->activeUnits()->where('units.id', $patient->unit_id)->exists();
+            return session('current_unit_id') && (int) session('current_unit_id') === (int) $patient->unit_id;
         } catch (\Throwable) {
             app(AuditLogger::class)->blocked('patients.access_blocked', $patient, [
                 'patient_id' => $patient->id,

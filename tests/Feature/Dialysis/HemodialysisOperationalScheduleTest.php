@@ -95,6 +95,6 @@ class HemodialysisOperationalScheduleTest extends TestCase
             $d['is_active'] = true;
         }
 
-return $d;
+        return $d;
     }
 }

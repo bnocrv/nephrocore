@@ -83,6 +83,6 @@ class ProfessionalRosterShift extends Model
 
     public function scopePublished(Builder $q): Builder
     {
-        return $q->whereHas('roster', fn ($q) => $q->where('status','published'));
+        return $q->whereHas('roster', fn ($q) => $q->where('status', 'published'));
     }
 }

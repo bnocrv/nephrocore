@@ -59,7 +59,7 @@ class SusApacService
                 $this->audit->info('sus.apac_session_linked', $item, $this->meta($apac) + ['session_id' => $session->id, 'amount' => $amount], $request);
             }
 
-return $item;
+            return $item;
         });
     }
 

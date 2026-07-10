@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Modules\Clinical\Models\Patient;
 use App\Modules\Clinical\Models\PatientDocument;
 use App\Modules\Compliance\Services\AuditLogger;
-use Illuminate\Support\Facades\Schema;
 
 class PatientDocumentPolicy
 {
@@ -70,12 +69,7 @@ class PatientDocumentPolicy
         }
 
         try {
-            if (! Schema::hasTable('unit_user') || ! Schema::hasColumn('units', 'active')) {
-                return (int) session('current_unit_id') === (int) $unitId || ! session('current_unit_id');
-            }
-
-            return (int) session('current_unit_id') === (int) $unitId
-                || $user->activeUnits()->where('units.id', $unitId)->exists();
+            return session('current_unit_id') && (int) session('current_unit_id') === (int) $unitId;
         } catch (\Throwable) {
             app(AuditLogger::class)->blocked('patient_documents.access_blocked', null, ['unit_id' => $unitId], request());
 

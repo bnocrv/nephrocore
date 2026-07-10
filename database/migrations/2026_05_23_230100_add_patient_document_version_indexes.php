@@ -16,7 +16,7 @@ return new class extends Migration
             Schema::table('patient_document_versions', function (Blueprint $table): void {
                 $table->unique(['patient_document_id', 'version_number'], 'pdv_document_version_unique');
             });
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // Índice já existente em instalações novas.
         }
 
@@ -24,7 +24,7 @@ return new class extends Migration
             Schema::table('patient_document_versions', function (Blueprint $table): void {
                 $table->index(['patient_document_id', 'uploaded_by'], 'pdv_document_uploaded_idx');
             });
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // Índice já existente em instalações novas.
         }
     }
@@ -38,7 +38,7 @@ return new class extends Migration
         try {
             Schema::table('patient_document_versions', fn (Blueprint $table) => $table->dropUnique('pdv_document_version_unique'));
             Schema::table('patient_document_versions', fn (Blueprint $table) => $table->dropIndex('pdv_document_uploaded_idx'));
-        } catch (\Throwable) {
+        } catch (Throwable) {
             //
         }
     }

@@ -1,4 +1,4 @@
-# Faturamento SUS Enterprise
+# Faturamento SUS
 
 O módulo SUS organiza competências, APACs, produção HD, BPAs, faturamentos, validações, exportações preparadas e glosas auditáveis por unidade.
 

@@ -31,6 +31,6 @@ class SusGlossController extends Controller
         abort_unless($r->user()->can('resolve', $gloss), 403);
         $service->resolve($gloss, $r->user(), $r->string('resolution'), $r);
 
-        return back()->with('status','Glosa resolvida.');
+        return back()->with('status', 'Glosa resolvida.');
     }
 }

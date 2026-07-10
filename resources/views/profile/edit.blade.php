@@ -75,7 +75,7 @@
                 </form>
             </x-ui.card>
 
-            <x-ui.card title="Preparação Enterprise" subtitle="Campos e sinais já prontos para RBAC, 2FA, auditoria e LGPD.">
+            <x-ui.card title="Segurança operacional" subtitle="Campos e sinais preparados para permissões, autenticação em duas etapas, auditoria e LGPD.">
                 <div class="grid gap-3 md:grid-cols-3">
                     <x-dashboard.status-row label="2FA" value="{{ $user->two_factor_enabled ? 'Ativo' : 'Preparado' }}" icon="shield-check" status="neutral" />
                     <x-dashboard.status-row label="Último IP" value="{{ $user->last_login_ip ?? 'N/A' }}" icon="activity" status="info" />

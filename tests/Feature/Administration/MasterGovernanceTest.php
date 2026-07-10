@@ -72,6 +72,18 @@ class MasterGovernanceTest extends TestCase
         $this->assertFalse($operator->fresh()->active_for_auth);
     }
 
+    public function test_sensitive_user_deactivation_requires_recent_password_confirmation(): void
+    {
+        $admin = $this->userWithRole('administrator');
+        $operator = $this->userWithRole('operator');
+
+        $this->actingAs($admin)
+            ->patch(route('administration.users.deactivate', $operator))
+            ->assertRedirect(route('password.confirm'));
+
+        $this->assertTrue($operator->fresh()->active_for_auth);
+    }
+
     public function test_force_logout_removes_user_sessions(): void
     {
         $admin = $this->userWithRole('administrator');

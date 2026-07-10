@@ -32,7 +32,9 @@ class PatientController extends Controller
             'filters' => $request->only(['search', 'status', 'gender', 'unit_id', 'age_range', 'sort', 'direction']),
             'statuses' => PatientStatus::cases(),
             'genders' => PatientGender::cases(),
-            'units' => Unit::query()->orderBy('name')->get(),
+            'units' => $request->user()?->isMaster()
+                ? Unit::query()->orderBy('name')->get()
+                : Unit::query()->whereKey(session('current_unit_id'))->orderBy('name')->get(),
         ]);
     }
 
@@ -72,7 +74,7 @@ class PatientController extends Controller
     {
         $this->authorize('update', $patient);
 
-        $patients->update($patient, $this->dataWithUnit($request), $request->user(), $request);
+        $patients->update($patient, $this->dataWithUnit($request, $patient->unit_id), $request->user(), $request);
 
         return redirect()->route('clinical.patients.show', $patient)->with('success', 'Paciente atualizado com segurança.');
     }
@@ -97,6 +99,15 @@ class PatientController extends Controller
     {
         $this->authorize('transfer', $patient);
         $validated = $request->validate(['unit_id' => ['required', 'integer', 'exists:units,id']]);
+        $unit = Unit::query()->active()->findOrFail($validated['unit_id']);
+
+        abort_if((int) $unit->id === (int) $patient->unit_id, 422, 'A unidade de destino deve ser diferente da unidade atual.');
+        abort_unless(
+            $request->user()?->isMaster() || $request->user()?->activeUnits()->where('units.id', $unit->id)->exists(),
+            403,
+            'Usuário sem vínculo ativo com a unidade de destino.'
+        );
+
         $patients->transfer($patient, (int) $validated['unit_id'], $request->user(), $request);
 
         return back()->with('warning', 'Paciente transferido.');
@@ -119,14 +130,20 @@ class PatientController extends Controller
             'maritalStatuses' => MaritalStatus::cases(),
             'bloodTypes' => BloodType::cases(),
             'rhFactors' => RhFactor::cases(),
-            'units' => Unit::query()->orderBy('name')->get(),
+            'units' => request()->user()?->isMaster()
+                ? Unit::query()->orderBy('name')->get()
+                : Unit::query()->whereKey(session('current_unit_id'))->orderBy('name')->get(),
         ];
     }
 
-    private function dataWithUnit(StorePatientRequest $request): array
+    private function dataWithUnit(StorePatientRequest $request, ?int $currentPatientUnitId = null): array
     {
         $data = $request->validated();
-        $data['unit_id'] = $data['unit_id'] ?? session('current_unit_id') ?? Unit::query()->value('id');
+        $data['unit_id'] = match (true) {
+            $request->user()?->isMaster() && isset($data['unit_id']) => $data['unit_id'],
+            $currentPatientUnitId !== null => $currentPatientUnitId,
+            default => session('current_unit_id') ?? Unit::query()->value('id'),
+        };
 
         return $data;
     }

@@ -6,12 +6,14 @@ use App\Models\Security\Role;
 use App\Models\User;
 use App\Modules\Financial\Enums\FinancialAccountType;
 use App\Modules\Financial\Enums\FinancialCategoryType;
+use App\Modules\Financial\Enums\FinancialTransactionStatus;
 use App\Modules\Financial\Enums\FinancialTransactionType;
 use App\Modules\Financial\Models\FinancialAccount;
 use App\Modules\Financial\Models\FinancialCashFlow;
 use App\Modules\Financial\Models\FinancialCategory;
 use App\Modules\Financial\Models\FinancialCostCenter;
 use App\Modules\Financial\Models\FinancialDreSnapshot;
+use App\Modules\Financial\Models\FinancialTransaction;
 use App\Modules\Financial\Services\FinancialClosingService;
 use App\Modules\Financial\Services\FinancialDreService;
 use App\Modules\Financial\Services\FinancialTransactionService;
@@ -91,6 +93,33 @@ class FinancialEnterpriseTest extends TestCase
         $other = DB::table('units')->insertGetId(['name' => 'Outra', 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
         FinancialDreSnapshot::query()->create(['unit_id' => $other, 'reference_month' => 1, 'reference_year' => 2026, 'generated_at' => now(), 'net_profit' => 999, 'generated_by' => $this->manager->id]);
         $this->actingAs($auditor)->withSession(['current_unit_id' => $this->unitId])->get(route('financial.dre.index'))->assertDontSee('999');
+    }
+
+    public function test_financial_lists_are_isolated_by_current_unit(): void
+    {
+        $other = DB::table('units')->insertGetId(['name' => 'Outra Financeira', 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $otherAccount = FinancialAccount::query()->create(['unit_id' => $other, 'account_name' => 'Caixa Outra Unidade', 'account_type' => FinancialAccountType::Cash->value, 'balance' => 0, 'active' => true]);
+        FinancialTransaction::query()->create(array_merge($this->payload(FinancialTransactionType::Receivable, $this->revenue, 999), [
+            'unit_id' => $other,
+            'financial_account_id' => $otherAccount->id,
+            'description' => 'Receita outra unidade',
+            'status' => FinancialTransactionStatus::Pending->value,
+        ]));
+        FinancialAccount::query()->create(['unit_id' => null, 'account_name' => 'Conta global inativa', 'account_type' => FinancialAccountType::Cash->value, 'balance' => 0, 'active' => false]);
+
+        $this->actingAs($this->manager)
+            ->withSession(['current_unit_id' => $this->unitId])
+            ->get(route('financial.transactions.index'))
+            ->assertOk()
+            ->assertDontSee('Receita outra unidade');
+
+        $this->actingAs($this->manager)
+            ->withSession(['current_unit_id' => $this->unitId])
+            ->get(route('financial.transactions.create'))
+            ->assertOk()
+            ->assertSee('Caixa teste')
+            ->assertDontSee('Caixa Outra Unidade')
+            ->assertDontSee('Conta global inativa');
     }
 
     private function payload(FinancialTransactionType $type, FinancialCategory $category, float $amount): array

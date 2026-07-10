@@ -24,6 +24,6 @@ class ProfessionalSpecialtyController extends Controller
         $this->authorize('update', $specialty);
         $s->update($specialty, $r->validated() + ['active' => $r->boolean('active'), 'recognized' => $r->boolean('recognized')], $r->user());
 
-        return back()->with('success','Especialidade atualizada.');
+        return back()->with('success', 'Especialidade atualizada.');
     }
 }

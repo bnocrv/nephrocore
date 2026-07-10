@@ -5,6 +5,7 @@ return [
         'name' => env('APP_NAME', 'NephroCore'),
         'environment_label' => env('NEPHROCORE_ENVIRONMENT_LABEL', strtoupper(env('APP_ENV', 'local'))),
         'demo_mode' => (bool) env('NEPHROCORE_DEMO_MODE', false),
+        'mvp_mode' => (bool) env('NEPHROCORE_MVP_MODE', false),
     ],
 
     'master' => [

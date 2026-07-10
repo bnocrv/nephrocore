@@ -13,8 +13,6 @@ class EnterpriseFinalSeeder extends Seeder
             MasterUserSeeder::class,
             SystemSettingsSeeder::class,
             BaseRegistrySeeder::class,
-            DemoSeeder::class,
-            InsuranceDemoSeeder::class,
             DialysisFacilitySeeder::class,
             DialysisMachineSeeder::class,
             HemodialysisScheduleSeeder::class,

@@ -87,6 +87,12 @@ class FinancialTransactionController extends Controller
 
     private function form(): array
     {
-        return ['accounts' => FinancialAccount::query()->active()->forCurrentUnit()->orWhereNull('unit_id')->orderBy('account_name')->get(), 'categories' => FinancialCategory::query()->active()->forCurrentUnit()->orWhereNull('unit_id')->orderBy('name')->get(), 'costCenters' => FinancialCostCenter::query()->active()->forCurrentUnit()->orWhereNull('unit_id')->orderBy('name')->get(), 'patients' => Patient::query()->forCurrentUnit()->orderBy('full_name')->get(), 'suppliers' => InventorySupplier::query()->active()->orderBy('legal_name')->get()];
+        return [
+            'accounts' => FinancialAccount::query()->active()->forCurrentUnitOrGlobal()->orderBy('account_name')->get(),
+            'categories' => FinancialCategory::query()->active()->forCurrentUnitOrGlobal()->orderBy('name')->get(),
+            'costCenters' => FinancialCostCenter::query()->active()->forCurrentUnitOrGlobal()->orderBy('name')->get(),
+            'patients' => Patient::query()->forCurrentUnit()->orderBy('full_name')->get(),
+            'suppliers' => InventorySupplier::query()->active()->orderBy('legal_name')->get(),
+        ];
     }
 }

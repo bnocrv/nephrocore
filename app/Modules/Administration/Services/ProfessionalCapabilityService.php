@@ -37,7 +37,7 @@ class ProfessionalCapabilityService
             throw ValidationException::withMessages(['professional_id' => 'Profissional sem vínculo ativo com a unidade.']);
         }
 
-return $assignment;
+        return $assignment;
     }
 
     public function ensureCanAttend(User|HealthcareProfessional $professional, int $unitId): HealthcareProfessional
@@ -47,7 +47,7 @@ return $assignment;
             throw ValidationException::withMessages(['professional_id' => 'Profissional não está habilitado para atendimento nesta unidade.']);
         }
 
-return $p;
+        return $p;
     }
 
     public function ensureCanPrescribe(User|HealthcareProfessional $professional, int $unitId): HealthcareProfessional
@@ -79,6 +79,6 @@ return $p;
             throw ValidationException::withMessages(['professional_id' => 'Usuário sem perfil profissional vinculado.']);
         }
 
-return $p;
+        return $p;
     }
 }

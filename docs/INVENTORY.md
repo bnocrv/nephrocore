@@ -1,4 +1,4 @@
-# Estoque Enterprise
+# Estoque
 
 O módulo de estoque usa tabelas `inventory_*` para controlar itens, lotes, locais, movimentos, transferências, inventário físico e consumo assistencial.
 

@@ -1,1 +1,34 @@
-<x-layouts.app title="Relatórios financeiros estratégicos" active="financial"><div class="mb-4 flex flex-wrap gap-2"><a href="{{ route('financial.reports.run') }}" class="rounded bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Gerar relatório</a><a href="{{ route('financial.reports.templates.index') }}" class="rounded border px-4 py-2 text-sm font-semibold">Templates</a><a href="{{ route('financial.strategic-dashboard') }}" class="rounded border px-4 py-2 text-sm font-semibold">Dashboard estratégico</a></div><div class="grid gap-3 md:grid-cols-3">@foreach($types as $type)<article class="rounded-xl border bg-white p-4"><x-financial.report-type-badge :type="$type"/><p class="mt-3 text-sm text-slate-500">Análise por competência com execução histórica preservada.</p></article>@endforeach</div><h2 class="mb-3 mt-6 font-bold">Últimas execuções</h2><div class="grid gap-3">@foreach($runs as $run)<x-financial.report-download-card :run="$run"/>@endforeach</div></x-layouts.app>
+<x-layouts.app title="Relatórios financeiros estratégicos" active="financial">
+    <x-slot:actions>
+        <x-ui.button :href="route('financial.reports.run')" icon="plus">Gerar relatório</x-ui.button>
+        <x-ui.button :href="route('financial.reports.templates.index')" variant="secondary" icon="files">Templates</x-ui.button>
+        <x-ui.button :href="route('financial.strategic-dashboard')" variant="secondary" icon="bar-chart-3">Dashboard</x-ui.button>
+    </x-slot:actions>
+
+    <div class="nc-page-stack">
+        <x-ui.page-intro
+            icon="bar-chart-3"
+            title="Relatórios estratégicos"
+            description="Gere análises por competência, preserve histórico e baixe exportações gerenciais."
+        />
+
+        <div class="grid gap-3 md:grid-cols-3">
+            @foreach ($types as $type)
+                <x-ui.card>
+                    <x-financial.report-type-badge :type="$type" />
+                    <p class="mt-3 text-sm leading-6 text-slate-500">Análise por competência com execução histórica preservada.</p>
+                </x-ui.card>
+            @endforeach
+        </div>
+
+        <x-ui.card title="Últimas execuções">
+            <div class="grid gap-3">
+                @forelse ($runs as $run)
+                    <x-financial.report-download-card :run="$run" />
+                @empty
+                    <x-ui.empty-state title="Sem execuções recentes" description="Gere o primeiro relatório estratégico para acompanhar resultados." icon="bar-chart-3" />
+                @endforelse
+            </div>
+        </x-ui.card>
+    </div>
+</x-layouts.app>

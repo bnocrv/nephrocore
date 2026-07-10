@@ -6,11 +6,11 @@
 ])
 
 <section {{ $attributes->merge(['class' => 'nc-card overflow-hidden p-0']) }}>
-    <div class="border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
-        @if ($eyebrow)
+    @if ($eyebrow)
+        <div class="border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
             <p class="text-xs font-bold uppercase tracking-wide text-slate-500">{{ $eyebrow }}</p>
-        @endif
-    </div>
+        </div>
+    @endif
 
     <div class="flex flex-col gap-4 px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
         <div class="flex min-w-0 gap-3">
@@ -26,7 +26,7 @@
         </div>
 
         @if (trim($slot) !== '')
-            <div class="nc-action-row">
+            <div class="nc-action-row sm:justify-end">
                 {{ $slot }}
             </div>
         @endif

@@ -1,1 +1,26 @@
-<x-layouts.app title="Conciliações medicamentosas" active="pharmacy"><x-slot:actions><a href="{{ route('pharmacy.reconciliations.create') }}" class="rounded bg-slate-950 px-3 py-2 text-sm text-white">Nova</a></x-slot:actions><div class="space-y-2">@foreach($reconciliations as $r)<a href="{{ route('pharmacy.reconciliations.show',$r) }}" class="block rounded bg-white p-4"><strong>{{ $r->patient?->display_name }}</strong> · {{ $r->status?->label() }}</a>@endforeach</div>{{ $reconciliations->links() }}</x-layouts.app>
+<x-layouts.app title="Conciliações medicamentosas" active="pharmacy">
+    <x-slot:actions>
+        <x-ui.button :href="route('pharmacy.reconciliations.create')" icon="plus">Nova conciliação</x-ui.button>
+    </x-slot:actions>
+
+    <div class="nc-page-stack">
+        <x-ui.page-intro
+            icon="clipboard-list"
+            title="Conciliações medicamentosas"
+            description="Acompanhe reconciliações por paciente e status assistencial."
+        />
+
+        <div class="grid gap-3">
+            @forelse ($reconciliations as $reconciliation)
+                <a href="{{ route('pharmacy.reconciliations.show', $reconciliation) }}" class="flex flex-col gap-2 rounded-[var(--nc-radius-md)] border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <span class="font-semibold text-slate-950">{{ $reconciliation->patient?->display_name }}</span>
+                    <span class="text-xs font-semibold text-slate-500">{{ $reconciliation->status?->label() }}</span>
+                </a>
+            @empty
+                <x-ui.empty-state title="Sem conciliações" description="Crie conciliações medicamentosas para revisar histórico e terapia atual." icon="clipboard-list" />
+            @endforelse
+        </div>
+
+        {{ $reconciliations->links() }}
+    </div>
+</x-layouts.app>

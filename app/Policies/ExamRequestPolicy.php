@@ -48,7 +48,7 @@ class ExamRequestPolicy
             return $this->belongsToUnit($user, $unitId);
         }
 
-return (int) session('current_unit_id') === (int) $unitId || $this->belongsToUnit($user, $unitId);
+        return (int) session('current_unit_id') === (int) $unitId || $this->belongsToUnit($user, $unitId);
     }
 
     private function belongsToUnit(User $user, mixed $unitId): bool

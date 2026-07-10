@@ -90,6 +90,9 @@ class AuthenticationService
             Auth::logoutOtherDevices($password);
         }
 
+        $request->session()->forget('auth.password_confirmed_at');
+        $request->session()->regenerate();
+
         $this->auditLogService->record('auth.password_changed', $user, [], [
             'must_change_password' => false,
         ], $request);

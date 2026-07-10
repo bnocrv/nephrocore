@@ -43,7 +43,7 @@ class HealthcareProfessionalService
             $this->notifyFutureAppointments($p);
         }
 
-return $p->refresh();
+        return $p->refresh();
     }
 
     public function linkUser(HealthcareProfessional $p, ?User $user, User $actor): HealthcareProfessional

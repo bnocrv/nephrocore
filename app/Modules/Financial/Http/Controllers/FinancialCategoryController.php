@@ -13,6 +13,6 @@ class FinancialCategoryController extends Controller
     {
         abort_unless($r->user()->hasPermission('financial.view'), 403);
 
-        return view('pages.financial.categories.index', ['categories' => FinancialCategory::query()->with('parent')->forCurrentUnit()->orWhereNull('unit_id')->orderBy('name')->paginate(20)]);
+        return view('pages.financial.categories.index', ['categories' => FinancialCategory::query()->with('parent')->forCurrentUnitOrGlobal()->orderBy('name')->paginate(20)]);
     }
 }

@@ -264,6 +264,12 @@ class NotificationService
         }
 
         $unitId = $payload['unit_id'] ?? null;
+        $sessionUnitId = session('current_unit_id');
+
+        if ($unitId && (int) $sessionUnitId === (int) $unitId) {
+            return true;
+        }
+
         $currentUnit = $this->currentUnitService->current($user);
 
         if (! $unitId || $user->isMaster() || (int) $currentUnit?->id === (int) $unitId) {
@@ -272,7 +278,7 @@ class NotificationService
 
         try {
             if (! Schema::hasTable('unit_user') || ! Schema::hasColumn('units', 'active')) {
-                return (int) session('current_unit_id') === (int) $unitId || ! session('current_unit_id');
+                return (int) $sessionUnitId === (int) $unitId || ! $sessionUnitId;
             }
 
             return Schema::hasTable('unit_user')

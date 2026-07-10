@@ -37,6 +37,6 @@ class SusBillingValidationService
             }
         }
 
-return compact('valid', 'invalid');
+        return compact('valid', 'invalid');
     }
 }

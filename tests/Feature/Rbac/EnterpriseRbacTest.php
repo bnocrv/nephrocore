@@ -4,10 +4,12 @@ namespace Tests\Feature\Rbac;
 
 use App\Models\Security\Role;
 use App\Models\User;
+use App\Shared\Support\RbacMatrix;
 use Database\Seeders\PermissionsSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class EnterpriseRbacTest extends TestCase
@@ -61,7 +63,7 @@ class EnterpriseRbacTest extends TestCase
         $this->actingAs($doctor)
             ->get(route('home'))
             ->assertOk()
-            ->assertSee('Clinical')
+            ->assertSee('Clínico')
             ->assertDontSee('Faturamento');
 
         $this->actingAs($billing)
@@ -92,6 +94,56 @@ class EnterpriseRbacTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
+    public function test_route_permission_middlewares_exist_in_rbac_matrix(): void
+    {
+        $registeredPermissions = collect(RbacMatrix::permissions())->pluck('name');
+
+        $missing = $this->routeMiddlewaresStartingWith('permission:')
+            ->map(fn (string $middleware): string => str($middleware)->after('permission:')->before(',')->toString())
+            ->unique()
+            ->reject(fn (string $permission): bool => $registeredPermissions->contains($permission))
+            ->values();
+
+        $this->assertSame([], $missing->all());
+    }
+
+    public function test_route_role_middlewares_exist_in_rbac_matrix(): void
+    {
+        $registeredRoles = collect(array_keys(RbacMatrix::roleDefinitions()));
+
+        $missing = $this->routeMiddlewaresStartingWith('role:')
+            ->flatMap(fn (string $middleware): array => explode(',', str($middleware)->after('role:')->before(',guard')->toString()))
+            ->map(fn (string $role): string => trim($role))
+            ->filter()
+            ->unique()
+            ->reject(fn (string $role): bool => $registeredRoles->contains($role))
+            ->values();
+
+        $this->assertSame([], $missing->all());
+    }
+
+    public function test_financial_sus_and_insurance_routes_have_module_and_permission_guards(): void
+    {
+        $unguarded = collect(Route::getRoutes())
+            ->filter(function ($route): bool {
+                $name = (string) $route->getName();
+
+                return str_starts_with($name, 'financial.')
+                    || str_starts_with($name, 'sus.')
+                    || str_starts_with($name, 'insurance-billing.');
+            })
+            ->reject(function ($route): bool {
+                $middleware = collect($route->gatherMiddleware());
+
+                return $middleware->contains(fn (string $entry): bool => str_starts_with($entry, 'module.access:'))
+                    && $middleware->contains(fn (string $entry): bool => str_starts_with($entry, 'permission:'));
+            })
+            ->map(fn ($route): string => (string) $route->getName())
+            ->values();
+
+        $this->assertSame([], $unguarded->all());
+    }
+
     private function userWithRole(string $roleName, array $attributes = []): User
     {
         $user = User::factory()->create(array_merge([
@@ -107,5 +159,13 @@ class EnterpriseRbacTest extends TestCase
         $user->legacyRoles()->syncWithoutDetaching([$role->id]);
 
         return $user->refresh();
+    }
+
+    private function routeMiddlewaresStartingWith(string $prefix)
+    {
+        return collect(Route::getRoutes())
+            ->flatMap(fn ($route): array => $route->gatherMiddleware())
+            ->filter(fn (string $middleware): bool => str_starts_with($middleware, $prefix))
+            ->values();
     }
 }

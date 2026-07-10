@@ -36,5 +36,5 @@ Route::prefix('pharmacy')->name('pharmacy.')->middleware('module.access:clinical
     Route::get('reconciliations/{reconciliation}', [MedicationReconciliationController::class, 'show'])->middleware('permission:medication_reconciliations.view')->name('reconciliations.show');
     Route::get('reconciliations/{reconciliation}/edit', [MedicationReconciliationController::class, 'edit'])->middleware('permission:medication_reconciliations.update')->name('reconciliations.edit');
     Route::put('reconciliations/{reconciliation}', [MedicationReconciliationController::class, 'update'])->middleware('permission:medication_reconciliations.update')->name('reconciliations.update');
-    Route::patch('reconciliations/{reconciliation}/complete',[MedicationReconciliationController::class, 'complete'])->middleware('permission:medication_reconciliations.complete')->name('reconciliations.complete');
+    Route::patch('reconciliations/{reconciliation}/complete', [MedicationReconciliationController::class, 'complete'])->middleware('permission:medication_reconciliations.complete')->name('reconciliations.complete');
 });
